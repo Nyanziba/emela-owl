@@ -1,0 +1,100 @@
+# emela-lint
+
+AI が書いた変更をレビューに出す前に、**何を検証できていないか、どこに仮実装や重複が残ったか**を調べる Emela 用の独立 CLI です。Emela 本体の構文解析・名前解決・型検査を使います。実行時に AI やネットワークは不要です。対象コードの実行、ファイルの書き換え、作者の推定はしません。
+
+## まず試す
+
+macOS arm64 用アーカイブを展開したディレクトリで実行します。`dist/emela-lint-0.29` は Emela 0.29.3 向け、`dist/emela-lint` は 0.30.0 開発版向けです。ソースから作る場合は[ビルド手順](#ソースからビルドする)を使ってください。
+
+```sh
+./dist/emela-lint-0.29 --review examples/before
+./dist/emela-lint-0.29 --deny-review examples/after
+```
+
+1つ目は警告 6 件と要確認 4 件を出し、終了値は 1 です。2つ目は指摘 0 件、終了値 0 です。どちらも公式の `emela test` では 4 件のテストが成功します。
+
+[修正前のテスト](examples/before/test/checkout.emel)の `Lib.quote(1, False) == 141` は、実際には `140 == 141` です。False を返して正常に終了するので、この間違いでテストは落ちません。EL004 はこの比較の位置と、検証する方法を示します。[修正後のテスト](examples/after/test/checkout.emel)は料金の仕様から求めた期待値を `assert` で確かめます。[実装と検証結果](docs/VERIFICATION.md)も参照してください。
+
+## プロジェクトに使う
+
+```sh
+./dist/emela-lint-0.29 --review --json /path/to/pome
+./dist/emela-lint-0.29 --only EL103,EL104 /path/to/pome
+./dist/emela-lint-0.29 --list-rules
+printf '@test\nfn check_price() { 1 == 2 }\n' | ./dist/emela-lint-0.29 --json -
+```
+
+- パスを省略するとカレントディレクトリから Pome を探します。プロジェクトのソースとテストを調べます。依存先、core、std は独自の指摘から除外します。
+- 単一ファイルを指定すると、そのファイルから import で到達する隣接モジュールも対象になります。`-` は UTF-8 の標準入力を独立した `stdin.emel` として扱います。複数モジュールの変更には Pome のディレクトリを渡してください。
+- 依存はローカル置換と既存のキャッシュ（`EMELA_POME_CACHE` または `~/.emela/pomes`）から読みます。必要な依存は検査の前にプロジェクト側で `emela pome install` などで用意します。実験機能は Pome の設定と `--experimental-<name>` に従います。
+- `--version` が示す Emela の版をプロジェクトと合わせます。0.30.0 開発版では `EMELA_LIB_DIR` を参照し、0.29.3 では同梱ライブラリを使います。PATH 上の `emela` による自動切替はありません。
+
+## 何が見つかるか
+
+| ID | 検査内容 | 判定の範囲 |
+|---|---|---|
+| EL001 | 仮実装の `todo()` | Prelude の定義への直接呼び出し。コメントや同名の別関数は除外 |
+| EL002 | 常に通る検証 | `assert True` や、同じ整数・文字列・Bool リテラル、同じ基本型の変数自身を比べる検証。Float、独自の Eq、腕の成功印としての `assert True` は除外 |
+| EL003 | 空のテスト | 空の `@test` や `()` だけの本体 |
+| EL004 | 合否に使われない Bool | 直接の `assert` がなく Bool を返す `@test` |
+| EL005 | 同じ分岐 | `if` の両ブロックの構文が一致。コメントと空白は無視。条件の副作用は保持する |
+| EL006 | 失敗して検証まで進めないテスト | 検証前や条件内の通常の失敗を `escape { _ -> () }` で捨てられる。検証の不成立自体は捕捉されない |
+| EL101 | 失敗の握りつぶし候補 | 失敗しうる式へのワイルドカードで `()` を返す。後始末の `release` 内は除外 |
+| EL102 | 未実装を示す `panic` | Prelude への呼び出しで、特定の固定文言に一致 |
+| EL103 | 重複実装の候補 | 関数全体の型、変数の対応、呼び出し先、演算順などが一致。両方の位置を返す |
+| EL104 | 転送だけの関数 | 非公開で引数を同じ順に渡す。型や効果の変換、関数値としての利用、再帰、外部への委譲は除外 |
+
+既定は EL001〜EL006 です。EL101〜EL104 は意図的な処理も含むため、`--review` で確認できます。`--only EL101` のように個別選択もできます。EL006 と EL101 の両方が有効なら、同じ箇所では EL006 を優先します。両分岐が `todo()` だけのときも、EL001 と EL005 の両方が有効なら EL001 を優先します。
+
+EL103 は、演算、呼び出し、分岐、束縛の合計が 3 個以上のトップレベル関数を比較します。引数と局所変数の名前の違いを許します。N 件の同形実装を見つけたら、最初の定義を参照する N−1 件の指摘を返します。`@test` 自体は対象外です。テスト用ヘルパーは対象ですが、期待値を計算するコードには独立した役割があり得ます。
+
+## AI と CI の扱い
+
+| 指定 | 検査するルール | 終了値 1 にする指摘 |
+|---|---|---|
+| 指定なし | EL0xx | EL0xx |
+| `--review` | 全 10 件 | EL0xx |
+| `--deny-review` | 全 10 件 | 全て |
+| `--only EL103,EL104` | 指定した 2 件 | なし |
+| `--only EL103,EL104 --deny-review` | 指定した 2 件 | 両方 |
+
+`--ignore EL002,EL103` は呼び出し側が選んだ例外を除外し、除外数を残します。`--only` とは併用できません。`--limit 20` は表示件数を絞り、集計と終了値を保ちます。
+
+**0** は失敗条件なし、**1** は失敗条件に該当、**2** は検査未完了です。引数・入力・依存・コンパイルのエラーは 2 です。コンパイルエラーがあると独自検査は実行しません。公式の警告は件数を返し、独自の失敗条件から除きます。
+
+CI で JSON を保存しても終了値を保つ例です。`EMELA_LINT` にはビルド済みのバイナリのパスを設定し、検査対象のルートで実行します。
+
+```sh
+status=0
+"$EMELA_LINT" --review --json . > emela-lint.json || status=$?
+cat emela-lint.json
+exit "$status"
+```
+
+`--json` は標準出力に 1 文書を返します。[JSON Schema](docs/report.schema.json) は検査報告と `--list-rules --json` の両方に対応します。`--help` と `--version` はテキストです。
+
+1. AI は最初に `complete` と `exit_code` を読みます。`complete: false`、JSON が読めない状態、実行失敗を成功として扱わないでください。
+2. `diagnostics` の `id`、`message`、`hint`、`location` と `related` を確認します。`blocking` が今回の失敗条件です。パスは通常 Pome のルートまたは単一ファイルの親からの相対パスです。行と列は 1 始まりで列は Unicode スカラー値、バイト位置は UTF-8 で 0 始まりです。終端を含みません。位置や範囲が不明なら `null` です。
+3. `summary.total` は除外後・表示制限前の件数です。`summary.omitted` があれば表示制限を外して残りも確認します。`ignored` は規則ごとの除外数、`skipped.EL103` は比較を見送った関数数です。`complete: true` でも対応外の構文は残り得ます。
+4. 修正時は期待値の根拠を仕様に戻って確認します。テストの削除、結果に合わせた期待値の変更、検査設定の緩和で指摘を消さないでください。修正後は同じ条件で再検査し、`emela check`、利用できる版では `emela lint`、`emela test` も実行します。
+
+## ソースからビルドする
+
+Rust 1.95.0 と Cargo で動作確認しました。初回は Git と crates.io の依存取得が必要です。実行時の Emela フロントエンドはビルド時に固定されます。
+
+```sh
+mkdir -p dist
+cargo build --release --locked --no-default-features --features emela-0-29
+cp target/release/emela-lint dist/emela-lint-0.29
+cargo build --release --locked
+cp target/release/emela-lint dist/emela-lint
+```
+
+- 0.29.3 版は [6368ef0](https://github.com/emela-lang/emela/commit/6368ef09328cc3ebc7cb4a86939706775e00f9fc) に固定しています。
+- 既定の開発版は [7054525](https://github.com/emela-lang/emela/commit/705452537322d06b99d1714b9aeb0614c0b1860a) に固定しています。
+
+## 限界と設計資料
+
+検査できるのはコードに表れている事実です。テストの期待値が仕様に合うか、仕様が漏れていないか、著者が AI かどうかは判定できません。EL005 は離れた分岐や `match` の腕を比較しません。EL006 はテスト内の直接の検証と単純な実行順に限定し、別の関数やラムダを追跡しません。EL103 は部分的に似た処理を拾いません。局所関数、ループ、`with`、未解決の型など、安全に照合できない関数を見送ります。コードの自動修正は行いません。
+
+[4 言語での実測](docs/SURVEY.md) ・ [比較と設計](docs/DESIGN.md) ・ [実装前の Claude レビュー](docs/REVIEW.md) ・ [検証手順と結果](docs/VERIFICATION.md)

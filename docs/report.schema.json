@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "emela-lint inspection or rule catalogue, version 1",
+  "type": "object",
+  "required": ["schema_version", "tool_version", "emela_revision"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "tool_version": { "type": "string", "minLength": 1 },
+    "emela_revision": { "type": "string", "pattern": "^[a-f0-9]{40}$" }
+  },
+  "oneOf": [
+    {
+      "required": ["rules"],
+      "properties": {
+        "rules": { "type": "array", "items": { "$ref": "#/$defs/rule" } }
+      }
+    },
+    {
+      "required": [
+        "complete", "exit_code", "files", "compiler_warnings",
+        "active_rules", "ignored", "skipped", "summary", "diagnostics"
+      ],
+      "properties": {
+        "complete": { "type": "boolean" },
+        "exit_code": { "type": "integer", "enum": [0, 1, 2] },
+        "files": { "$ref": "#/$defs/count" },
+        "compiler_warnings": { "$ref": "#/$defs/count" },
+        "active_rules": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ruleId" }
+        },
+        "ignored": { "$ref": "#/$defs/counts" },
+        "skipped": { "$ref": "#/$defs/counts" },
+        "summary": { "$ref": "#/$defs/summary" },
+        "diagnostics": { "type": "array", "items": { "$ref": "#/$defs/diagnostic" } }
+      },
+      "if": { "properties": { "complete": { "const": true } } },
+      "then": {
+        "properties": {
+          "exit_code": { "enum": [0, 1] },
+          "files": { "minimum": 1 },
+          "summary": { "properties": { "errors": { "const": 0 } } }
+        }
+      },
+      "else": {
+        "properties": {
+          "exit_code": { "const": 2 },
+          "summary": { "properties": { "errors": { "minimum": 1 } } }
+        }
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "count": { "type": "integer", "minimum": 0 },
+    "counts": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/ruleId" },
+      "additionalProperties": { "$ref": "#/$defs/count" }
+    },
+    "ruleId": { "type": "string", "pattern": "^EL[0-9]{3}$" },
+    "rule": {
+      "type": "object",
+      "required": ["id", "name", "level", "message", "hint"],
+      "properties": {
+        "id": { "$ref": "#/$defs/ruleId" },
+        "name": { "type": "string" },
+        "level": { "enum": ["warning", "review"] },
+        "message": { "type": "string" },
+        "hint": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "summary": {
+      "type": "object",
+      "description": "Counts after --ignore and before --limit. A blocking diagnostic can also count as a review or error.",
+      "required": ["total", "blocking", "review", "errors", "omitted"],
+      "properties": {
+        "total": { "$ref": "#/$defs/count" },
+        "blocking": { "$ref": "#/$defs/count" },
+        "review": { "$ref": "#/$defs/count" },
+        "errors": { "$ref": "#/$defs/count" },
+        "omitted": { "$ref": "#/$defs/count" }
+      },
+      "additionalProperties": false
+    },
+    "position": {
+      "type": "object",
+      "description": "One-based line and Unicode scalar column. Zero-based UTF-8 byte offset.",
+      "required": ["line", "column", "byte"],
+      "properties": {
+        "line": { "type": "integer", "minimum": 1 },
+        "column": { "type": "integer", "minimum": 1 },
+        "byte": { "$ref": "#/$defs/count" }
+      },
+      "additionalProperties": false
+    },
+    "location": {
+      "type": "object",
+      "description": "Half-open range. Both endpoints are null when only the file is known.",
+      "required": ["path", "start", "end"],
+      "properties": {
+        "path": { "type": "string" },
+        "start": {},
+        "end": {}
+      },
+      "oneOf": [
+        { "properties": { "start": { "$ref": "#/$defs/position" }, "end": { "$ref": "#/$defs/position" } } },
+        { "properties": { "start": { "type": "null" }, "end": { "type": "null" } } }
+      ],
+      "additionalProperties": false
+    },
+    "related": {
+      "type": "object",
+      "required": ["role", "location"],
+      "properties": {
+        "role": { "type": "string", "minLength": 1 },
+        "location": { "$ref": "#/$defs/location" },
+        "message": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "diagnostic": {
+      "type": "object",
+      "required": ["id", "source", "level", "blocking", "message", "hint", "location", "related"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "source": { "enum": ["emela-lint", "emela", "cli"] },
+        "level": { "enum": ["warning", "review", "error"] },
+        "blocking": { "type": "boolean" },
+        "message": { "type": "string" },
+        "hint": { "type": "string" },
+        "location": { "oneOf": [{ "$ref": "#/$defs/location" }, { "type": "null" }] },
+        "related": { "type": "array", "items": { "$ref": "#/$defs/related" } }
+      },
+      "additionalProperties": false
+    }
+  }
+}
