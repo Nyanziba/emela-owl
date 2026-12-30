@@ -1,0 +1,7 @@
+effect Bin[A] { fn push(item: A) -> () }
+
+fn assign() {
+  b <- Bin[Int]
+  b.push(1)
+  b.push(2)
+}

@@ -1,0 +1,9 @@
+type Tag(id: Int)
+type Item(tag: Tag)
+
+@test
+fn key() {
+  value: Item = Item(Tag(7))
+  _ = dbg(value)
+  assert value.tag.id == 7
+}

@@ -1,0 +1,5 @@
+fn any[A](x: A, flag: Bool) -> Int {
+  if flag { any(1, False) } else { 7 }
+}
+@test
+fn concrete_type() { assert any("apple", True) == 7 }

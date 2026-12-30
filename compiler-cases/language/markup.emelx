@@ -1,0 +1,21 @@
+fn text(s: String) -> String { s }
+
+fn fragment(children: List[fn() -> String]) -> String {
+  children |> List.map(|child| child()) |> List.join("")
+}
+
+fn row(n: fn() -> Int, children: List[fn() -> String]) -> String {
+  "#{n()}=#{fragment(children)}"
+}
+
+fn separator() -> String { " | " }
+
+fn report(left: String, right: String) -> String {
+  <><row n={1}>#{left}</row><separator /><row n={2}>{right}</row></>
+}
+
+@test
+fn expression_holes() {
+  assert report("alpha", "beta") == "1=alpha | 2=beta"
+  assert report("猫", "犬") == "1=猫 | 2=犬"
+}

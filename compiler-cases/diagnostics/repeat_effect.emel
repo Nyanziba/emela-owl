@@ -1,0 +1,3 @@
+effect Name { fn get() -> String }
+
+handler Twice: Name + Name { fn get() { "a" } }

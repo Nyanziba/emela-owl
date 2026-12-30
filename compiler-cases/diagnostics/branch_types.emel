@@ -1,0 +1,1 @@
+fn select(a: Bool) { if a { 1 } else { "text" } }

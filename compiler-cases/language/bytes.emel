@@ -1,0 +1,34 @@
+import Std.Bytes
+
+@test
+fn utf8() {
+  bs = Bytes.encode_utf8("a猫")
+  assert Bytes.to_list(bs) == [97, 231, 140, 171]
+  assert Bytes.size(bs) == 4
+  assert Bytes.decode_utf8(bs) == Some("a猫")
+  assert Bytes.to_hex(bs) == "61e78cab"
+  assert Bytes.decode_utf8(Bytes.slice(bs, 2, 4)) == None
+}
+
+@test
+fn bounds() {
+  bs = Bytes.hex("00ff1020")
+  assert Bytes.get(bs, 0) == Some(0)
+  assert Bytes.get(bs, 1) == Some(255)
+  assert Bytes.get(bs, -1) == None
+  assert Bytes.get(bs, 4) == None
+  assert Bytes.to_list(Bytes.slice(bs, -1, 8)) == [0, 255, 16, 32]
+  assert Bytes.is_empty(Bytes.slice(bs, 3, 1))
+  assert Option.is_none(Bytes.from_list([0, 256]))
+}
+
+@test
+fn text_encodings() {
+  assert Bytes.to_base64(Bytes.encode_utf8("f")) == "Zg=="
+  assert Bytes.to_base64(Bytes.encode_utf8("fo")) == "Zm8="
+  assert Bytes.to_base64(Bytes.encode_utf8("foo")) == "Zm9v"
+  assert Option.map(Bytes.from_base64("Zg=="), Bytes.to_hex) == Some("66")
+  assert Option.map(Bytes.from_hex("aBcD"), Bytes.to_hex) == Some("abcd")
+  assert Option.is_none(Bytes.from_base64("Zg"))
+  assert Option.is_none(Bytes.from_hex("abc"))
+}

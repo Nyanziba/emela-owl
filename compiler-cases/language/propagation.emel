@@ -1,0 +1,21 @@
+error Zero
+
+fn trips(n: Int) -> Int fails Zero {
+  if n == 0 { fail Zero }
+  12 / n
+}
+
+fn double(opt: Option[Int]) { opt! * 2 }
+
+@test
+fn missing_option_is_caught() {
+  assert double(Some(4))? == Some(8)
+  assert double(None)? == None
+}
+
+@test
+fn result_projection() {
+  assert Result.ok(trips(3)?Zero?) == Some(4)
+  assert Result.is_err(trips(0)?Zero?)
+  assert Result.or(trips(0)?Zero?, 7) == 7
+}

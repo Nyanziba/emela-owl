@@ -1,0 +1,10 @@
+fn left[A](x: A, again: Bool) -> Int uses {} {
+  if again { right(1, False) } else { 4 }
+}
+
+fn right[A](x: A, again: Bool) -> Int uses {} {
+  if again { left(2, False) } else { 6 }
+}
+
+@test
+fn calls() { assert left("ok", True) == 6 }

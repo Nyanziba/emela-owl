@@ -1,0 +1,17 @@
+effect Label {
+  fn text() -> String
+  fn show() -> String
+}
+
+fn read(value: use Label) { value.text() }
+
+handler Named(x: Int): Label {
+  init(x: Int) { Self(x:) }
+  fn text() { "#{self.x}" }
+  fn show() { read(self) }
+}
+
+@test
+fn label() {
+  with n = Named(7) { assert n.show() == "7" }
+}

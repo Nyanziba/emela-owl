@@ -1,0 +1,13 @@
+type Command(code: Int, action: fn() -> Int)
+
+const IDLE: Command = Command(1, || 0)
+
+fn idle(x: Command) -> Bool {
+  x match {
+    IDLE -> True
+    _ -> False
+  }
+}
+
+@test
+fn different_code() { assert !idle(Command(2, || 3)) }

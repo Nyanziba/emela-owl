@@ -1,0 +1,14 @@
+fn count_if[A](items: List[A], f: fn(A) -> Bool) -> Int {
+  loop count(xs: items, n: 0) {
+    xs match {
+      []             -> n
+      [head, ..tail] -> count(tail, if f(head) { n + 1 } else { n })
+    }
+  }
+}
+
+@test
+fn tally() {
+  assert count_if([1, 2, 7], |n| n > 2) == 1
+  assert count_if(["morning", ""], |s| s != "") == 1
+}

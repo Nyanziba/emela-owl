@@ -1,0 +1,6 @@
+type Invoice(code: Int)
+
+fn compare() { |a, b| a == b }
+
+@test
+fn missing_instance() { assert compare()(Invoice(7), Invoice(7)) }

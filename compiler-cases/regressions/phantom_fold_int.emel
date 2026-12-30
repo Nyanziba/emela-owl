@@ -1,0 +1,13 @@
+type Id[T](n: Int)
+type Entry[T](id: Id[T], score: Int)
+
+fn next(entry: Entry[Int], n: Int) -> Entry[Int] {
+  Entry(Id(n + entry.id.n), entry.score - n)
+}
+
+@test
+fn sum() {
+  entry = List.fold([4, 5, 1], Entry(Id(0), 100), next)
+  assert entry.id.n == 10
+  assert entry.score == 90
+}

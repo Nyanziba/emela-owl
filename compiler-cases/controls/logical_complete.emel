@@ -1,0 +1,14 @@
+fn score(a: Bool, b: Bool) -> Int {
+  (a && b) match {
+    True  -> 1
+    False -> 0
+  }
+}
+
+@test
+fn table() {
+  assert score(True, True) == 1
+  assert score(True, False) == 0
+  assert score(False, True) == 0
+  assert score(False, False) == 0
+}

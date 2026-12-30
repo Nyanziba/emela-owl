@@ -1,0 +1,9 @@
+type Key(value: Int)
+
+impl Key: Show {}
+
+@test
+fn description() {
+  k = Key(3)
+  assert "#{k}" == "Key(value: 3)"
+}

@@ -1,0 +1,7 @@
+import Std.Json
+
+@test
+fn empty() {
+  numbers: List[Int] = []
+  assert Json.encode(numbers) == "[]"
+}

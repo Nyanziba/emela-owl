@@ -1,0 +1,6 @@
+type Invoice(code: Int)
+
+fn printer() { |v| "#{v}" }
+
+@test
+fn missing_instance() { assert printer()(Invoice(7)) == "Invoice(code: 7)" }

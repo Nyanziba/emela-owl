@@ -1,0 +1,6 @@
+fn price(active: Bool, count: Int) -> Int {
+  active && count match {
+    0 -> 0
+    _ -> 120
+  }
+}

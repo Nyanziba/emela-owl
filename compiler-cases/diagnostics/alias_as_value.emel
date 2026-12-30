@@ -1,0 +1,6 @@
+effect Measure { fn read() -> Int }
+
+fn alias() {
+  meter <- Measure
+  meter
+}

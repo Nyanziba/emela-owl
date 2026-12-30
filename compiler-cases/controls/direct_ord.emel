@@ -1,0 +1,5 @@
+type Invoice(code: Int)
+
+
+@test
+fn missing_instance() { assert Invoice(7) < Invoice(8) }

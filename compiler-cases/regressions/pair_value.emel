@@ -1,0 +1,6 @@
+fn main() {
+  ("tea".length(), 1.5) match {
+    (0, _) -> assert False
+    (n, _) -> assert n == 3
+  }
+}

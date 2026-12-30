@@ -1,0 +1,7 @@
+fn call(f: fn() -> Int) -> Int { f() }
+
+@test
+fn invokes() {
+  # zero arguments
+  assert call(|| 42) == 42
+}

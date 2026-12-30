@@ -1,0 +1,8 @@
+type Temp(reading: Int)
+
+fn apply(f: fn((Int, Int)) -> Int) -> Int { f((4, 7)) }
+
+@test
+fn value() {
+  assert apply(|(a, b)| loop go(x: Temp(a)) { x.reading + b }) == 11
+}

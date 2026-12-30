@@ -1,0 +1,1 @@
+effect Log { fn record() -> () uses {} }

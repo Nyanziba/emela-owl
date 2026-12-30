@@ -1,0 +1,17 @@
+import Std.Array
+
+type Ref[T](code: Int)
+type Row[T](key: Ref[T], value: Int)
+type Item(sku: String)
+
+@test
+fn retained() {
+  a: Row[Item] = Row(Ref(2), 5)
+  b: Row[Item] = Row(Ref(7), 4)
+  table = Array.from_list([a, b])
+  answer = Array.get(table, 1) match {
+    None      -> 0
+    Some(row) -> row.key.code * 10 + row.value
+  }
+  assert answer == 74
+}

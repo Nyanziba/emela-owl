@@ -1,0 +1,13 @@
+type Key(value: Int)
+
+impl Key: Eq {
+  fn eq(self, other) { panic("second map") }
+}
+
+fn validate(n: Int) -> Int {
+  if n > 10 { panic("first map") } else { n }
+}
+
+fn main() {
+  _ = dbg([2, 12] |> List.map(validate) |> List.map(|x| Eq.eq(Key(x), Key(1))))
+}

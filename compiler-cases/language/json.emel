@@ -1,0 +1,34 @@
+import Std.Dynamic.{DecodeError, Key, Index, Segment}
+import Std.Json.{SyntaxError}
+
+fn problem(s: String) -> List[Segment] {
+  {
+    values: List[List[Int]] = Json.decode(s)
+    if values.is_empty() { [Key("empty")] } else { [] }
+  } escape {
+    DecodeError(path:, ..) -> path
+    SyntaxError(..)        -> [Key("syntax")]
+  }
+}
+
+@test
+fn escaping_and_unicode() {
+  assert Json.encode(["a\"b", "猫", "x\ny"]) == "[\"a\\\"b\",\"猫\",\"x\\ny\"]"
+  assert Json.encode([Some(3), None]) == "[3,null]"
+  assert Json.encode([[], [9, 8]]) == "[[],[9,8]]"
+}
+
+@test
+fn round_trip() {
+  before: List[Option[Int]] = [Some(-7), None, Some(11)]
+  after: List[Option[Int]] = Json.decode(Json.encode(before))
+  assert after == before
+}
+
+@test
+fn syntax_and_shape_errors() {
+  assert problem("[[1],[2,3]]") == []
+  assert problem("[[1],[2,false]]") == [Index(1), Index(1)]
+  assert problem("[[1,]]") == [Key("syntax")]
+  assert problem("[]") == [Key("empty")]
+}

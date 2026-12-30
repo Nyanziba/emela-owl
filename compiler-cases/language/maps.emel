@@ -1,0 +1,40 @@
+import Std.Map
+import Std.Set
+
+@test
+fn sorted_keys_and_replacement() {
+  m = Map.from_list([(2, "two"), (-9, "N"), (2, "last"), (0, "Z")])
+  assert Map.keys(m) == [-9, 0, 2]
+  assert Map.values(m) == ["N", "Z", "last"]
+  assert Map.get(m, 9) == None
+  assert Map.size(m) == 3
+}
+
+@test
+fn persistent_update() {
+  before = Map.from_list([("a", 2), ("c", 9)])
+  after = Map.update(before, "a", |old| Option.map(old, |n| n * 3))
+  assert Map.get(before, "a") == Some(2)
+  assert Map.get(after, "a") == Some(6)
+  assert Map.keys(Map.remove(after, "c")) == ["a"]
+  assert Map.to_list(Map.insert(before, "b", -1)) == [("a", 2), ("b", -1), ("c", 9)]
+}
+
+@test
+fn bias_and_traversal() {
+  left = Map.from_list([(3, 7), (1, 8)])
+  right = Map.from_list([(3, -1), (2, 0)])
+  merged = Map.union(left, right)
+  assert Map.get(merged, 3) == Some(7)
+  assert Map.fold(merged, 0, |acc, k, _| acc * 10 + k) == 123
+}
+
+@test
+fn sets_have_unique_keys() {
+  a = Set.from_list([4, -1, 4, 0, 2, 0])
+  b = Set.from_list([4, 8, 2])
+  assert Set.to_list(a) == [-1, 0, 2, 4]
+  assert Set.to_list(Set.union(a, b)) == [-1, 0, 2, 4, 8]
+  assert !Set.contains(Set.remove(a, 0), 0)
+  assert Set.size(Set.insert(a, 4)) == 4
+}

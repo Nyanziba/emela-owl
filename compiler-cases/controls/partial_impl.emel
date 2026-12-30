@@ -1,0 +1,9 @@
+trait Double {
+  fn first(self) -> Int
+  fn second(self) -> Int
+}
+
+type Key(value: Int)
+impl Key: Double {
+  fn first(self) { self.value }
+}

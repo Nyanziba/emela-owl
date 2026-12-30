@@ -1,0 +1,10 @@
+effect Gauge { fn read() -> Int }
+handler Fixed: Gauge { fn read() { 9 } }
+
+@test
+fn value() {
+  with Fixed[Int] {
+    g <- Gauge
+    assert g.read() == 9
+  }
+}

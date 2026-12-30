@@ -1,0 +1,9 @@
+const SIZE: fn(List[Int]) -> Int = |xs| loop go(rest: xs, n: 0) {
+  rest match {
+    []          -> n
+    [_, ..tail] -> go(tail, n + 1)
+  }
+}
+
+@test
+fn size() { assert SIZE([1, 2]) == 2 }

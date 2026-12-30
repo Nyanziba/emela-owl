@@ -1,0 +1,9 @@
+type Tag[A](id: A)
+type Item[A](tag: A)
+
+@test
+fn key() {
+  value: Item[Tag[Int]] = Item(Tag(7))
+  _ = dbg(value)
+  assert value.tag.id == 7
+}

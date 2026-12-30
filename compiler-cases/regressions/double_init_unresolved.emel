@@ -1,0 +1,12 @@
+effect Cost { fn cost() -> Int }
+
+handler Price(n: Int): Cost {
+  init { Self(1) }
+  init { Self(missing) }
+  fn cost() { self.n }
+}
+
+@test
+fn opened() {
+  with p = Price() { assert p.cost() == 1 }
+}

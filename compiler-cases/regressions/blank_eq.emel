@@ -1,0 +1,6 @@
+type Key(value: Int)
+
+impl Key: Eq {}
+
+@test
+fn compare() { assert Key(3) == Key(3) }

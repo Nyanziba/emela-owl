@@ -1,0 +1,23 @@
+import Std.State.{State}
+
+fn digit(n: Int) -> Int uses { State[Int] } {
+  st <- State[Int]
+  st.update(|current| current * 10 + n)
+  n
+}
+
+fn combine(a: Int, b: Int, c: Int) -> Int { a * 100 + b * 10 + c }
+
+@test
+fn order_and_final_state() {
+  (result, order) = State.run(0, || combine(c: digit(1), b: digit(2), a: digit(3)))
+  assert result == 321
+  assert order == 123
+}
+
+@test
+fn mapping_order() {
+  (result, order) = State.run(0, || List.map([3, 4, 2], digit))
+  assert result == [3, 4, 2]
+  assert order == 342
+}

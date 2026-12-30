@@ -1,0 +1,5 @@
+fn score() -> Int {
+  total = fn(n,
+    m) { n + m }
+  total(2, 5)
+}

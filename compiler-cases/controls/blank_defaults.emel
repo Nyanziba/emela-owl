@@ -1,0 +1,7 @@
+trait Detail { fn explain(self) -> String { "correct" } }
+
+type Key(value: Int)
+impl Key: Detail {}
+
+@test
+fn describe() { assert Detail.explain(Key(3)) == "correct" }

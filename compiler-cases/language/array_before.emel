@@ -1,0 +1,24 @@
+import Std.Array.{Array}
+
+type Packet(values: Array[Int])
+
+fn checked(p: Packet, used: Int) -> Packet {
+  if used > 0 { p } else { panic("positive count required") }
+}
+
+fn sum(p: Packet, used: Int) -> Int {
+  data = checked(p, used).values
+  loop scan(i: 0, n: 0) {
+    if i < Array.size(data) {
+      Array.get(data, i) match {
+        Some(v) -> scan(i + 1, n + v)
+        None    -> panic("missing item")
+      }
+    } else {
+      n
+    }
+  }
+}
+
+@test
+fn total() { assert sum(Packet(Array.from_list([5, 7, 1])), 3) == 13 }

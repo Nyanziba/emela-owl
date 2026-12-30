@@ -1,0 +1,7 @@
+import Std.Shape
+
+@test
+fn description() {
+  s = Shape.description(shape: Shape.String, text: "tag")
+  assert Option.is_some(Shape.note(s, name: "description"))
+}

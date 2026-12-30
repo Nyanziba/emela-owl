@@ -1,0 +1,53 @@
+enum Parcel {
+  Lost
+  Box(id: Int, parts: List[(Int, Bool)])
+  Envelope(String)
+} derive Eq
+
+fn shipping_cost(value: Option[Parcel]) -> Int {
+  value match {
+    None                                                  -> -1
+    Some(Lost)                                            -> 0
+    Some(Envelope("free"))                                -> 0
+    Some(Envelope(label))                                 -> label.length()
+    Some(Box(id: 0, ..))                                  -> 0
+    Some(Box(parts: [(n, True), ..tail], ..)) where n > 0 -> n + tail.length()
+    Some(Box(parts: [], ..))                              -> 3
+    Some(Box(..))                                         -> 5
+  }
+}
+
+fn region(x: Int, y: Int) -> Int {
+  (x, y) match {
+    (-1, 0)             -> 10
+    (0, -1)             -> 20
+    (a, b) where a == b -> 30
+    (_, _)              -> 40
+  }
+}
+
+@test
+fn nested_constructors() {
+  assert shipping_cost(None) == -1
+  assert shipping_cost(Some(Lost)) == 0
+  assert shipping_cost(Some(Envelope("free"))) == 0
+  assert shipping_cost(Some(Envelope("猫"))) == 1
+}
+
+@test
+fn fields_and_rest() {
+  assert shipping_cost(Some(Box(0, [(3, True)]))) == 0
+  assert shipping_cost(Some(Box(1, []))) == 3
+  assert shipping_cost(Some(Box(2, [(7, True), (9, False)]))) == 8
+  assert shipping_cost(Some(Box(2, [(7, False)]))) == 5
+  assert shipping_cost(Some(Box(2, [(0, True)]))) == 5
+  assert Box(1, [(1, False)]) != Box(1, [(1, True)])
+}
+
+@test
+fn negative_literals_and_guards() {
+  assert region(-1, 0) == 10
+  assert region(0, -1) == 20
+  assert region(-1, -1) == 30
+  assert region(1, 0) == 40
+}

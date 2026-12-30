@@ -1,0 +1,1 @@
+fn sorted(a: Int, b: Int, c: Int) { a < b < c }

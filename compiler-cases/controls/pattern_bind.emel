@@ -1,0 +1,11 @@
+type Meter(value: Int)
+
+fn add(values: List[(Int, Int)]) {
+  List.map(values, |p| {
+    (a, b) = p
+    loop go(total: Meter(b)) { total.value + a }
+  })
+}
+
+@test
+fn sums() { assert add([(3, 4)]) == [7] }

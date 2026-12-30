@@ -1,0 +1,17 @@
+effect Tick { fn now() -> Int }
+effect Sink[A] { fn store(value: A) -> () }
+
+handler Fixed: Tick { fn now() { 1 } }
+handler Empty[A]: Sink[A] { fn store(value) { () } }
+
+@test
+fn writing_two_values() {
+  with clock = Fixed {
+    with Empty[use Tick] {
+      s <- Sink[use Tick]
+      s.store(clock)
+      t <- Sink[use Tick]
+      t.store(clock)
+    }
+  }
+}

@@ -1,0 +1,12 @@
+const COUNT_IF = |items, f| loop count(xs: items, n: 0) {
+  xs match {
+    []             -> n
+    [head, ..tail] -> count(tail, if f(head) { n + 1 } else { n })
+  }
+}
+
+@test
+fn tally() {
+  assert COUNT_IF([1, 2, 7], |n| n > 2) == 1
+  assert COUNT_IF(["morning", ""], |s| s != "") == 1
+}

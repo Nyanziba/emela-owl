@@ -1,0 +1,12 @@
+error Bad(n: Int)
+
+fn accept(enabled: Bool, values: List[Int]) -> Bool fails Bad {
+  checked = List.any(values, |v| if v < 0 { fail Bad(v) } else { False })
+  enabled && checked
+}
+
+@test
+fn early_failure() {
+  seen = accept(False, [2, -3]) escape { Bad(_) -> True }
+  assert seen
+}

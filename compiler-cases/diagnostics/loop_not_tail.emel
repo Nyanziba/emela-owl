@@ -1,0 +1,5 @@
+fn sum(n: Int) {
+  loop go(x: n) -> Int {
+    if x == 0 { 0 } else { x + go(x - 1) }
+  }
+}

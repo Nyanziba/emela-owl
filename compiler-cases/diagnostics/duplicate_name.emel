@@ -1,0 +1,3 @@
+fn compute() { 1 }
+
+fn compute() { 2 }

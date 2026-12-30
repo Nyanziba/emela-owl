@@ -1,0 +1,46 @@
+type Reading(value: Int, unit: String) derive Eq
+
+fn add(r: Reading, delta: Int) -> Reading { Reading(value: r.value + delta, ..r) }
+
+fn shifted(delta: Int) -> fn(Int) -> Int {
+  fn adjust(n: Int) { n + delta }
+  |v| adjust(v) * 2
+}
+
+fn calculate(f: fn(Int) -> Int, input: Int) -> Int { f(input) }
+
+fn pair[A, B](a: A, b: B) -> (B, A) { (b, a) }
+
+@test
+fn ordered_arguments() {
+  r = Reading(unit: "mm", value: 10)
+  result = r |> add(delta: -3)
+  assert result == Reading(7, "mm")
+  assert r.value == 10
+  assert r.add(2).value == 12
+}
+
+@test
+fn closures_capture_each_environment() {
+  plus = shifted(1)
+  minus = shifted(-2)
+  assert calculate(input: 4, f: plus) == 10
+  assert minus(4) == 4
+  assert List.map([1, 2], plus) == [4, 6]
+}
+
+@test
+fn independent_type_parameters() {
+  result = pair(3, "three")
+  (label, count) = result
+  assert label == "three"
+  assert count == 3
+  assert pair(True, Some(1)) == (Some(1), True)
+}
+
+@test
+fn destructured_binding() {
+  (number, (label, _)) = (4, ("v", False))
+  rendered = List.map([(number, label)], |(n, name)| "#{name}#{n}")
+  assert rendered == ["v4"]
+}

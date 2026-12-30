@@ -1,0 +1,51 @@
+import Std.State.{State}
+
+fn add(n: Int) -> () uses { State[Int] } {
+  st <- State[Int]
+  st.update(|old| old + n)
+}
+
+fn digit(n: Int) -> Int uses { State[Int] } {
+  st <- State[Int]
+  st.set(st.get() * 10 + n)
+  n
+}
+
+fn combine(a: Int, b: Int, c: Int) -> Int { a * 100 + b * 10 + c }
+
+@test
+fn separate_capabilities() {
+  with left = State(4), right = State(9) {
+    left.update(|v| v * 2)
+    right.set(left.get() + right.get())
+    assert left.get() == 8
+    assert right.get() == 17
+  }
+}
+
+@test
+fn nested_handlers() {
+  with State(1) {
+    outer <- State[Int]
+    add(3)
+    assert outer.get() == 4
+    with State(0) {
+      nested <- State[Int]
+      add(12)
+      assert nested.get() == 12
+    }
+    assert outer.get() == 4
+  }
+}
+
+@test
+fn evaluation_order() {
+  with State(0) {
+    st <- State[Int]
+    assert combine(c: digit(1), b: digit(2), a: digit(3)) == 321
+    assert st.get() == 123
+    st.set(0)
+    assert List.map([4, 1, 2], digit) == [4, 1, 2]
+    assert st.get() == 412
+  }
+}

@@ -1,0 +1,13 @@
+error Missing
+
+fn read() -> Int fails Missing { fail Missing }
+
+@test
+fn before_the_match() {
+  value = read() escape { Missing -> 9 }
+  outcome = value match {
+    0 -> False
+    _ -> True
+  }
+  assert outcome
+}

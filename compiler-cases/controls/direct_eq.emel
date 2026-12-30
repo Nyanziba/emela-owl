@@ -1,0 +1,7 @@
+type Invoice(code: Int)
+
+fn make_comparator() { |a, b| a == b }
+
+fn main() {
+  assert Invoice(1) == Invoice(1)
+}

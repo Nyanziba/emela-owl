@@ -1,0 +1,9 @@
+const WRAP = |v| {
+  Some(v)
+}
+
+@test
+fn inferred() {
+  assert WRAP(7) == Some(7)
+  assert WRAP("tea") == Some("tea")
+}

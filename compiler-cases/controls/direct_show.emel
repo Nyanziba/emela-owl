@@ -1,0 +1,5 @@
+type Receipt(cost: Int)
+fn main() {
+  x = Receipt(7)
+  _ = dbg("#{x}")
+}

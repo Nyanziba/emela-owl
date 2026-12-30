@@ -1,0 +1,1 @@
+fn single(x: (Int,)) { x }

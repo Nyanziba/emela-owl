@@ -1,0 +1,33 @@
+trait Price {
+  fn amount(self) -> Int
+  fn total(self, n: Int) -> Int { Price.amount(self) * n }
+}
+
+pub opaque type Product(name: String, cents: Int) derive Eq
+impl Product: Price { fn amount(self) { self.cents } }
+impl Product: Show { fn show(self) { "#{self.name}=#{self.cents}" } }
+
+fn quote[A: Price + Show](x: A, n: Int) -> String {
+  "#{x} x#{n} -> #{Price.total(x, n)}"
+}
+
+enum Priority {
+  Low
+  Medium
+  High
+} derive Eq, Ord
+
+@test
+fn default_method_and_bounds() {
+  item = Product("tea", 25)
+  assert quote(item, 3) == "tea=25 x3 -> 75"
+  assert item == Product("tea", 25)
+  assert item != Product("tea", 26)
+}
+
+@test
+fn enum_order() {
+  assert Low < Medium
+  assert Low != High
+  assert List.sort([High, Low, Medium, Low]) == [Low, Low, Medium, High]
+}

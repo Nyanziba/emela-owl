@@ -1,0 +1,9 @@
+type Badge[T](serial: Int)
+type Holder[T](badge: Badge[T])
+type Clerk(name: String)
+
+@test
+fn code() {
+  owner: Holder[Clerk] = Holder(Badge(7))
+  assert owner.badge.serial == 7
+}

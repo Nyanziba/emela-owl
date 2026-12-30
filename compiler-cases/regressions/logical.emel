@@ -1,0 +1,5 @@
+fn price(active: Bool, paid: Bool) -> Int {
+  (active && paid) match {
+    True -> 120
+  }
+}

@@ -1,0 +1,4 @@
+fn tag(s: String) { s match {
+  "#{1}" -> True
+  _ -> False
+} }

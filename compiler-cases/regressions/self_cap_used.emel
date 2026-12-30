@@ -1,0 +1,17 @@
+effect Label[A] {
+  fn text() -> A
+  fn show() -> A
+}
+
+fn read[A](value: use Label[A]) { value.text() }
+
+handler Named[A](x: A): Label[A] {
+  init(x: A) { Self(x:) }
+  fn text() { self.x }
+  fn show() { read(self) }
+}
+
+@test
+fn label() {
+  with n = Named(7) { assert n.show() == 7 }
+}

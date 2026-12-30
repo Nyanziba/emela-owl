@@ -1,0 +1,8 @@
+trait Size { fn size(self) -> Int }
+
+fn sizes[A: Size](xs: List[A]) -> List[Int] {
+  List.map(xs, Size.size)
+}
+
+@test
+fn empty() { assert sizes([]) == [] }

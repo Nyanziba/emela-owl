@@ -1,0 +1,5 @@
+fn accepts(x: Bool, y: Bool) -> Bool {
+  (x || y) match {
+    False -> True
+  }
+}

@@ -1,0 +1,6 @@
+fn value() {
+  loop step(n: 3) -> Int {
+    _ = step
+    n
+  }
+}

@@ -1,0 +1,22 @@
+fn first(xs: List[Int]) -> Int {
+  ensure [n, ..tail] = xs where n > 0 instead { -1 }
+  ensure !tail.is_empty() instead { n }
+  n + tail.length()
+}
+
+@test
+fn fallback_cases() {
+  assert first([]) == -1
+  assert first([-2, 4]) == -1
+  assert first([5]) == 5
+  assert first([6, 0, 3]) == 8
+}
+
+@test
+fn fallback_is_scoped_to_the_block() {
+  result = {
+    ensure False instead { 30 }
+    10
+  }
+  assert result + 1 == 31
+}

@@ -1,0 +1,5 @@
+type Receipt(cost: Int)
+
+const PRINT = |x| "#{x}"
+
+fn main() { _ = dbg(PRINT(Receipt(7))) }

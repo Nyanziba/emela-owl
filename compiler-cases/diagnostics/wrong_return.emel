@@ -1,0 +1,1 @@
+fn flag() -> Bool { 7 }

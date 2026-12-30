@@ -1,0 +1,6 @@
+type Receipt(cost: Int)
+
+const SAME = |a, b| a == b
+
+@test
+fn compare() { assert SAME(Receipt(7), Receipt(7)) }

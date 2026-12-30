@@ -1,0 +1,2 @@
+@external(js, "./source.mjs", "today")
+fn today() -> Int uses { ProcessHost } # calendar

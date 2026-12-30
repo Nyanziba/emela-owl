@@ -1,0 +1,1 @@
+fn apply_self() { |f| f(f) }

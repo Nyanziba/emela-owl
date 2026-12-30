@@ -1,0 +1,4 @@
+import Std.Json
+
+@test
+fn empty() { assert Json.encode([]) == "[]" }

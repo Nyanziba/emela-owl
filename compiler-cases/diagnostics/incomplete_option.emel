@@ -1,0 +1,1 @@
+fn inner(x: Option[Int]) { x match { Some(n) -> n } }

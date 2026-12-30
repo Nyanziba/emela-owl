@@ -27,6 +27,17 @@ macOS arm64 用アーカイブを展開したディレクトリで実行しま�
 
 1 つ目は独自の指摘 0 件です。2 つ目は、検証を実行しないテスト 5 件と、全ての腕が同じ単純な値を返す `match` 4 件を表示します。3 つ目は既定の警告 25 件と要確認 24 件を JSON で返し、終了値は 1 です。どちらのビルドでも共通の例を検査できます。
 
+## コンパイラの挙動を再現する
+
+[コンパイラ検査用コード集](compiler-cases/README.md)では、Emela CLI を使って構文・型の診断、整形、JS・Wasm・native の実行結果を調べます。各ファイルは独立した入力です。Python 3.9 以降と検査対象の `emela` を用意してください。
+
+```sh
+python3 compiler-cases/verify.py language/ diagnostics/
+python3 compiler-cases/verify.py --issue 1634 --targets all
+```
+
+1 行目は通常の実行例と診断例を検査します。2 行目は最初に見つかったコンパイラの不具合を再現し、期待と異なる場合に終了値 1 を返します。報告した問題は[Issue と再現例の一覧](compiler-cases/ISSUES.md)から選べます。
+
 ## プロジェクトに使う
 
 ```sh

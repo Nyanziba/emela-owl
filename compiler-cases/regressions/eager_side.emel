@@ -1,0 +1,19 @@
+import Std.State.{State}
+
+fn accept(active: Bool, xs: List[Int]) -> Bool uses { State[Int] } {
+  visits <- State[Int]
+  valid = List.all(xs, |n| {
+    visits.update(|k| k + 1)
+    n > 0
+  })
+  active && valid
+}
+
+@test
+fn visits_before_comparison() {
+  with State(0) {
+    visits <- State[Int]
+    assert !accept(False, [1, 2, 3])
+    assert visits.get() == 3
+  }
+}

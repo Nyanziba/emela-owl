@@ -1,0 +1,13 @@
+error Missing
+
+fn read() -> Int fails Missing { fail Missing }
+
+@test
+fn probe() {
+  {
+    read() match {
+      0 -> ()
+      _ -> assert False
+    }
+  } escape { Missing -> () }
+}

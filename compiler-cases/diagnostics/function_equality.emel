@@ -1,0 +1,1 @@
+fn same(f: fn(Int) -> Int) { f == f }

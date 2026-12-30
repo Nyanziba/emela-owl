@@ -1,0 +1,12 @@
+const FIRST = |xs| loop go(rest: xs) {
+  rest match {
+    []      -> None
+    [x, ..] -> Some(x)
+  }
+}
+
+@test
+fn inferred() {
+  assert FIRST([7, 9]) == Some(7)
+  assert FIRST(["tea"]) == Some("tea")
+}

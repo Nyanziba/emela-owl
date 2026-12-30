@@ -1,0 +1,21 @@
+import Std.Seq
+import Std.State.{State}
+
+@test
+fn map_filter_take() {
+  src = Seq.from_list([3, 2, 1, 0, -1])
+  limited = src |> Seq.map(|n| n * 3) |> Seq.filter(|n| n < 8) |> Seq.take(2)
+  assert Seq.to_list(limited) == [6, 3]
+  assert Seq.fold(src, 0, |sum, n| sum + n) == 5
+}
+
+@test
+fn partial_iteration() {
+  with sum = State(0) {
+    for n <- Seq.from_list([2, 1, 0, 10]) {
+      if n == 0 { break }
+      sum.update(|total| total + n)
+    }
+    assert sum.get() == 3
+  }
+}

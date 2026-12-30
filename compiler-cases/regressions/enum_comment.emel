@@ -1,0 +1,6 @@
+enum Signal {
+  Wait, ## allowed to cross
+  Go
+}
+
+fn signal() -> Signal { Go }

@@ -1,0 +1,9 @@
+effect Label { fn code() -> Int }
+
+handler Demo: Label {
+  release { no_such_function() }
+  fn code() { 5 }
+}
+
+@test
+fn opens() { with value = Demo() { assert value.code() == 5 } }

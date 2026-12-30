@@ -1,0 +1,5 @@
+effect Save[A] { fn put(x: A) -> () }
+
+handler Ignore[A]: Save[A] { fn put(x) { () } }
+
+fn sample() { with Ignore { () } }

@@ -1,0 +1,10 @@
+trait Size { fn size(self) -> Int }
+type Wrapper(n: Int)
+impl Wrapper: Size { fn size(self) { self.n } }
+
+fn sizes[A: Size](xs: List[A]) -> List[Int] {
+  List.map(xs, |x| Size.size(x))
+}
+
+@test
+fn empty() { assert sizes([]) == [] }

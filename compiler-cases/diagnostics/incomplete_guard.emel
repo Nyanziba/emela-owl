@@ -1,0 +1,1 @@
+fn inner(x: Int) { x match { n where n > 0 -> n } }

@@ -1,0 +1,13 @@
+error Bad(n: Int)
+
+fn validate(v: Int) -> Bool fails Bad {
+  if v < 0 { fail Bad(v) } else { True }
+}
+
+fn accept(enabled: Bool, n: Int) -> Bool fails Bad {
+  checked = validate(n)
+  enabled && checked
+}
+
+@test
+fn failure() { assert (accept(False, -3) escape { Bad(_) -> True }) }

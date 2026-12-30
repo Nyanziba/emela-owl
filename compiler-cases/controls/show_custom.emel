@@ -1,0 +1,11 @@
+type Invoice(code: Int)
+impl Invoice: Show {
+  fn show(self) { "item" }
+}
+fn printer() { |v| "#{v}" }
+@test
+fn selected() {
+  i = Invoice(17)
+  assert "#{i}" == "item"
+  assert printer()(i) == "item"
+}

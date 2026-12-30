@@ -1,0 +1,22 @@
+import Std.State.{State}
+
+effect Reset { fn clear() -> () }
+
+fn clear_all() -> () uses { State[List[Int]] } {
+  values <- State[List[Int]]
+  values.set([])
+}
+
+handler Local: Reset {
+  fn clear() { clear_all() }
+}
+
+@test
+fn emptied() {
+  with State([2, 3]), Local {
+    r <- Reset
+    s <- State[List[Int]]
+    r.clear()
+    assert s.get() == []
+  }
+}

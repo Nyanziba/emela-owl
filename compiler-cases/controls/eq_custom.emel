@@ -1,0 +1,12 @@
+type Invoice(code: Int)
+impl Invoice: Eq {
+  fn eq(self, other) { self.code % 10 == other.code % 10 }
+}
+
+fn compare() { |a, b| a == b }
+
+@test
+fn selected() {
+  assert Invoice(17) == Invoice(7)
+  assert compare()(Invoice(17), Invoice(7))
+}

@@ -1,0 +1,42 @@
+import Std.State.{State}
+
+effect Recorder { fn number() -> Int }
+error Closed
+
+handler Session(n: Int): Recorder {
+  init(n: Int) {
+    st <- State[Int]
+    st.update(|v| v * 10 + n)
+    Self(n:)
+  }
+  release {
+    st <- State[Int]
+    st.set(st.get() * 10 + self.n)
+  }
+  fn number() { self.n }
+}
+
+fn exercise(stop: Bool) -> Int fails Closed uses { State[Int] } {
+  with a = Session(1), b = Session(2) {
+    if stop { fail Closed }
+    a.number() * 10 + b.number()
+  }
+}
+
+@test
+fn normal_path() {
+  with State(0) {
+    st <- State[Int]
+    assert exercise(False) == 12
+    assert st.get() == 1221
+  }
+}
+
+@test
+fn early_exit() {
+  with State(0) {
+    st <- State[Int]
+    assert (exercise(True) escape { Closed -> 99 }) == 99
+    assert st.get() == 1221
+  }
+}

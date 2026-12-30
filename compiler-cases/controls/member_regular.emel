@@ -1,0 +1,19 @@
+effect Gauge { fn read() -> Int }
+effect Factory { handler Open(): Gauge }
+
+handler Fixed: Factory {
+  handler Open(): Gauge {
+    init { Self() }
+    fn read() { 9 }
+  }
+}
+
+@test
+fn value() {
+  with Fixed {
+    with Factory.Open() {
+      g <- Gauge
+      assert g.read() == 9
+    }
+  }
+}

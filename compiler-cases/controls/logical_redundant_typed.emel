@@ -1,0 +1,8 @@
+fn score(a: Bool, b: Bool) {
+  flag = a || b
+  flag match {
+    True  -> 1
+    _     -> 0
+    False -> -1
+  }
+}

@@ -1,0 +1,40 @@
+effect Read { fn read() -> Int }
+effect Fallback of Read
+
+handler Fixed(n: Int): Read {
+  init(n: Int) { Self(n:) }
+  fn read() { self.n }
+}
+
+layer DefaultValue(n: Int) { Fixed(n) }
+
+fn value() -> Int uses { Read } {
+  r <- Read
+  r.read()
+}
+
+fn secondary() -> Int uses { Fallback } {
+  r <- Fallback
+  r.read()
+}
+
+fn scaled(r: use Read, by_value: Int) -> Int { r.read() * by_value }
+
+@test
+fn label_and_default() {
+  with DefaultValue(3), Fallback by Fixed(8) {
+    assert value() == 3
+    assert secondary() == 8
+  }
+}
+
+@test
+fn receiving_a_capability() {
+  with r = Fixed(7) {
+    assert scaled(r, 5) == 35
+    with Fixed(4) {
+      assert value() == 4
+      assert scaled(r, 5) == 35
+    }
+  }
+}

@@ -1,0 +1,6 @@
+import Std.Dynamic.Number
+
+@test
+fn equal_decimals() {
+  assert Number.parse("3e-2147483648") == Number.parse("3.00e-2147483648")
+}

@@ -1,0 +1,8 @@
+import Std.Dynamic.Number
+
+@test
+fn decimal_exponents() {
+  assert Number.parse("3e-5") == Number.parse("3.00e-5")
+  assert Number.parse("3e10") == Number.parse("30000000000")
+  assert Number.parse("-0") == Number.parse("0.00")
+}

@@ -1,0 +1,19 @@
+effect Scale {
+  fn base() -> Int
+  fn double() -> Int
+}
+
+fn sample(s: use Scale) -> Int { s.base() }
+
+handler Pair(n: Int): Scale {
+  init(n: Int) { Self(n:) }
+  fn base() { self.n }
+  fn double() {
+    sample(self) * 2
+  }
+}
+
+@test
+fn paired() {
+  with pair = Pair(6) { assert pair.double() == 12 }
+}

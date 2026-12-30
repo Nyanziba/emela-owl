@@ -1,0 +1,36 @@
+@test
+fn escape_sequences() {
+  assert "\"\\\n\t\r\#\u{41}".code_points() == [34, 92, 10, 9, 13, 35, 65]
+  assert "\#{ignored}" == String.concat(["#", "{ignored}"])
+  assert String.from_code_point(0x1f431) == Some("🐱")
+  assert String.from_code_point(0xd800) == None
+  assert String.from_code_point(0x110000) == None
+}
+
+@test
+fn multibyte_splitting() {
+  assert String.split("猫::🐱::", "::") == ["猫", "🐱", ""]
+  assert String.split("aaa", "aa") == ["", "a"]
+  assert String.split("", "") == []
+  assert String.contains("e\u{301}", "\u{301}")
+  assert !String.contains("e\u{301}", "é")
+  assert String.starts_with("街並み", "街")
+  assert String.ends_with("街並み", "み")
+}
+
+@test
+fn trimming_and_case() {
+  assert String.trim("\u{3000}\tA猫\n\u{a0}") == "A猫"
+  assert String.to_ascii_lowercase("ÉTRÉ Aß") == "ÉtrÉ aß"
+  assert String.to_ascii_uppercase("abéß") == "ABéß"
+}
+
+@test
+fn multiline_interpolation() {
+  n = 4
+  text = """
+  first #{n}
+    next #{n + 2}
+  """
+  assert text == "first 4\n  next 6"
+}

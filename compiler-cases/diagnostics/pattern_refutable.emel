@@ -1,0 +1,4 @@
+fn read(value: Option[Int]) {
+  Some(n) = value
+  n
+}

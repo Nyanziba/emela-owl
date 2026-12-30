@@ -1,0 +1,14 @@
+fn classify(score: Option[Int]) -> String {
+  score match {
+    Some(value) if value >= 10 -> "large"
+    Some(_) -> "small"
+    None -> "empty"
+  }
+}
+
+@test
+fn classification() {
+  assert classify(Some(10)) == "large"
+  assert classify(Some(9)) == "small"
+  assert classify(None) == "empty"
+}

@@ -1,0 +1,1 @@
+fn extract() { |v| v.amount }

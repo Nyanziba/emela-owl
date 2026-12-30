@@ -1,0 +1,10 @@
+error Missing
+
+fn read() -> Int fails Missing { fail Missing }
+
+fn main() {
+  read() match {
+    0 -> ()
+    _ -> assert False
+  }
+}

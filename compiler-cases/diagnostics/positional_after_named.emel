@@ -1,0 +1,3 @@
+fn add(a: Int, b: Int) { a + b }
+
+fn sample() { add(a: 1, 3) }

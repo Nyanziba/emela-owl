@@ -1,0 +1,39 @@
+@test
+fn byte_limits() {
+  top: UInt8 = 255
+  assert top + 1 == 0
+  assert 0 - top == 1
+  assert top * top == 1
+  assert top / 2 == 127
+  assert top % 2 == 1
+  assert UInt8.from_int(256) == None
+  assert UInt8.from_int_bits(-1) == top
+  assert UInt8.checked_add(top, 1) == None
+  assert UInt8.checked_sub(0, 1) == None
+  assert UInt8.shift_left(1, 8) == 0
+  assert UInt8.shift_right(top, 7) == 1
+}
+
+@test
+fn word_limits() {
+  top: UInt = 0xffff_ffff
+  assert top > 2147483647
+  assert top + 1 == 0
+  assert top * top == 1
+  assert top / 2 == 2147483647
+  assert UInt.shift_right(top, 31) == 1
+  assert UInt.to_int_bits(top) == -1
+  assert UInt.to_string(top) == "4294967295"
+}
+
+@test
+fn wide_unsigned() {
+  top: UInt64 = 18446744073709551615
+  assert top > 9223372036854775807
+  assert top + 1 == 0
+  assert top / 3 == 6148914691236517205
+  assert UInt64.shift_left(1, 63) == 9223372036854775808
+  assert UInt64.shift_right(top, 64) == 0
+  assert UInt64.to_int64_bits(top) == -1
+  assert UInt64.to_string(top) == "18446744073709551615"
+}

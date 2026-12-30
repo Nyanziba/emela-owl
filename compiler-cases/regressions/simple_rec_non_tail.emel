@@ -1,0 +1,6 @@
+fn count[A](x: A, again: Bool) -> Int {
+  if again { 1 + count(0, False) } else { 4 }
+}
+
+@test
+fn nested() { assert count("ok", True) == 5 }

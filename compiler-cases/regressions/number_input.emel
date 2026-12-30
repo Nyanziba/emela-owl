@@ -1,0 +1,8 @@
+import Std.Dynamic.Number
+
+@test
+fn whole_input() {
+  original = "3.5e2147483649"
+  actual = Number.to_string(Number.parse(original)) escape { ParseError(input:) -> input }
+  assert actual == original
+}

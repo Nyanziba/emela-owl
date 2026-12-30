@@ -1,0 +1,82 @@
+fn decimal(s: String) -> Option[Int] {
+  Some(Int.parse(s)) escape { ParseError(_) -> None }
+}
+
+fn boolean(s: String) -> Option[Bool] {
+  Some(Bool.parse(s)) escape { ParseError(_) -> None }
+}
+
+@test
+fn typed_literals() {
+  assert Int.to_string(0b1000_0011) == "131"
+  assert 0xA0 + 0x0F == 175
+  assert 1_234 * 2 == 2468
+  assert 2.5e2 == 250.0
+  assert Int.abs(-2147483647 - 1) == -2147483647 - 1
+}
+
+@test
+fn accepted_integer_inputs() {
+  assert decimal("+0007") == Some(7)
+  assert decimal("-2147483648") == Some(-2147483647 - 1)
+  assert decimal("2147483647") == Some(2147483647)
+  assert decimal("-0") == Some(0)
+}
+
+@test
+fn invalid_integer_inputs() {
+  assert decimal("2147483648") == None
+  assert decimal("-2147483649") == None
+  assert decimal("2_000") == None
+  assert decimal("") == None
+  assert decimal(" 1") == None
+  assert decimal("0xf") == None
+}
+
+@test
+fn strict_bool() {
+  assert boolean("True") == Some(True)
+  assert boolean("False") == Some(False)
+  assert boolean("true") == None
+  assert boolean("1") == None
+  assert boolean(" False") == None
+}
+
+@test
+fn int64_arithmetic() {
+  largest: Int64 = 9223372036854775807
+  minimum: Int64 = -9223372036854775807 - 1
+  assert largest + 1 == minimum
+  assert minimum / -1 == minimum
+  assert minimum % -1 == 0
+  assert Int64.shift_right(-5, 1) == -3
+  assert Int64.shift_left(1, 63) == minimum
+  assert Int64.to_string(largest) == "9223372036854775807"
+  assert Int64.to_string(minimum) == "-9223372036854775808"
+  assert Int64.checked_add(largest, 1) == None
+  assert Int64.to_int(Int64.from_int(-71)) == -71
+}
+
+@test
+fn rounding() {
+  assert Float.round(2.5) == 3
+  assert Float.round(-2.5) == -3
+  assert Float.floor(-2.25) == -3
+  assert Float.ceil(-2.25) == -2
+  assert Float.truncate(-2.75) == -2
+  assert -5.5 % 2.0 == -1.5
+}
+
+@test
+fn floating_order() {
+  nan = 0.0 / 0.0
+  inf = 1.0 / 0.0
+  assert Float.is_nan(nan)
+  assert !(nan < 0.0)
+  assert !(nan == nan)
+  assert inf > 1.0e20
+  assert Float.compare(nan, inf) == Greater
+  assert Float.compare(nan, nan) == Equal
+  assert Float.compare(-0.0, 0.0) == Equal
+  assert Float.min(nan, 3.0) == 3.0
+}

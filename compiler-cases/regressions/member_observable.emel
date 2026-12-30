@@ -1,0 +1,19 @@
+effect Source[A] { fn next() -> A }
+effect Factory[A] { handler Open(): Source[A] }
+
+handler Numbers: Factory[Int] {
+  handler Open(): Source[Int] {
+    init { Self() }
+    fn next() { 3 }
+  }
+}
+
+@test
+fn opens() {
+  with Numbers {
+    with Factory.Open[String, Bool, Int]() {
+      s <- Source[Int]
+      assert s.next() == 3
+    }
+  }
+}

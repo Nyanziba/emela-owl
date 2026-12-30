@@ -1,0 +1,15 @@
+type Ticket[Owner](serial: Int)
+type Leg[A, B](start: Ticket[A], finish: Ticket[B])
+type Stop(name: String)
+type Station(zone: Int)
+
+fn codes[A, B](leg: Leg[A, B]) -> (Int, Int) {
+  (leg.start.serial, leg.finish.serial)
+}
+
+@test
+fn route() {
+  r: Leg[Stop, Station] = Leg(Ticket(21), Ticket(7))
+  _ = dbg(r)
+  assert codes(r) == (21, 7)
+}

@@ -1,0 +1,6 @@
+type Invoice(code: Int)
+
+fn less() { |a, b| a < b }
+
+@test
+fn missing_instance() { assert less()(Invoice(7), Invoice(8)) }

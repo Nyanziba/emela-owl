@@ -1,0 +1,9 @@
+type Key(value: Int) derive Eq
+
+impl Key: Ord {}
+
+@test
+fn compare() {
+  assert Key(3) == Key(3)
+  assert Key(3) < Key(4)
+}

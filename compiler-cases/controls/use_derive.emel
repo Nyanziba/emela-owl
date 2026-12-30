@@ -1,0 +1,9 @@
+type Key(value: Int) derive Eq, Ord, Show
+
+@test
+fn working() {
+  assert Key(3) == Key(3)
+  assert Key(3) < Key(4)
+  item = Key(3)
+  assert "#{item}" == "Key(value: 3)"
+}

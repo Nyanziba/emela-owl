@@ -1,0 +1,9 @@
+import Std.Shape
+
+@test
+fn documented_labels() {
+  pattern = Shape.pattern(Shape.String, "[0-9]+")
+  form = Shape.format(Shape.String, "date-time")
+  assert Option.is_some(Shape.note(pattern, "pattern"))
+  assert Option.is_some(Shape.note(form, "format"))
+}

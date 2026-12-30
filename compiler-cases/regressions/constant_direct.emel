@@ -1,0 +1,11 @@
+const ZERO: fn() -> Int = || 0
+
+fn is_zero(f: fn() -> Int) -> Bool {
+  f match {
+    ZERO -> True
+    _ -> False
+  }
+}
+
+@test
+fn constant_value() { assert is_zero(ZERO) }

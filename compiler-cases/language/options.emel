@@ -1,0 +1,31 @@
+fn evens(v: Int) -> Option[Int] {
+  if v % 2 == 0 { Some(v / 2) } else { None }
+}
+
+@test
+fn chaining() {
+  assert Option.and_then(Some(4), evens) == Some(2)
+  assert Option.and_then(Some(3), evens) == None
+  assert Option.and_then(None, evens) == None
+  assert Option.or(Option.map(Some(4), |x| x + 3), 0) == 7
+  assert Option.or(None, 9) == 9
+}
+
+@test
+fn nested_option_values() {
+  a: Option[Option[Int]] = Some(None)
+  assert a != None
+  assert Option.is_some(a)
+  assert Option.is_none(Option.or(a, Some(42)))
+}
+
+@test
+fn selectors_and_order() {
+  xs = [7, 2, -4, 2, 3]
+  assert List.filter_map(xs, evens) == [1, -2, 1]
+  assert List.find_index(xs, |n| n == 2) == Some(1)
+  assert List.find(xs, |n| n < 0) == Some(-4)
+  assert List.get(xs, -1) == None
+  assert List.get(xs, 5) == None
+  assert List.zip(xs, [True, False]) == [(7, True), (2, False)]
+}

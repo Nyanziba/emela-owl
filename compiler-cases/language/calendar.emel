@@ -1,0 +1,36 @@
+import Std.Instant
+import Std.Duration
+
+@test
+fn epoch_and_offsets() {
+  epoch = Instant.from_unix_milliseconds(0)
+  assert Instant.to_unix_milliseconds(Instant.parse("1970-01-01T09:00:00+09:00")) == 0
+  assert Instant.to_unix_milliseconds(Instant.parse("1969-12-31T23:59:59.999Z")) == -1
+  assert Instant.to_unix_milliseconds(Instant.add(epoch, Duration.seconds(2))) == 2000
+}
+
+@test
+fn leap_day() {
+  before = Instant.parse("2000-02-28T00:00:00Z")
+  after = Instant.parse("2000-03-01T00:00:00Z")
+  assert Duration.to_seconds(Instant.since(after, before)) == 172800
+  assert Instant.to_unix_milliseconds(Instant.parse(Instant.to_string(after)))
+    == Instant.to_unix_milliseconds(after)
+}
+
+@test
+fn calendar_failure() {
+  bad = (Instant.to_unix_milliseconds(Instant.parse("1900-02-29T00:00:00Z")) escape {
+    ParseError(_) -> 123
+  })
+  assert bad == 123
+}
+
+@test
+fn negative_duration() {
+  d = Duration.milliseconds(-1999)
+  assert Duration.to_seconds(d) == -1
+  assert Duration.to_milliseconds(Duration.add(Duration.seconds(2), d)) == 1
+  assert Duration.to_milliseconds(Duration.parse("PT1H2M3.004S")) == 3723004
+  assert Duration.to_milliseconds(Duration.parse(Duration.to_iso8601(d))) == -1999
+}

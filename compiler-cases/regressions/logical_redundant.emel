@@ -1,0 +1,7 @@
+fn score(a: Bool, b: Bool) {
+  (a || b) match {
+    True  -> 1
+    _     -> 0
+    False -> -1
+  }
+}

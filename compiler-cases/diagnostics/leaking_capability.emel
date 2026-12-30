@@ -1,0 +1,5 @@
+effect Gauge { fn read() -> Int }
+
+handler One: Gauge { fn read() { 1 } }
+
+fn leak() { with g = One { g } }

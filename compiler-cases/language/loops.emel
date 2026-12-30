@@ -1,0 +1,51 @@
+fn sum_by(xs: List[Int], multiplier: Int) -> Int {
+  loop walk(rest: xs, acc: 0) -> Int {
+    rest match {
+      []          -> acc
+      [v, ..tail] -> walk(acc: acc + multiplier * v, rest: tail)
+    }
+  }
+}
+
+fn fibonacci(n: Int) -> Int {
+  loop step(left: n, a: 0, b: 1) {
+    if left == 0 { a } else { step(left - 1, b, a + b) }
+  }
+}
+
+fn flatten(rows: List[List[Int]]) {
+  loop outer(rest: rows, total: 0) -> Int {
+    rest match {
+      [] -> total
+      [row, ..tail] -> {
+        subtotal = loop inner(n: row.length(), acc: 0) {
+          if n == 0 { acc } else { inner(n - 1, acc + 1) }
+        }
+        outer(tail, total + subtotal)
+      }
+    }
+  }
+}
+
+@test
+fn loop_with_named_parameters() {
+  assert sum_by([], 7) == 0
+  assert sum_by([1, 2, -4, 5], 3) == 12
+}
+
+@test
+fn simultaneous_update() {
+  assert List.map(List.range(0, 9), fibonacci) == [0, 1, 1, 2, 3, 5, 8, 13, 21]
+  assert fibonacci(25) == 75025
+}
+
+@test
+fn nested_loops() {
+  assert flatten([[], [1, 2], [3]]) == 3
+  assert flatten([]) == 0
+}
+
+@test
+fn tail_recursion() {
+  assert sum_by(List.range(0, 10000), 1) == 49995000
+}

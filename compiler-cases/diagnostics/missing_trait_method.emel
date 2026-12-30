@@ -1,0 +1,5 @@
+trait Detail { fn explain(self) -> String }
+
+type Key(value: Int)
+
+impl Key: Detail {}

@@ -1,0 +1,20 @@
+error Missing
+
+fn read(present: Bool) -> Int fails Missing {
+  if present { 0 } else { fail Missing }
+}
+
+fn observed(present: Bool) -> Int {
+  {
+    read(present) match {
+      0 -> 12
+      _ -> 15
+    }
+  } escape { Missing -> 21 }
+}
+
+@test
+fn both_paths() {
+  assert observed(True) == 12
+  assert observed(False) == 21
+}

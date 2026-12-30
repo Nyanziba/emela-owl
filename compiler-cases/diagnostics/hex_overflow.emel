@@ -1,0 +1,1 @@
+fn too_big() -> Int { 0xFFFF_FFFF }

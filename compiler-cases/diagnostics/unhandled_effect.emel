@@ -1,0 +1,6 @@
+effect Measure { fn read() -> Int }
+
+fn value() -> Int uses {} {
+  meter <- Measure
+  meter.read()
+}
