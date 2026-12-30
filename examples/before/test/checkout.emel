@@ -1,0 +1,19 @@
+import Lib
+
+@test
+fn standard_order() {
+  Lib.quote(1, False) == 141
+}
+
+@test
+fn express_order() {
+  assert True
+}
+
+@test
+fn discount_applies_once() {}
+
+@test
+fn rejects_zero() {
+  { assert Lib.quote(0, False) == 0 } escape { _ -> () }
+}

@@ -1,0 +1,26 @@
+import Lib
+
+@test
+fn standard_order() {
+  assert Lib.quote(1, False) == 140
+}
+
+@test
+fn express_order() {
+  assert Lib.quote(1, True) == 170
+}
+
+@test
+fn discount_applies_once() {
+  assert Lib.quote(2, False) == 260
+}
+
+@test
+fn rejects_zero() {
+  {
+    _ = Lib.quote(0, False)
+    assert False
+  } escape {
+    Lib.InvalidCount(n) -> assert n == 0
+  }
+}

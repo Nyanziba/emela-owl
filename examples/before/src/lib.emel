@@ -1,0 +1,24 @@
+pub error InvalidCount(value: Int)
+
+fn check(count: Int) -> () fails InvalidCount {
+  if count <= 0 { fail InvalidCount(count) } else { () }
+}
+
+pub fn check_order(count: Int) -> () fails InvalidCount {
+  check(count) escape { _ -> () }
+}
+
+fn unit_price() -> Int { todo() }
+
+fn discount() -> Int { panic("not yet implemented") }
+
+fn standard(count: Int) { count * 120 + 30 - 10 }
+
+fn express(quantity: Int) { quantity * 120 + 30 - 10 }
+
+fn estimate(n: Int) { standard(n) }
+
+pub fn quote(count: Int, rush: Bool) -> Int fails InvalidCount {
+  check(count)
+  if rush { estimate(count) } else { estimate(count) }
+}

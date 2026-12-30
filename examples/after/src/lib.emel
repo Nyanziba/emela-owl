@@ -1,0 +1,15 @@
+pub error InvalidCount(value: Int)
+
+pub fn check_order(count: Int) -> () fails InvalidCount {
+  if count <= 0 { fail InvalidCount(count) } else { () }
+}
+
+fn unit_price() -> Int { 120 }
+
+fn discount() -> Int { 10 }
+
+pub fn quote(count: Int, rush: Bool) -> Int fails InvalidCount {
+  check_order(count)
+  shipping = if rush { 60 } else { 30 }
+  count * unit_price() + shipping - discount()
+}
