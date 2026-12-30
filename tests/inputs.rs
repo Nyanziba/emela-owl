@@ -1,0 +1,107 @@
+mod common;
+use common::*;
+
+#[test]
+fn local_dependencies_are_checked_but_never_linted() {
+    let temp = project(&[
+        (
+            "Pome.toml",
+            r#"
+[pome]
+name = "github.com/example/app"
+version = "0.1.0"
+emela = "0.29.2"
+[dev-dependencies]
+"github.com/example/tools" = "v0.1.0"
+[replace]
+"github.com/example/tools" = { path = "dep" }
+"#,
+        ),
+        ("Pome.lock", "version = 1\n"),
+        (
+            "dep/Pome.toml",
+            r#"
+[pome]
+name = "github.com/example/tools"
+module = "Tools"
+emela = "0.29.2"
+version = "0.1.0"
+"#,
+        ),
+        ("dep/src/lib.emel", "pub fn placeholder() -> Int { todo() }"),
+        ("src/lib.emel", "pub fn answer() -> Int { 5 }"),
+        (
+            "test/checks.emel",
+            "import Tools\n@test\nfn run() { assert Tools.placeholder() == 3 }",
+        ),
+    ]);
+    let before = snapshots(temp.path());
+    let report = path(temp.path(), &["--review"], 0);
+    assert_eq!(report["files"], 2);
+    assert!(ids(&report).is_empty());
+    assert_eq!(snapshots(temp.path()), before);
+}
+
+#[test]
+fn missing_lock_is_incomplete_not_silently_ignored() {
+    let temp = project(&[
+        (
+            "Pome.toml",
+            r#"
+[pome]
+name = "github.com/example/app"
+version = "0.1.0"
+emela = "0.29.2"
+[dependencies]
+"github.com/example/tools" = "v0.1.0"
+"#,
+        ),
+        ("src/lib.emel", "fn work() { todo() }"),
+    ]);
+    let before = snapshots(temp.path());
+    let report = path(temp.path(), &[], 2);
+    assert_eq!(report["summary"]["errors"], 1);
+    assert!(
+        report["diagnostics"][0]["message"]
+            .as_str()
+            .unwrap()
+            .contains("Pome.lock")
+    );
+    assert_eq!(before, snapshots(temp.path()));
+}
+
+#[test]
+fn single_file_lints_reached_siblings_only() {
+    let tmp = tempfile::tempdir().unwrap();
+    for (name, source) in [
+        (
+            "main.emel",
+            "import Util\nfn main() { assert Util.value() == 7 }",
+        ),
+        ("util.emel", "pub fn value() -> Int { todo() }"),
+        ("other.emel", "fn broken("),
+    ] {
+        std::fs::write(tmp.path().join(name), source).unwrap();
+    }
+    let report = path(&tmp.path().join("main.emel"), &[], 1);
+    assert_eq!(report["files"], 2);
+    assert_eq!(ids(&report), ["EL001"]);
+    assert_eq!(location(&report, 0)["path"], "util.emel");
+}
+
+#[test]
+fn project_can_lack_an_entry_and_declare_experiments() {
+    let tmp = project(&[(
+        "src/util.emel",
+        "fn check(b: Bool) {\n  ensure b instead { 0 }\n  1\n}\nfn stub() { todo() }",
+    )]);
+    path(tmp.path(), &[], 2);
+    let report = path(tmp.path(), &["--experimental-ensure"], 1);
+    assert_eq!(ids(&report), ["EL001"]);
+    std::fs::write(
+        tmp.path().join("Pome.toml"),
+        "[experimental]\nensure = true\n",
+    )
+    .unwrap();
+    assert_eq!(ids(&path(tmp.path(), &[], 1)), ["EL001"]);
+}

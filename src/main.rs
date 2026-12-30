@@ -1,0 +1,172 @@
+//! Standalone read-only linter for Emela source and tests.
+mod frontend;
+mod report;
+mod rule;
+mod rules;
+
+use std::ffi::OsString;
+use std::io::{self, Write};
+use std::num::NonZeroUsize;
+use std::path::PathBuf;
+use std::process::ExitCode;
+
+use clap::Parser;
+use report::{Finding, Report};
+use rule::{Level, Rule};
+
+const SCHEMA: u32 = 1;
+const VERSION: &str = env!("CARGO_PKG_VERSION");
+const EMELA_REVISION: &str = "705452537322d06b99d1714b9aeb0614c0b1860a";
+
+#[derive(Parser, Debug, Default)]
+#[command(
+    version,
+    about,
+    after_help = "Examples:
+  emela-lint --review --json .
+  emela-lint --only EL103,EL104 --deny-review src/lib.emel
+  emela-lint --json - < snippet.emel
+
+Use --experimental-<name> to enable an Emela feature for this run.
+Exit 0: no blocking findings. Exit 1: blocking findings. Exit 2: inspection incomplete.
+Compiler errors are incomplete here. Ordinary compiler warnings do not fail this command.
+Use emela check and emela lint for their own diagnostics and exit conventions."
+)]
+struct Args {
+    /// Pome, source file, or - for one isolated UTF-8 module [default: .]
+    path: Option<PathBuf>,
+    /// Emit one machine-readable document
+    #[arg(long)]
+    json: bool,
+    /// Include optional findings without making them blocking
+    #[arg(long)]
+    review: bool,
+    /// Include optional findings and make the selected ones blocking
+    #[arg(long)]
+    deny_review: bool,
+    /// Select only these rule IDs, including optional ones
+    #[arg(
+        long,
+        value_delimiter = ',',
+        value_name = "ID,...",
+        conflicts_with = "ignore"
+    )]
+    only: Vec<Rule>,
+    /// Suppress selected rules and report how many findings were ignored
+    #[arg(long, value_delimiter = ',', value_name = "ID,...")]
+    ignore: Vec<Rule>,
+    /// Show at most N diagnostics without changing counts or exit status
+    #[arg(long, value_name = "N")]
+    limit: Option<NonZeroUsize>,
+    /// Show the rule catalogue without loading a project
+    #[arg(long,conflicts_with_all=["path","review","deny_review","only","ignore","limit"])]
+    list_rules: bool,
+}
+
+fn catalogue(out: &mut impl Write, json: bool) -> io::Result<()> {
+    let rules = Rule::ALL.iter().map(|r| r.describe());
+    if json {
+        let value = serde_json::json!({
+            "schema_version":SCHEMA,"tool_version":VERSION,"emela_revision":EMELA_REVISION,
+            "rules":rules.collect::<Vec<_>>(),
+        });
+        serde_json::to_writer(&mut *out, &value)?;
+        writeln!(out)
+    } else {
+        for r in rules {
+            let group = if r.level == Level::Review {
+                "review"
+            } else {
+                "default"
+            };
+            writeln!(
+                out,
+                "{}  {group:7}  {}\n  {}\n  help: {}",
+                r.id, r.name, r.message, r.hint
+            )?;
+        }
+        Ok(())
+    }
+}
+
+fn invoke(out: &mut impl Write) -> io::Result<u8> {
+    // Keep Emela's --experimental-<name> spelling, respecting the end of options.
+    let mut experimental = Vec::new();
+    let mut options = true;
+    let mut json = false;
+    let args: Vec<OsString> = std::env::args_os()
+        .filter(|arg| {
+            if arg == "--" {
+                options = false;
+            }
+            if options {
+                json |= arg == "--json";
+                if let Some(name) = arg
+                    .to_str()
+                    .and_then(|s| s.strip_prefix(emela_driver::FLAG_PREFIX))
+                    && !name.is_empty()
+                    && !name.contains('=')
+                {
+                    experimental.push(name.to_owned());
+                    return false;
+                }
+            }
+            true
+        })
+        .collect();
+    let args = match Args::try_parse_from(args) {
+        Ok(args) => args,
+        Err(e) if !e.use_stderr() => {
+            write!(out, "{e}")?;
+            return Ok(0);
+        }
+        Err(e) => {
+            let mut report = Report::new(&Args::default());
+            report.fail(Finding::error(
+                "CLI001",
+                e.to_string().lines().next().unwrap_or("Invalid arguments."),
+                "See --help and --list-rules.",
+            ));
+            report.finish(None);
+            report.write(out, json)?;
+            return Ok(report.exit_code);
+        }
+    };
+    if args.list_rules {
+        catalogue(out, args.json)?;
+        return Ok(0);
+    }
+    let mut report = Report::new(&args);
+    frontend::inspect(
+        args.path
+            .as_deref()
+            .unwrap_or_else(|| std::path::Path::new(".")),
+        experimental,
+        &mut report,
+    );
+    report.finish(args.limit.map(NonZeroUsize::get));
+    report.write(out, args.json)?;
+    Ok(report.exit_code)
+}
+
+fn main() -> ExitCode {
+    // The parser and type checker recurse through nested user expressions.
+    let run = std::thread::Builder::new()
+        .name("emela-lint".into())
+        .stack_size(64 * 1024 * 1024)
+        .spawn(|| {
+            let mut out = io::BufWriter::new(io::stdout().lock());
+            let code = invoke(&mut out)?;
+            out.flush()?;
+            Ok::<_, io::Error>(code)
+        });
+    match run.and_then(|t| t.join().map_err(|_| io::Error::other("internal error"))?) {
+        Ok(code) => ExitCode::from(code),
+        Err(err) => {
+            if err.kind() != io::ErrorKind::BrokenPipe {
+                eprintln!("emela-lint: {err}");
+            }
+            ExitCode::from(2)
+        }
+    }
+}

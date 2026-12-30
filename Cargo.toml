@@ -1,0 +1,31 @@
+[package]
+name = "emela-lint"
+version = "0.1.0"
+edition = "2024"
+description = "Static checks for unfinished Emela code, misleading tests and duplicated work"
+publish = false
+
+[[bin]]
+name = "emela-lint"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+line-index = "0.1"
+rowan = "0.17"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+emela-driver = { git = "https://github.com/emela-lang/emela.git", rev = "705452537322d06b99d1714b9aeb0614c0b1860a" }
+emela-pome = { git = "https://github.com/emela-lang/emela.git", rev = "705452537322d06b99d1714b9aeb0614c0b1860a", default-features = false }
+emela-resolve = { git = "https://github.com/emela-lang/emela.git", rev = "705452537322d06b99d1714b9aeb0614c0b1860a" }
+emela-syntax = { git = "https://github.com/emela-lang/emela.git", rev = "705452537322d06b99d1714b9aeb0614c0b1860a" }
+emela-types = { git = "https://github.com/emela-lang/emela.git", rev = "705452537322d06b99d1714b9aeb0614c0b1860a" }
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.dev]
+debug = 0
+
+[profile.release]
+strip = "debuginfo"
