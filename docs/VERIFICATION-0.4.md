@@ -72,7 +72,7 @@
 
 ## AI・CI 向け出力と編集
 
-- [JSON 版2](report.schema.json) に対して、実プロジェクト、検査例、`--list-rules`、全105種類の `--explain`、エラー、修正など合計689件を検証しました。保存した基準は[別のスキーマ](baseline.schema.json)で検査しています。SARIF 26件を [SARIF 2.1.0 のスキーマ](https://docs.oasis-open.org/sarif/sarif/v2.1.0/os/schemas/sarif-schema-2.1.0.json)で検証しました。外部サービスへのアップロードはしていません。
+- [JSON 版2](report-v2.schema.json) に対して、実プロジェクト、検査例、`--list-rules`、全105種類の `--explain`、エラー、修正など合計689件を検証しました。保存した基準は[別のスキーマ](baseline.schema.json)で検査しています。SARIF 26件を [SARIF 2.1.0 のスキーマ](https://docs.oasis-open.org/sarif/sarif/v2.1.0/os/schemas/sarif-schema-2.1.0.json)で検証しました。外部サービスへのアップロードはしていません。
 - 10,000関数のプロジェクトに関数を1つ追加しました。`--review --diff HEAD --limit 1` は全10,000件の指摘と省略9,999件を集計し、`--new-only` を付けると既存9,999件を除外して EL505 だけを返しました。保存済みの基準と同じ状態を比較したときの新規件数は0件です。
 - [明示的な編集](../tests/fix.rs)では、CLI のプレビューと実際に書き込んだ結果、再実行、CRLF、日本語、絵文字、権限、リンク、コメント、テストと import 先の保護を確認しました。[監視](../tests/watch.rs)では構文・型エラーからの復帰、依存や設定の変更、単一ファイルの隣にあるモジュールの追加・削除も確認しました。
 - [汎用 LSP](../tests/lsp.rs) は実際の標準入出力を使い、未保存の複数文書、差分同期、UTF-16、古い版、診断消去、3種類の修正アクション、無関係な診断の除外を確認しました。
