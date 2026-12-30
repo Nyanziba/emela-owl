@@ -161,3 +161,15 @@ fn standalone_watch_follows_imported_siblings_without_scanning_subdirectories() 
     fs::remove_file(&util).unwrap();
     watch.next(2);
 }
+
+#[test]
+fn watch_applies_the_official_gate_on_each_inspection() {
+    let temp = project(&[("src/lib.emel", "pub fn answer() -> Int { 42 }")]);
+    let root = temp.path();
+    let watch = Watch::open(root, &["--deny-official"]);
+    assert_eq!(watch.next(0)["official"]["deny"], true);
+    fs::write(root.join("Pome.toml"), "[pome]\nlicense = \"MIT OR\"\n").unwrap();
+    assert_eq!(ids(&watch.next(1)), ["W2303"]);
+    fs::write(root.join("Pome.toml"), "").unwrap();
+    assert!(ids(&watch.next(0)).is_empty());
+}

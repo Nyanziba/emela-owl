@@ -34,8 +34,12 @@ fn range(line: u32, start: u32, end: u32) -> Value {
 
 impl Client {
     fn spawn() -> Self {
+        Self::with_flags(&[])
+    }
+    fn with_flags(flags: &[&str]) -> Self {
         let mut child = cmd()
             .args(["--lsp", "--review"])
+            .args(flags)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::inherit())
@@ -334,4 +338,38 @@ fn quick_fixes_match_the_diagnostic_and_respect_client_filtering() {
     }
     assert!(!file.exists());
     c.finish();
+}
+
+#[test]
+fn official_warning_does_not_pause_even_when_duplicate_compiler_errors_are_hidden() {
+    let temp = tempfile::tempdir().unwrap();
+    let file = temp.path().join("off.emel");
+    fs::write(&file, "fn old() { 1 }").unwrap();
+    let uri = uri(&file);
+    let mut c = Client::with_flags(&["--official"]);
+    c.init(false);
+    c.open(
+        &uri,
+        "# 🙂\npub fn price(n: Int) { n * 2 }\nfn missing() { todo() }\n",
+    );
+    let rows = c.diagnostics(&uri, 1);
+    let ds = rows.as_array().unwrap();
+    assert!(ds.iter().any(|d| d["code"] == "EL001"));
+    assert!(!rows.to_string().contains("LINT_INCOMPLETE"));
+    let official = ds.iter().find(|d| d["code"] == "W3003");
+    if cfg!(feature = "emela-0-29") {
+        assert!(official.is_none());
+    } else {
+        let d = official.unwrap();
+        assert_eq!(d["severity"], 2);
+        assert_eq!(d["source"], "emela");
+        assert_eq!(d["range"], range(1, 7, 12));
+    }
+    c.change(
+        &uri,
+        2,
+        json!([{"text":"pub fn price(n: Int) -> Int { n * 2 }"}]),
+    );
+    assert_eq!(c.diagnostics(&uri, 2), json!([]));
+    c.close(&uri);
 }

@@ -1,0 +1,6 @@
+pub fn fee(grams: Int) -> Int { grams * 2 }
+
+@test
+fn test_shipping() {
+  assert fee(3) == 6 # keep EL601
+}

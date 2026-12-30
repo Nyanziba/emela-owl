@@ -28,7 +28,7 @@ pub fn json(output: Output, expected: i32) -> Value {
     assert!(output.stderr.is_empty(), "{output:?}");
     let report: Value =
         serde_json::from_slice(&output.stdout).unwrap_or_else(|e| panic!("{e}: {output:?}"));
-    assert_eq!(report["schema_version"], 2);
+    assert_eq!(report["schema_version"], 3);
     assert_eq!(report["tool_version"], env!("CARGO_PKG_VERSION"));
     assert_eq!(
         report["emela_revision"],

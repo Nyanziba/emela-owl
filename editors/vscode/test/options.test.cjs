@@ -40,6 +40,7 @@ test('workspace settings cannot choose executables or a policy file', t => {
   const opts = serverOptions(settings({}, settingsFromRepository), dir, {});
   assert.equal(opts.command, bundled);
   assert.deepEqual(opts.args, ['--lsp', '--review']);
+  assert.deepEqual(serverOptions(settings({ official: true }), dir, {}).args, ['--lsp', '--review', '--official']);
   assert.equal(opts.options.shell, false);
   const older = executable(path.join(dir, 'bin'), 'emela-lint-0.29');
   assert.equal(serverOptions(settings({ frontend: '0.29.3' }), dir, {}).command, older);

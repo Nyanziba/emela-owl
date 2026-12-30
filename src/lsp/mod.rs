@@ -46,7 +46,8 @@ impl Session {
                 let mut caps = json!({
                     "positionEncoding":"utf-16",
                     "textDocumentSync":{"openClose":true,"change":2,"save":{"includeText":true}},
-                    "experimental":{"emelaRevision":crate::EMELA_REVISION}
+                    "experimental":{"emelaRevision":crate::EMELA_REVISION,
+                        "emelaOfficial":args.official_mode(),"emelaSuppressionAudit":false}
                 });
                 if self.quickfix {
                     caps["codeActionProvider"] = json!({"codeActionKinds":["quickfix"]});

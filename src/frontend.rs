@@ -202,10 +202,26 @@ fn check(
         };
         Typecheck::default().with_library(&library)
     };
-    let (mut analysis, program) = driver::check(fs, &input, &mut frontend);
-    if let Err(d) = driver::project_target(fs, &input) {
-        analysis.diagnostics.push(d);
-    }
+    // Pass pre-check errors into the driver's lint stage so it skips lint-only
+    // diagnostics on invalid projects, exactly as the matching compiler does.
+    let found = driver::project_target(fs, &input).err();
+    let (analysis, program) = {
+        let check = |frontend: &mut Typecheck| {
+            let (mut analysis, program) = driver::check(fs, &input, frontend);
+            analysis.diagnostics.splice(0..0, found.iter().cloned());
+            (analysis, program)
+        };
+        #[cfg(feature = "emela-0-29")]
+        let result = check(&mut frontend);
+        #[cfg(not(feature = "emela-0-29"))]
+        let result = if report.official.mode == "lint" {
+            driver::lint(fs, &input, &mut frontend, found.as_slice())
+        } else {
+            check(&mut frontend)
+        };
+        result
+    };
+    report.official.ran = report.official.mode != "off";
     report.files = analysis
         .files
         .iter()
@@ -220,6 +236,11 @@ fn check(
                 let detail = Finding::compiler(&analysis.sources, d);
                 let key = (detail.location.map(|p| p.path), detail.id, detail.message);
                 *plan.warnings.entry(key).or_default() += 1;
+            }
+            if report.official.ran {
+                let mut warning = Finding::compiler(&analysis.sources, d);
+                warning.blocking = report.official.deny;
+                report.diagnostics.push(warning);
             }
         }
     }

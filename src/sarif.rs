@@ -104,7 +104,7 @@ pub fn write(out: &mut impl Write, report: &Report) -> io::Result<()> {
             "columnKind":"unicodeCodePoints",
             "invocations":[{"executionSuccessful":report.complete,"exitCode":report.exit_code}],
             "properties":{"emelaRevision":EMELA_REVISION,"files":report.files,"compilerWarnings":report.compiler_warnings,
-                "summary":report.summary,"ignored":report.ignored,"skipped":report.skipped,
+                "summary":report.summary,"ignored":report.ignored,"skipped":report.skipped,"official":report.official,
                 "unavailableRules":report.unavailable_rules,"baseline":report.baseline,"comparison":report.comparison,
                 "complexity":report.complexity},
             "results":results

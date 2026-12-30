@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "emela-lint inspection or rule catalogue, version 2",
+  "type": "object",
+  "required": ["schema_version", "tool_version", "emela_revision"],
+  "properties": {
+    "schema_version": { "const": 2 },
+    "tool_version": { "type": "string", "minLength": 1 },
+    "emela_revision": { "type": "string", "pattern": "^[a-f0-9]{40}$" }
+  },
+  "oneOf": [
+    {
+      "required": ["rules"],
+      "properties": {
+        "rules": { "type": "array", "items": { "$ref": "#/$defs/rule" } },
+        "examples": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/example" } }
+      }
+    },
+    {
+      "required": [
+        "complete", "exit_code", "files", "compiler_warnings",
+        "active_rules", "ignored", "skipped", "summary", "diagnostics"
+      ],
+      "properties": {
+        "complete": { "type": "boolean" },
+        "exit_code": { "type": "integer", "enum": [0, 1, 2] },
+        "files": { "$ref": "#/$defs/count" },
+        "compiler_warnings": { "$ref": "#/$defs/count" },
+        "active_rules": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/ruleId" }
+        },
+        "unavailable_rules": {
+          "type": "object", "propertyNames": { "$ref": "#/$defs/ruleId" },
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        },
+        "ignored": { "$ref": "#/$defs/counts" },
+        "skipped": { "$ref": "#/$defs/counts" },
+        "baseline": { "$ref": "#/$defs/baseline" },
+        "comparison": { "$ref": "#/$defs/comparison" },
+        "fixes": { "$ref": "#/$defs/fixes" },
+        "complexity": { "type": "array", "items": { "$ref": "#/$defs/metric" } },
+        "summary": { "$ref": "#/$defs/summary" },
+        "diagnostics": { "type": "array", "items": { "$ref": "#/$defs/diagnostic" } }
+      },
+      "if": { "properties": { "complete": { "const": true } } },
+      "then": {
+        "properties": {
+          "exit_code": { "enum": [0, 1] },
+          "files": { "minimum": 1 },
+          "summary": { "properties": { "errors": { "const": 0 } } }
+        }
+      },
+      "else": {
+        "properties": {
+          "exit_code": { "const": 2 },
+          "summary": { "properties": { "errors": { "minimum": 1 } } }
+        }
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "baseline": {
+      "type": "object",
+      "description": "Local comparison with the unique merge base. Locations prefixed baseline_ refer to this commit.",
+      "required": ["reference", "commit", "external_dependencies"],
+      "properties": {
+        "reference": { "type": "string", "minLength": 1 },
+        "commit": { "type": "string", "pattern": "^[a-f0-9]{40}([a-f0-9]{24})?$" },
+        "external_dependencies": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "comparison": {
+      "type": "object",
+      "description": "Counts of selected static findings before --new-only. Unassessed counts are unmatched entries for rules with skipped functions.",
+      "required": ["source", "new", "existing", "resolved", "unassessed", "suppressed"],
+      "properties": {
+        "source": { "type": "string" },
+        "new": { "$ref": "#/$defs/count" },
+        "existing": { "$ref": "#/$defs/count" },
+        "resolved": { "$ref": "#/$defs/count" },
+        "unassessed": { "$ref": "#/$defs/count" },
+        "suppressed": { "$ref": "#/$defs/count" }
+      },
+      "additionalProperties": false
+    },
+    "fixes": {
+      "type": "object",
+      "required": ["applied", "changes", "before", "after", "files", "written", "patch"],
+      "properties": {
+        "applied": { "type": "boolean" },
+        "changes": { "$ref": "#/$defs/count" },
+        "before": { "$ref": "#/$defs/count" },
+        "after": { "$ref": "#/$defs/count" },
+        "files": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+        "written": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+        "patch": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "example": {
+      "type": "object",
+      "required": ["kind", "path", "line", "source"],
+      "properties": {
+        "kind": { "enum": ["example", "counterexample"] },
+        "path": { "type": "string" },
+        "line": { "type": "integer", "minimum": 1 },
+        "source": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "metric": {
+      "type": "object",
+      "required": ["location", "name", "decisions", "max_nesting"],
+      "properties": {
+        "location": { "$ref": "#/$defs/location" },
+        "name": { "type": "string" },
+        "decisions": { "$ref": "#/$defs/count" },
+        "max_nesting": { "$ref": "#/$defs/count" }
+      },
+      "additionalProperties": false
+    },
+    "count": { "type": "integer", "minimum": 0 },
+    "counts": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/ruleId" },
+      "additionalProperties": { "$ref": "#/$defs/count" }
+    },
+    "ruleId": { "type": "string", "pattern": "^EL[0-9]{3}$" },
+    "rule": {
+      "type": "object",
+      "required": ["id", "name", "level", "message", "hint", "requires_config", "requires_diff", "requires_project"],
+      "properties": {
+        "id": { "$ref": "#/$defs/ruleId" },
+        "requires_diff": { "type": "boolean" },
+        "requires_project": { "type": "boolean" },
+        "requires_config": { "type": "boolean" },
+        "name": { "type": "string" },
+        "level": { "enum": ["warning", "review"] },
+        "message": { "type": "string" },
+        "hint": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "summary": {
+      "type": "object",
+      "description": "Counts after --ignore and --new-only and before --limit. A blocking diagnostic can also count as a review or error.",
+      "required": ["total", "blocking", "review", "errors", "omitted"],
+      "properties": {
+        "total": { "$ref": "#/$defs/count" },
+        "blocking": { "$ref": "#/$defs/count" },
+        "review": { "$ref": "#/$defs/count" },
+        "errors": { "$ref": "#/$defs/count" },
+        "omitted": { "$ref": "#/$defs/count" }
+      },
+      "additionalProperties": false
+    },
+    "position": {
+      "type": "object",
+      "description": "One-based line and Unicode scalar column. Zero-based UTF-8 byte offset.",
+      "required": ["line", "column", "byte"],
+      "properties": {
+        "line": { "type": "integer", "minimum": 1 },
+        "column": { "type": "integer", "minimum": 1 },
+        "byte": { "$ref": "#/$defs/count" }
+      },
+      "additionalProperties": false
+    },
+    "location": {
+      "type": "object",
+      "description": "Half-open range. Both endpoints are null when only the file is known.",
+      "required": ["path", "start", "end"],
+      "properties": {
+        "path": { "type": "string" },
+        "start": {},
+        "end": {}
+      },
+      "oneOf": [
+        { "properties": { "start": { "$ref": "#/$defs/position" }, "end": { "$ref": "#/$defs/position" } } },
+        { "properties": { "start": { "type": "null" }, "end": { "type": "null" } } }
+      ],
+      "additionalProperties": false
+    },
+    "related": {
+      "type": "object",
+      "required": ["role", "location"],
+      "properties": {
+        "role": { "type": "string", "minLength": 1 },
+        "location": { "$ref": "#/$defs/location" },
+        "message": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "diagnostic": {
+      "type": "object",
+      "required": ["id", "source", "level", "blocking", "message", "hint", "location", "related"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "source": { "enum": ["emela-lint", "emela", "cli"] },
+        "level": { "enum": ["warning", "review", "error"] },
+        "blocking": { "type": "boolean" },
+        "fingerprint": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "status": { "enum": ["new", "existing"] },
+        "message": { "type": "string" },
+        "hint": { "type": "string" },
+        "location": { "oneOf": [{ "$ref": "#/$defs/location" }, { "type": "null" }] },
+        "related": { "type": "array", "items": { "$ref": "#/$defs/related" } }
+      },
+      "additionalProperties": false
+    }
+  }
+}

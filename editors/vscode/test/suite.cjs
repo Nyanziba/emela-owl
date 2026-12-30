@@ -29,6 +29,17 @@ async function run() {
   const replace = async text => assert.ok(await editor.edit(edit => edit.replace(
     new vscode.Range(doc.positionAt(0), doc.positionAt(doc.getText().length)), text
   )));
+  await replace('pub fn price(n: Int) { n * 2 }\nfn missing() { todo() }\n');
+  await waitFor(() => diagnostics().find(d => d.code === 'EL001'), 'EL alongside official diagnostics');
+  const official = () => vscode.languages.getDiagnostics(doc.uri)
+    .find(d => d.source === 'emela' && d.code === 'W3003');
+  if (process.env.EMELA_LINT_FRONTEND === '0.30.0-dev') {
+    const warning = await waitFor(official, 'official lint');
+    assert.equal(warning.severity, vscode.DiagnosticSeverity.Warning);
+    assert.equal(doc.getText(warning.range), 'price');
+  } else {
+    assert.equal(official(), undefined);
+  }
   await replace('# 🙂 日本語\nfn ready(b: Bool) { if b { True } else { False } }\n');
   const review = await waitFor(() => diagnostics().find(d => d.code === 'EL619'), 'review diagnostic');
   assert.equal(review.severity, vscode.DiagnosticSeverity.Information);

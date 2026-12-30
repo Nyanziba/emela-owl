@@ -21,6 +21,8 @@ const settings = {
   'workbench.startupEditor': 'none',
   'files.autoSave': 'off',
   'emelaLint.frontend': version,
+  'emelaLint.official': true,
+  'emelaLint.compilerDiagnostics': 'hide',
   'emelaLint.serverPath': process.env.EMELA_LINT_BIN || ''
 };
 fs.mkdirSync(path.join(data, 'User'), { recursive: true });

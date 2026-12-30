@@ -1,0 +1,8 @@
+pub fn fee(grams: Int) { grams * 2 }
+
+@test
+fn test_shipping() {
+  _ = fee(3) # expect EL601
+  expected = 6
+  assert expected == 6
+}

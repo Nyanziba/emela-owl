@@ -33,8 +33,10 @@ function activate(context) {
       const version = instance.initializeResult?.serverInfo?.version ?? '';
       const frontend = /Emela ([^ ]+)/.exec(version)?.[1] ?? '';
       status.text = ('$(checklist) Emela Lint ' + frontend).trim();
-      status.tooltip = 'Emela Lint ' + version + '\nShow Output';
-      output.appendLine('Running emela-lint ' + version);
+      const mode = instance.initializeResult?.capabilities?.experimental?.emelaOfficial ?? 'off';
+      const detail = 'Official warnings: ' + mode + '. Git comparison and suppression audit are CLI checks.';
+      status.tooltip = 'Emela Lint ' + version + '\n' + detail + '\nShow Output';
+      output.appendLine('Running emela-lint ' + version + '\n' + detail);
     } else {
       status.text = instance.state === State.Starting
         ? '$(loading~spin) Emela Lint' : '$(warning) Emela Lint stopped';

@@ -40,7 +40,7 @@ use clap::Parser;
 use report::{Finding, Report};
 use rule::{Level, Rule};
 
-const SCHEMA: u32 = 2;
+const SCHEMA: u32 = 3;
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 #[cfg(feature = "emela-0-29")]
 const EMELA_REVISION: &str = "6368ef09328cc3ebc7cb4a86939706775e00f9fc";
@@ -64,6 +64,7 @@ fn long_version() -> &'static str {
     about,
     after_help = "Examples:
   emela-lint --review --json .
+  emela-lint --official --review --json .
   emela-lint --review --diff main --new-only --complexity .
   emela-lint --review --config emela-lint.toml --sarif .
   emela-lint --review --write-baseline findings.json .
@@ -78,8 +79,8 @@ fn long_version() -> &'static str {
 Only --fix edits source files. Preview EL207, EL309 and EL619 with --fix-dry-run.
 Use --experimental-<name> to enable an Emela feature for this run.
 Exit 0: no blocking findings. Exit 1: blocking findings. Exit 2: inspection incomplete.
-Compiler errors are incomplete here. Ordinary compiler warnings do not fail this command.
-Use emela check and emela lint for their own diagnostics and exit conventions."
+Compiler errors are incomplete here. Only --deny-official gates official warnings.
+--official uses the embedded Emela lint stage (check on 0.29.3). EL filters apply only to EL rules."
 )]
 struct Args {
     /// Pome, source file, or - for one isolated UTF-8 module [default: .]
@@ -93,6 +94,12 @@ struct Args {
     /// Same checks as --review. No AI service or network is used
     #[arg(long)]
     ai_review: bool,
+    /// Include official Emela lint warnings (official check warnings on 0.29.3)
+    #[arg(long, conflicts_with_all = ["list_rules", "explain"])]
+    official: bool,
+    /// Include official warnings and make them blocking (implies --official)
+    #[arg(long, conflicts_with_all = ["list_rules", "explain"])]
+    deny_official: bool,
     /// Compare project sources to the common ancestor of HEAD and this local Git ref
     #[arg(long, value_name = "REF")]
     diff: Option<String>,
@@ -193,6 +200,18 @@ struct Args {
         conflicts_with_all = ["path", "review", "ai_review", "deny_review", "only", "ignore", "limit", "diff", "complexity"]
     )]
     list_rules: bool,
+}
+
+impl Args {
+    fn official_mode(&self) -> &'static str {
+        if !(self.official || self.deny_official) {
+            "off"
+        } else if cfg!(feature = "emela-0-29") {
+            "check"
+        } else {
+            "lint"
+        }
+    }
 }
 
 fn catalogue(out: &mut impl Write, json: bool, explain: Option<Rule>) -> io::Result<()> {

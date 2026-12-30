@@ -40,6 +40,7 @@ function serverOptions(config, extensionPath, env = process.env) {
   }
   const args = ['--lsp'];
   if (config.get('review', true)) args.push('--review');
+  if (config.get('official', false)) args.push('--official');
   if (configFile) {
     if (!path.isAbsolute(configFile)) throw new Error('emelaLint.configPath must be an absolute path.');
     args.push('--config', configFile);

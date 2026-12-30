@@ -166,7 +166,12 @@ impl Finding {
             .collect::<Vec<_>>()
             .join(" ");
         if hint.is_empty() {
-            hint = "Resolve the compiler error and run the linter again.".to_string();
+            hint = if d.is_error() {
+                "Resolve the compiler error and run the linter again."
+            } else {
+                "Review the official Emela warning at the indicated location."
+            }
+            .to_string();
         }
         let related = d
             .labels
@@ -180,8 +185,12 @@ impl Finding {
         Self {
             id: d.code.unwrap_or("EMELA"),
             source: "emela",
-            level: Level::Error,
-            blocking: true,
+            level: if d.is_error() {
+                Level::Error
+            } else {
+                Level::Warning
+            },
+            blocking: d.is_error(),
             message: d.message.clone(),
             hint,
             location,
@@ -190,6 +199,13 @@ impl Finding {
             status: None,
         }
     }
+}
+
+#[derive(Serialize)]
+pub struct Official {
+    pub mode: &'static str,
+    pub ran: bool,
+    pub deny: bool,
 }
 
 #[derive(Serialize)]
@@ -240,6 +256,7 @@ pub struct Report {
     pub exit_code: u8,
     pub files: usize,
     pub compiler_warnings: usize,
+    pub official: Official,
     pub active_rules: BTreeSet<Rule>,
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub unavailable_rules: BTreeMap<Rule, String>,
@@ -263,6 +280,8 @@ pub struct Report {
     pub reference: Option<String>,
     #[serde(skip)]
     note_no_diff: bool,
+    #[serde(skip)]
+    note_no_official: bool,
 }
 
 impl Report {
@@ -305,6 +324,11 @@ impl Report {
             exit_code: 0,
             files: 0,
             compiler_warnings: 0,
+            official: Official {
+                mode: args.official_mode(),
+                ran: false,
+                deny: args.deny_official,
+            },
             active_rules,
             unavailable_rules,
             inputs: Inputs {
@@ -335,6 +359,7 @@ impl Report {
             fixes: None,
             complexity: args.complexity.then(Vec::new),
             note_no_diff: args.diff.is_none() && review && args.only.is_empty(),
+            note_no_official: review && args.official_mode() == "off",
             summary: Summary::default(),
             diagnostics: Vec::new(),
             deny_review: args.deny_review,
@@ -449,6 +474,28 @@ impl Report {
             serde_json::to_writer(&mut *out, self)?;
             return writeln!(out);
         }
+        if self.official.mode != "off" {
+            let state = if self.official.ran {
+                "ran"
+            } else {
+                "not reached"
+            };
+            let gate = if self.official.deny {
+                "blocking"
+            } else {
+                "advisory"
+            };
+            writeln!(
+                out,
+                "Official Emela {} ({state}) — {} warning(s), {gate}",
+                self.official.mode, self.compiler_warnings
+            )?;
+        } else if self.note_no_official {
+            writeln!(
+                out,
+                "Official warnings not enabled. Use --official to include them."
+            )?;
+        }
         if let Some(base) = &self.baseline {
             writeln!(
                 out,
@@ -545,7 +592,7 @@ impl Report {
                 writeln!(out, "{}: {n} function(s) skipped", id.describe().id)?;
             }
         }
-        if self.compiler_warnings > 0 {
+        if self.compiler_warnings > 0 && self.official.mode == "off" {
             writeln!(
                 out,
                 "{} compiler warning(s) omitted. Run emela check for details.",

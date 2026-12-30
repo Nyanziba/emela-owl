@@ -66,7 +66,12 @@ fn diagnostic(d: &Finding, range: Range) -> Value {
         Level::Review if d.blocking => 2,
         Level::Review => 3,
     };
-    json!({"range":range,"severity":severity,"code":d.id,"source":"emela-lint",
+    let source = if d.source == "emela" {
+        "emela"
+    } else {
+        "emela-lint"
+    };
+    json!({"range":range,"severity":severity,"code":d.id,"source":source,
         "message":format!("{}\n{}",d.message,d.hint)})
 }
 
@@ -102,7 +107,7 @@ pub(super) fn check(
         let report = inspect(&mut request, experimental, &overlay);
         let mut incomplete_message = None;
         for d in &report.diagnostics {
-            if d.source == "emela" && !compiler {
+            if d.source == "emela" && d.level == Level::Error && !compiler {
                 incomplete_message.get_or_insert(
                     "Lint paused until the Emela compiler errors are resolved.".into(),
                 );
