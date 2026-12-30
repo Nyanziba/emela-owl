@@ -1,0 +1,7 @@
+# error E4017
+effect Action {
+  suspend fn execute() -> Int
+}
+handler Old: Action {
+  suspend fn execute(resume) { resume(5) }
+}

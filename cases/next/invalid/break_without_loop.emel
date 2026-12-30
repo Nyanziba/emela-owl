@@ -1,0 +1,2 @@
+# error E3113
+fn outside() { break }

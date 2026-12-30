@@ -1,0 +1,2 @@
+# error E5005
+pure fn amount(n: Int) -> Int { n + 1 }

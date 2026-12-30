@@ -1,0 +1,2 @@
+# error E1101
+fn add(first: Int, : Int) { first }

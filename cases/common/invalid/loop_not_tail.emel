@@ -1,0 +1,6 @@
+# error E3111
+fn count(n: Int) -> Int {
+  loop go(k: n) -> Int {
+    if k <= 0 { 0 } else { go(k - 1) + 1 }
+  }
+}

@@ -1,0 +1,5 @@
+# error E3001
+fn amount() -> Int { "12" }
+
+# A compiler error must suppress lint findings, including this stub.
+fn stub() { todo() }

@@ -1,0 +1,46 @@
+import Std.Seq
+
+@external(js, "Math.abs")
+pure fn magnitude(value: Float) -> Float
+
+type Badge(n: Int)
+
+trait Display {
+  fn render(self) -> String
+}
+
+fn render_badge(id: Badge) -> String {
+  "ID #{id.n}"
+}
+
+impl Badge: Display {
+  fn render by render_badge
+}
+
+fn accepted(v: Option[Int]) -> Int {
+  ensure Some(n) = v where n > 0 instead { 0 }
+  ensure n <= 8 instead { 8 }
+  n
+}
+
+fn check_prefix(values: List[Int]) {
+  for n <- Seq.from_list(values) {
+    if n == 0 { break }
+    assert n > 0
+  }
+}
+
+@test
+fn guards_the_range() {
+  assert accepted(None) == 0
+  assert accepted(Some(-2)) == 0
+  assert accepted(Some(9)) == 8
+  assert accepted(Some(2)) == 2
+  assert Display.render(Badge(8)) == "ID 8"
+  assert magnitude(-1.5) == 1.5
+}
+
+@test
+fn stops_at_zero() {
+  check_prefix([3, 2, 0, -5])
+}

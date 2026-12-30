@@ -1,0 +1,3 @@
+# error E3001
+@test
+fn must_be_bool() { assert 42 }

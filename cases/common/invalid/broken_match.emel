@@ -1,0 +1,7 @@
+# error E1101
+fn active(v: Option[Int]) {
+  v match {
+    Some(n) n > 0
+    None -> False
+  }
+}

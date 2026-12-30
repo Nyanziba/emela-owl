@@ -1,0 +1,20 @@
+# This expression intentionally exercises the compiler's W4401 migration warning.
+# New code uses an effect alias, as in valid/src/effects.emel.
+effect Scale {
+  fn unit() -> Int
+}
+
+handler Small: Scale {
+  fn unit() { 4 }
+}
+
+fn read() -> Int uses { Scale } {
+  (use Scale).unit()
+}
+
+@test
+fn old_style_is_still_understood() {
+  with Small {
+    assert read() == 4
+  }
+}

@@ -1,0 +1,2 @@
+# error E2101
+fn count(n: UInt) -> UInt { n + 1 }

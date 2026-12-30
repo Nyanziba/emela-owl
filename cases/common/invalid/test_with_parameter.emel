@@ -1,0 +1,3 @@
+# error E2203
+@test
+fn positive(n: Int) { assert n > 0 }

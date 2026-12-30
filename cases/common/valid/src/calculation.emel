@@ -1,0 +1,41 @@
+fn bounded(n: Int, upper: Int) -> Bool {
+  (n >= 0 && n <= upper) || n == -1
+}
+
+fn apply(f: (fn(Int) -> Int), value: Int) -> Int {
+  f(value)
+}
+
+fn normalize(n: Int) -> Int {
+  fn clamp(k: Int) -> Int {
+    if k < 0 { 0 } else if k > 30 { 30 } else { k }
+  }
+  part: Int = (n * 3 + 4) / 2
+  part
+    |> clamp
+    |> apply_to(|k| k % 10)
+}
+
+fn apply_to(n: Int, f: fn(Int) -> Int) -> Int {
+  f(n)
+}
+
+fn sum_to(n: Int) -> Int {
+  loop add(n:, total: 0) -> Int {
+    if n <= 0 { total } else { add(n - 1, total + n) }
+  }
+}
+
+fn ratio() -> Float {
+  1.25e2 / 5.0
+}
+
+@test
+fn changes_only_the_input() {
+  assert bounded(-1, 2)
+  assert !bounded(4, 3)
+  assert apply(value: 9, f: |x: Int| x + 1) == 10
+  assert normalize(4) == 8
+  assert sum_to(5) == 15
+  assert ratio() == 25.0
+}

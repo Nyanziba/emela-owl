@@ -1,0 +1,5 @@
+# Entry adapter shared by the application and its host.
+@export(js, "adjust")
+pub fn apply(f: fn(Int) -> Int fails {} uses {}, n: Int) -> Int {
+  f(n)
+}

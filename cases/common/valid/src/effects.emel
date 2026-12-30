@@ -1,0 +1,58 @@
+effect Gauge {
+  fn current() -> Int
+}
+
+effect Backup of Gauge
+
+handler Fixed(n: Int): Gauge {
+  init(n: Int) { Self(n:) }
+  release { () }
+  fn current() { self.n }
+}
+
+effect Factory {
+  handler Open(value: Int): Gauge
+}
+
+handler LocalFactory: Factory {
+  handler Open(value: Int): Gauge {
+    init(value: Int) { Self(value:) }
+    fn current() { self.value }
+  }
+}
+
+layer Config(n: Int) {
+  Fixed(n)
+  LocalFactory
+}
+
+fn doubled(source: use Gauge) -> Int {
+  source.current() * 2
+}
+
+fn read() -> Int uses { Gauge } {
+  gauge <- Gauge
+  gauge.current()
+}
+
+fn use_member(factory: use Factory) -> Int {
+  with meter = factory.Open(13) {
+    doubled(meter)
+  }
+}
+
+fn read_secondary() -> Int uses { Backup } {
+  aux <- Backup
+  aux.current()
+}
+
+@test
+fn selects_the_right_meter() {
+  with Config(6), Backup by Fixed(7) {
+    assert read() == 6
+    assert read_secondary() == 7
+    with factory = LocalFactory {
+      assert use_member(factory) == 26
+    }
+  }
+}

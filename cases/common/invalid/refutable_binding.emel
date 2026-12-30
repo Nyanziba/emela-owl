@@ -1,0 +1,5 @@
+# error E3108
+fn amount(n: Option[Int]) {
+  Some(value) = n
+  value
+}

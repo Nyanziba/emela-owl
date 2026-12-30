@@ -1,0 +1,2 @@
+# error E3006
+fn twice(n) { n + n }

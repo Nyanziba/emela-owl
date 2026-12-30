@@ -1,0 +1,6 @@
+# error E3102
+fn extract(v: Option[Int]) {
+  v match {
+    Some(n) -> n
+  }
+}

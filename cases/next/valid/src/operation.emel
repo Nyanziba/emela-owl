@@ -1,0 +1,19 @@
+effect Wait {
+  suspend fn ready(n: Int) -> Int
+}
+
+handler ImmediateWait: Wait {
+  fn ready(n) { n + 1 }
+}
+
+fn run() -> Int uses { Wait } {
+  wait <- Wait
+  wait.ready(12)
+}
+
+@test
+fn resolves_an_operation() {
+  with ImmediateWait {
+    assert run() == 13
+  }
+}

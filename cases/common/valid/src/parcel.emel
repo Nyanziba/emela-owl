@@ -1,0 +1,37 @@
+## Weight in grams, constructed through pack.
+pub opaque type Boxed(grams: Int) derive Eq
+
+pub fn pack(grams: Int) -> Boxed {
+  Boxed(grams:)
+}
+
+pub fn label(item: Boxed) -> String {
+  "#{item.grams} g"
+}
+
+trait Weigh {
+  fn weight(self) -> Int
+  fn same_weight(self, other: Self) -> Bool {
+    Weigh.weight(self) == Weigh.weight(other)
+  }
+}
+
+impl Boxed: Weigh {
+  fn weight(self) { self.grams }
+}
+
+fn same[A: Eq + Weigh](a: A, b: A) -> Bool {
+  a == b && Weigh.same_weight(a, b)
+}
+
+fn repack(item: Boxed, extra: Int) -> Boxed {
+  Boxed(grams: item.grams + extra, ..item)
+}
+
+@test
+fn keeps_the_original() {
+  original = pack(100)
+  padded = repack(original, 7)
+  assert same(original, pack(100))
+  assert padded.grams == 107
+}

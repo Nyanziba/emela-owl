@@ -1,0 +1,3 @@
+# error E3106
+type Row(weight: Int)
+fn read(r: Row) { r.amount }

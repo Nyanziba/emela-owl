@@ -1,0 +1,2 @@
+# error E2101
+fn process(n: Int) { missing_price(n) }

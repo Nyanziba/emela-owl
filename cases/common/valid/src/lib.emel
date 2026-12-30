@@ -1,0 +1,18 @@
+import Adapter
+import Parcel.{Boxed, pack}
+
+@entry(Adapter.apply)
+pub fn adjust(n: Int) -> Int {
+  n + 5
+}
+
+pub fn label(weight: Int) -> String {
+  item: Boxed = pack(weight)
+  item.label()
+}
+
+@test
+fn formats_the_weight() {
+  assert label(12) == "12 g"
+  assert adjust(-3) == 2
+}

@@ -1,0 +1,6 @@
+import Lib
+
+@test
+fn displays_units() {
+  assert Lib.label(0) == "0 g"
+}

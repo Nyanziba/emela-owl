@@ -1,0 +1,5 @@
+# error E1109
+fn bound(v: Int) {
+  ensure v > 0 instead { 0 }
+  v
+}

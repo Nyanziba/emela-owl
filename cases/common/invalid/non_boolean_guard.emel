@@ -1,0 +1,8 @@
+# error E3001
+fn classify(n: Int) {
+  n match {
+    0 -> "zero"
+    _ where "invalid" -> "bad"
+    _ -> "other"
+  }
+}

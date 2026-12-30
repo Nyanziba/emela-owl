@@ -1,0 +1,71 @@
+const LIMIT: Int = 1_024
+const MASK = 0x0F
+
+enum Event {
+  Waiting
+  Sample(value: Int, accepted: Bool)
+  Moved(Int, Int)
+} derive Eq, Show
+
+fn classify(event: Event) -> String {
+  event match {
+    Waiting                                             -> "waiting"
+    Sample(value:, accepted: True) where value >= LIMIT -> "large"
+    Sample(value: 0, ..)                                -> "empty"
+    Sample(..)                                          -> "ordinary"
+    Moved(x, y)                                         -> "#{x},#{y}"
+  }
+}
+
+fn format_code(code: Int) -> String {
+  code match {
+    MASK -> "mask"
+    -1   -> "missing"
+    _    -> "other"
+  }
+}
+
+fn starts_at_origin(points: List[(Int, Int)]) -> Bool {
+  points match {
+    [(0, 0), ..rest] -> !rest.is_empty()
+    [_, ..]          -> False
+    []               -> False
+  }
+}
+
+fn combine(first: Int, rest: List[Int]) -> (Int, List[Int]) {
+  (first, [first, ..rest])
+}
+
+fn read_pair(pair: (String, ())) -> Int {
+  pair match {
+    ("ok", ()) -> 1
+    (_, ())    -> 0
+  }
+}
+
+fn receipt(n: Int) -> String {
+  """
+  数量 #{n}
+  合計 \u{00a5}#{n * 120}
+  """
+}
+
+fn show_source() {
+  "not a call: todo() \#{sample} \"quoted\"\tline\n"
+}
+
+@test
+fn observes_shapes() {
+  assert Waiting != Moved(0, 0)
+  assert "#{Waiting}" == "Waiting"
+  assert classify(Sample(1_100, True)) == "large"
+  assert classify(Moved(-1, 9)) == "-1,9"
+  assert format_code(0b1111) == "mask"
+  assert read_pair(("ok", ())) == 1
+  assert starts_at_origin([(0, 0), (1, -1)])
+  (_, items) = combine(3, [5, 7])
+  assert items == [3, 5, 7]
+  assert receipt(2) != receipt(3)
+  assert show_source() != ""
+}

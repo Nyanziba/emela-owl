@@ -1,0 +1,5 @@
+# error E4001
+effect Sensor {
+  fn sample() -> Int
+}
+handler Empty: Sensor {}

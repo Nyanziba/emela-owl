@@ -1,0 +1,3 @@
+# error E2004
+import MissingData
+fn total() { MissingData.price(2) }

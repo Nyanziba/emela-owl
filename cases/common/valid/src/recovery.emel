@@ -1,0 +1,38 @@
+error MissingKey(id: Int)
+error Negative(value: Int)
+
+fn lookup(id: Int) -> Int fails MissingKey | Negative {
+  if id < 0 { fail Negative(value: id) }
+  if id == 0 { fail MissingKey(id:) }
+  id * 3
+}
+
+fn default_for_missing(id: Int) -> Int fails Negative {
+  lookup(id) escape {
+    MissingKey(_) -> 4
+  }
+}
+
+fn read_amount(maybe: Option[Int]) {
+  maybe! + 1
+}
+
+fn recover_missing(maybe: Option[Int]) {
+  read_amount(maybe)?
+}
+
+fn selected_error(id: Int) {
+  lookup(id)?Negative?
+}
+
+@test
+fn missing_and_valid_values() {
+  assert default_for_missing(0) == 4
+  assert default_for_missing(2) == 6
+  assert recover_missing(Some(8)) == Some(9)
+  assert recover_missing(None) == None
+  assert (lookup(-2) escape {
+    Negative(value:) -> -value
+  })
+    == 2
+}

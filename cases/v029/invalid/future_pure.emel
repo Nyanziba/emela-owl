@@ -1,0 +1,3 @@
+# error E1102
+@external(js, "Math.abs")
+pure fn magnitude(value: Float) -> Float

@@ -1,0 +1,4 @@
+# error E3302
+type Row(value: Int)
+fn same[A: Eq](a: A, b: A) { a == b }
+fn check() { same(Row(1), Row(2)) }

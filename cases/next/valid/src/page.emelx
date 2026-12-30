@@ -1,0 +1,22 @@
+fn text(s: String) -> String { s }
+
+fn fragment(children: List[fn() -> String]) -> String {
+  List.fold(children, from: "", f: |acc, child| "#{acc}#{child()}")
+}
+
+fn card(title: fn() -> String, children: List[fn() -> String]) -> String {
+  "[#{title()}]#{fragment(children)}"
+}
+
+fn pin(number: fn() -> Int) -> String {
+  "(#{number()})"
+}
+
+fn page(name: String, id: Int, note: String) -> String {
+  <><card title="Inbox">Hi #{name}{note}</card><pin number={id} /></>
+}
+
+@test
+fn preserves_text_and_holes() {
+  assert page("Mika", 7, "!") == "[Inbox]Hi Mika!(7)"
+}

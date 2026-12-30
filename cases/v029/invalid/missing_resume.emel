@@ -1,0 +1,7 @@
+# error E4004
+effect Action {
+  suspend fn execute() -> Int
+}
+handler New: Action {
+  fn execute() { 5 }
+}
