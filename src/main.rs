@@ -27,6 +27,7 @@ mod report;
 mod rule;
 mod rules;
 mod sarif;
+mod watch;
 
 use std::ffi::OsString;
 use std::io::{self, Write};
@@ -127,6 +128,12 @@ struct Args {
     /// Apply verified simplifications to project sources (implies --review)
     #[arg(long,conflicts_with_all=["write_baseline","baseline","new_only","diff","sarif","list_rules","explain"])]
     fix: bool,
+    /// Recheck local source, dependencies and policy on change. Stop with Ctrl-C
+    #[arg(long,conflicts_with_all=["diff","json","sarif","write_baseline","fix","fix_dry_run","list_rules","explain"])]
+    watch: bool,
+    /// Stream one complete JSON document per --watch inspection
+    #[arg(long, requires = "watch")]
+    json_lines: bool,
     /// Read explicit project policy from a TOML file
     #[arg(long, value_name = "FILE", conflicts_with = "list_rules")]
     config: Option<PathBuf>,
@@ -213,7 +220,7 @@ fn invoke(out: &mut impl Write) -> io::Result<u8> {
                 options = false;
             }
             if options {
-                json |= arg == "--json";
+                json |= arg == "--json" || arg == "--json-lines";
                 as_sarif |= arg == "--sarif";
                 if let Some(name) = arg
                     .to_str()
@@ -253,6 +260,9 @@ fn invoke(out: &mut impl Write) -> io::Result<u8> {
     if args.list_rules || args.explain.is_some() {
         catalogue(out, args.json, args.explain)?;
         return Ok(0);
+    }
+    if args.watch {
+        return watch::run(out, &args, &experimental);
     }
     let mut report = inspect(&mut args, &experimental, &emela_driver::OsFs);
     if (args.fix || args.fix_dry_run) && report.complete {
