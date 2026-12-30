@@ -63,6 +63,20 @@ pub(crate) fn compare(git: &Revision, before: &Report, report: &mut Report) {
         }
     }
     if report.selected(EL515) {
+        if let Some(path) = report
+            .inputs
+            .suppression_path
+            .clone()
+            .and_then(|p| p.canonicalize().ok())
+            && git.contains(&path)
+            && let Err(reason) = suppression(git, &path, report)
+        {
+            report.fail(Finding::error(
+                "GIT003",
+                reason,
+                "Compare valid saved baselines from the same frontend.",
+            ));
+        }
         let path = report
             .inputs
             .config_path
@@ -133,6 +147,24 @@ fn settings(git: &Revision, path: &Path, report: &mut Report) -> Result<(), Stri
                     .into_owned(),
             );
             report.push(EL515, || Finding::removed(EL515, &at, current.is_some()));
+        }
+    }
+    Ok(())
+}
+
+fn suppression(git: &Revision, path: &Path, report: &mut Report) -> Result<(), String> {
+    if let Some((before, Some(after))) = read_pair(git, path)? {
+        let extra = crate::baseline::widened(&before, &after)?;
+        if extra != 0 {
+            let at = Place::at_path(
+                path.strip_prefix(&report.inputs.base)
+                    .unwrap_or(path)
+                    .to_string_lossy()
+                    .into_owned(),
+            );
+            report.push(EL515,|| Finding::lint(EL515,at.clone())
+                .message(format!("The selected baseline now accepts {extra} additional occurrence(s) with --new-only."))
+                .related("baseline_suppressions",at));
         }
     }
     Ok(())

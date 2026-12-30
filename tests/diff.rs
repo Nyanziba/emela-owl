@@ -739,3 +739,102 @@ fn new_only_compares_static_findings_to_git_but_keeps_change_rules() {
     assert!(!ids(&r).is_empty());
     lint(root, &["--new-only", "--deny-review"], 1);
 }
+
+#[test]
+fn a_guard_only_moves_with_its_actual_parameter() {
+    let old = r#"pub error Invalid
+pub fn safe(a: Int, b: Int) -> Int fails Invalid {
+  if a < 0 { fail Invalid }
+  a + b
+}
+"#;
+    let split = r#"pub error Invalid
+fn checked(v: Int) -> Int fails Invalid {
+  if v < 0 { fail Invalid }
+  v
+}
+pub fn safe(a: Int, b: Int) -> Int fails Invalid {
+  clean = checked(a)
+  clean + b
+}
+"#;
+    let ok = changes(old, split);
+    assert!(!ids(&ok).contains(&"EL509"));
+    for incorrect in [
+        old.replace("if a <", "if b <"),
+        split.replace("checked(a)", "checked(b)"),
+        split.replace("checked(a)", "a"),
+    ] {
+        assert!(
+            ids(&changes(old, &incorrect)).contains(&"EL509"),
+            "{incorrect}"
+        );
+    }
+}
+
+#[test]
+fn another_test_still_reaching_the_subject_does_not_mask_a_bypass() {
+    let old = r#"pub fn price(n: Int) { n + 2 }
+pub fn dummy(n: Int) { n * 3 }
+@test
+fn first() { assert price(1) == 3 }
+@test
+fn second() { assert price(2) == 4 }
+"#;
+    let bypass = old.replace("price(1)", "dummy(1)");
+    assert!(ids(&changes(old, &bypass)).contains(&"EL508"));
+    let delegated = old.replace("price(1)", "helper(1)") + "\nfn helper(n: Int) { price(n) }\n";
+    assert!(!ids(&changes(old, &delegated)).contains(&"EL508"));
+}
+
+#[test]
+fn branches_in_new_public_functions_and_short_circuits_need_test_attention() {
+    let old = "pub fn ok(n: Int) -> Bool { n > 5 }\n";
+    let new = "pub fn choose(b: Bool) -> Int { if b { 1 } else { 2 } }\n";
+    let mut code = old.replace("n > 5", "n > 5 && n < 15") + new;
+    assert_eq!(
+        ids(&changes(old, &code))
+            .iter()
+            .filter(|id| **id == "EL512")
+            .count(),
+        2
+    );
+    code.push_str("@test\nfn behavior() {\n  assert ok(8)\n  assert choose(False) == 2\n}\n");
+    assert!(!ids(&changes(old, &code)).contains(&"EL512"));
+}
+
+#[test]
+fn replaced_calculations_follow_local_bindings() {
+    let old = "pub fn total(n: Int) -> Int {\n  cost = n * 3\n  cost + 1\n}\n";
+    let now = "pub fn total(n: Int) -> Int { 13 }\n";
+    assert_eq!(ids(&changes(old, now)), ["EL511"]);
+}
+
+#[test]
+fn a_relaxed_saved_baseline_cannot_hide_its_own_change() {
+    let temp = repo(&[("src/lib.emel", "fn f() { 1 }")]);
+    let root = temp.path();
+    let history = root.join("accepted.json");
+    let file = history.to_str().unwrap();
+    path(root, &["--write-baseline", file], 0);
+    commit(root);
+    fs::write(root.join("src/lib.emel"), "fn f(){ todo() }").unwrap();
+    let fresh = lint(root, &["--baseline", file, "--new-only"], 1);
+    assert_eq!(ids(&fresh), ["EL001"]);
+    path(root, &["--write-baseline", file], 1);
+    let revised = lint(root, &["--baseline", file, "--new-only"], 0);
+    assert_eq!(ids(&revised), ["EL515"]);
+    assert_eq!(revised["comparison"]["suppressed"], 1);
+    assert_eq!(location(&revised, 0)["path"], "accepted.json");
+    let denied = lint(
+        root,
+        &["--baseline", file, "--new-only", "--deny-review"],
+        1,
+    );
+    assert_eq!(ids(&denied), ["EL515"]);
+    let plain = lint(root, &["--baseline", file], 1);
+    assert_eq!(ids(&plain), ["EL001"]);
+    commit(root);
+    let unchanged = lint(root, &["--baseline", file, "--new-only"], 0);
+    assert!(ids(&unchanged).is_empty());
+}

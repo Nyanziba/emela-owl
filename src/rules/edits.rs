@@ -128,7 +128,14 @@ pub(super) fn collect(ctx: &Context<'_>, fns: &[Function<'_>], report: &mut Repo
         let path = file.path();
         let name = sources.display_path(path);
         let src = file.text();
-        if test_path(Path::new(&name))
+        // The driver also inspects imports, tests and siblings. A narrower
+        // CLI target must not grant write access to those other modules.
+        if report
+            .inputs
+            .edit_scope
+            .as_ref()
+            .is_some_and(|scope| !path.starts_with(scope))
+            || test_path(Path::new(&name))
             || report
                 .inputs
                 .base

@@ -165,7 +165,7 @@ pub(crate) fn compare(old: Snapshot, new: Snapshot, report: &mut Report) {
     }
     // Reserve exact matches in the same declaration before accounting for
     // checks moved into helpers, split up, or merged into another test.
-    let mut impact = impact::Comparison::new(&old, &new);
+    let impact = impact::Comparison::new(&old, &new);
     let mut missing = Vec::new();
     for (name, prev) in &old.functions {
         let current = new
@@ -227,6 +227,9 @@ pub(crate) fn compare(old: Snapshot, new: Snapshot, report: &mut Report) {
             continue;
         }
         let prev = old.functions.get(name);
+        if prev.is_none() {
+            impact::added(now, new.exports.contains_key(name), report);
+        }
         if prev.is_none() && now.unreachable {
             report.push(EL505, || Finding::lint(EL505, now.at.clone()));
         }

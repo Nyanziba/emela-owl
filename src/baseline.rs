@@ -78,6 +78,17 @@ fn decode(bytes: &[u8]) -> Result<Counts, String> {
     Ok(counts)
 }
 
+// Compare just the counts for an explicitly selected, versioned suppression
+// file. A static baseline must never silence this change-review finding.
+pub(crate) fn widened(before: &str, after: &str) -> Result<usize, String> {
+    let old = decode(before.as_bytes())?;
+    let new = decode(after.as_bytes())?;
+    Ok(new
+        .into_iter()
+        .map(|(k, n)| n.saturating_sub(old.get(&k).copied().unwrap_or_default()))
+        .sum())
+}
+
 fn selected(report: &Report, id: Rule) -> bool {
     report.selected(id) && !report.ignored.contains_key(&id) && !id.requires_diff()
 }

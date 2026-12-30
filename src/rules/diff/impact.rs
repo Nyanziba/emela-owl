@@ -15,14 +15,21 @@ use std::collections::{HashMap, HashSet};
 #[derive(Default)]
 pub(super) struct Facts {
     callees: Vec<String>,
-    guards: Vec<(String, Place)>,
+    guards: Vec<(Guard, Place)>,
+    forwarded: Vec<(String, Vec<Option<usize>>)>,
     defaults: Vec<(String, Place)>,
     uses_input: bool,
     fixed: bool,
     decisions: usize,
     tested: bool,
 }
-fn guard(ctx: &Context<'_>, f: &Function<'_>, cond: ExprId, body: ExprId) -> Option<String> {
+#[derive(PartialEq, Eq, Hash, Clone)]
+struct Guard {
+    slot: usize,
+    condition: String,
+}
+
+fn guard(ctx: &Context<'_>, f: &Function<'_>, cond: ExprId, body: ExprId) -> Option<Guard> {
     let stop = ctx.stripped(body);
     let outcome = match ctx.kind(stop) {
         E::Fail(e) => symbol(ctx, ctx.resolved(*e).or_else(|| ctx.callee(*e))?),
@@ -40,10 +47,11 @@ fn guard(ctx: &Context<'_>, f: &Function<'_>, cond: ExprId, body: ExprId) -> Opt
     } else {
         (ctx.local(rhs)?, super::super::logic::reversed(op), lhs)
     };
-    if !f.item.sig.params.iter().any(|p| p.local == v) {
-        return None;
-    }
-    Some(format!("{op:?} {:?} {outcome}", ctx.value(k)?))
+    let slot = f.item.sig.params.iter().position(|p| p.local == v)?;
+    Some(Guard {
+        slot,
+        condition: format!("{op:?} {:?} {outcome}", ctx.value(k)?),
+    })
 }
 
 pub(super) fn collect(ctx: &Context<'_>, ix: &Index, f: &Function<'_>, tested: bool) -> Facts {
@@ -58,9 +66,45 @@ pub(super) fn collect(ctx: &Context<'_>, ix: &Index, f: &Function<'_>, tested: b
         && let Some(tail) = b.tail.and_then(|t| ix.origin(ctx, t))
     {
         facts.fixed = ctx.constant_fallback(tail);
-        facts.uses_input = ctx
-            .walk(tail, false)
-            .any(|e| ctx.local(e).is_some_and(|v| params.contains(&v)));
+        let mut pending = vec![tail];
+        let mut visited = HashSet::new();
+        while let Some(e) = pending.pop() {
+            if !visited.insert(e) {
+                continue;
+            }
+            if let Some(v) = ctx.local(e) {
+                if params.contains(&v) {
+                    facts.uses_input = true;
+                    break;
+                }
+                if let Some(value) = ix.bindings.get(&v) {
+                    pending.push(*value);
+                }
+            } else {
+                pending.extend(ctx.children_now(e));
+            }
+        }
+    }
+    // An extracted guard is relevant only when this function passes the
+    // previous parameter to that helper. A check in an unrelated module
+    // cannot validate this input, even if the condition looks identical.
+    for e in ctx.children_now(f.body) {
+        if let Some(d) = ctx.callee(e)
+            && d != f.def
+            && ctx.hir.defs[d]
+                .span
+                .is_some_and(|s| ctx.trees.contains_key(&s.module))
+            && let Some(args) = ctx.args(e)
+        {
+            let slots = args
+                .into_iter()
+                .map(|a| {
+                    let v = ctx.local(ix.origin(ctx, a)?)?;
+                    f.item.sig.params.iter().position(|p| p.local == v)
+                })
+                .collect();
+            facts.forwarded.push((symbol(ctx, d), slots));
+        }
     }
     for e in ctx.walk(f.body, false) {
         if let Some(d) = ctx.callee(e)
@@ -79,6 +123,10 @@ pub(super) fn collect(ctx: &Context<'_>, ix: &Index, f: &Function<'_>, tested: b
                     facts.guards.push((key, ctx.place(ctx.expr_span(*cond))));
                 }
             }
+            E::Binary {
+                op: Op::And | Op::Or,
+                ..
+            } => facts.decisions += 1,
             E::Match { arms, .. } if ctx.real_match(e) => {
                 facts.decisions += arms.len().saturating_sub(1)
             }
@@ -131,37 +179,16 @@ fn changed_tests<'a>(old: &Snapshot, new: &'a Snapshot) -> HashSet<&'a str> {
 }
 pub(super) struct Comparison<'a> {
     changed: HashSet<&'a str>,
-    guards: HashMap<&'a str, usize>,
     current: &'a Snapshot,
 }
 impl<'a> Comparison<'a> {
     pub fn new(old: &Snapshot, new: &'a Snapshot) -> Self {
-        let mut guards = HashMap::new();
-        for f in new.functions.values() {
-            for (key, _) in &f.impact.guards {
-                *guards.entry(key.as_str()).or_default() += 1;
-            }
-        }
-        for (name, p) in &old.functions {
-            if let Some(f) = new.functions.get(name) {
-                let mut here = HashMap::new();
-                for (k, _) in &f.impact.guards {
-                    *here.entry(k.as_str()).or_default() += 1;
-                }
-                for (k, _) in &p.impact.guards {
-                    if super::consume(&mut here, k) {
-                        super::consume(&mut guards, k);
-                    }
-                }
-            }
-        }
         Self {
             changed: changed_tests(old, new),
-            guards,
             current: new,
         }
     }
-    pub fn check(&mut self, name: &str, prev: &Body, now: &Body, report: &mut Report) {
+    pub fn check(&self, name: &str, prev: &Body, now: &Body, report: &mut Report) {
         let a = &prev.impact;
         let b = &now.impact;
         if a.uses_input && b.fixed {
@@ -176,27 +203,64 @@ impl<'a> Comparison<'a> {
         }
         if prev.test && now.test && !prev.checks.is_empty() && now.checks.len() >= prev.checks.len()
         {
-            let subjects: HashSet<_> = b.callees.iter().collect();
-            for target in &a.callees {
-                if !subjects.contains(target)
-                    && let Some(body) = self.current.functions.get(target)
-                    && !body.impact.tested
-                {
-                    report.push(EL508, || {
-                        Finding::lint(EL508, now.at.clone())
-                            .related("baseline_test", prev.at.clone())
-                            .related("lost_subject", body.at.clone())
-                    });
-                    break;
+            let direct: HashSet<_> = b.callees.iter().collect();
+            let missing = a
+                .callees
+                .iter()
+                .filter(|target| !direct.contains(target))
+                .collect::<Vec<_>>();
+            if !missing.is_empty() {
+                let mut pending = b.callees.iter().collect::<Vec<_>>();
+                let mut subjects = HashSet::new();
+                while let Some(symbol) = pending.pop() {
+                    if subjects.insert(symbol)
+                        && let Some(body) = self.current.functions.get(symbol)
+                    {
+                        pending.extend(&body.impact.callees);
+                    }
+                }
+                for target in missing {
+                    if !subjects.contains(target)
+                        && let Some(body) = self.current.functions.get(target)
+                        && !body.test
+                        && body.checks.is_empty()
+                    {
+                        report.push(EL508, || {
+                            Finding::lint(EL508, now.at.clone())
+                                .related("baseline_test", prev.at.clone())
+                                .related("lost_subject", body.at.clone())
+                        });
+                        break;
+                    }
                 }
             }
         }
-        let mut here = HashMap::new();
-        for (k, _) in &b.guards {
-            *here.entry(k.as_str()).or_default() += 1;
-        }
-        for (k, at) in &a.guards {
-            if !super::consume(&mut here, k) && !super::consume(&mut self.guards, k) {
+        if !a.guards.is_empty() {
+            let mut here = HashMap::new();
+            for (guard, _) in &b.guards {
+                *here.entry(guard.clone()).or_insert(0usize) += 1;
+            }
+            for (callee, slots) in &b.forwarded {
+                let Some(body) = self.current.functions.get(callee) else {
+                    continue;
+                };
+                for (guard, _) in &body.impact.guards {
+                    if let Some(&Some(slot)) = slots.get(guard.slot) {
+                        let mapped = Guard {
+                            slot,
+                            condition: guard.condition.clone(),
+                        };
+                        *here.entry(mapped).or_default() += 1;
+                    }
+                }
+            }
+            for (guard, at) in &a.guards {
+                if let Some(left) = here.get_mut(guard)
+                    && *left > 0
+                {
+                    *left -= 1;
+                    continue;
+                }
                 report.push(EL509, || {
                     Finding::lint(EL509, now.at.clone()).related("baseline_guard", at.clone())
                 });
@@ -213,5 +277,16 @@ impl<'a> Comparison<'a> {
                 });
             }
         }
+    }
+}
+
+// Moved bodies were matched by the caller. Only new public entry points
+// count here, so extracting existing code into a private helper is quiet.
+pub(super) fn added(body: &Body, public: bool, report: &mut Report) {
+    if public && !body.test && !body.impact.tested && body.impact.decisions > 0 {
+        report.push(EL512, || {
+            Finding::lint(EL512, body.at.clone())
+                .message("No test reaches this new public function with branches.".into())
+        });
     }
 }

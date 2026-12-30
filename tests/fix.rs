@@ -201,3 +201,18 @@ fn symlinks_hard_links_and_linked_directories_are_not_edit_targets() {
     assert_eq!(fs::read_to_string(&file).unwrap(), BEFORE);
     assert!(root.join("linked.emel").is_symlink());
 }
+
+#[test]
+fn explicit_file_target_never_edits_imports_or_siblings() {
+    let src = "import Helper\npub fn f(n: Int) { Helper.add(n) }\nfn keep(b: Bool) { if b { True } else { False } }\n";
+    let imported = "pub fn add(n: Int) {\n  result = n + 4\n  result\n}\n";
+    let temp = project(&[("src/lib.emel", src), ("src/helper.emel", imported)]);
+    let root = temp.path();
+    let r = path(&root.join("src/lib.emel"), &["--fix"], 0);
+    assert_eq!(r["fixes"]["written"], serde_json::json!(["src/lib.emel"]));
+    assert_eq!(
+        fs::read_to_string(root.join("src/helper.emel")).unwrap(),
+        imported
+    );
+    assert_eq!(ids(&r), ["EL207"]);
+}

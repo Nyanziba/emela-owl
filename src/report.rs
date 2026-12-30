@@ -222,9 +222,11 @@ pub struct Inputs {
     pub single_file: bool,
     pub manifest: Option<String>,
     pub config_path: Option<PathBuf>,
+    pub suppression_path: Option<PathBuf>,
     pub policy: crate::config::Config,
     pub explicitly_selected: bool,
     pub plan: Option<crate::fix::Plan>,
+    pub edit_scope: Option<PathBuf>,
     pub collect_keys: bool,
     pub compare_git: bool,
 }
@@ -308,8 +310,14 @@ impl Report {
             inputs: Inputs {
                 policy: args.policy.clone(),
                 config_path: args.config.clone(),
+                suppression_path: args.baseline.clone().filter(|_| args.new_only),
                 explicitly_selected: !args.only.is_empty(),
                 plan: (args.fix || args.fix_dry_run).then(crate::fix::Plan::default),
+                edit_scope: args
+                    .path
+                    .as_deref()
+                    .filter(|_| args.fix || args.fix_dry_run)
+                    .map(|p| p.canonicalize().unwrap_or_else(|_| p.to_path_buf())),
                 collect_keys: args.fix
                     || args.fix_dry_run
                     || args.new_only
