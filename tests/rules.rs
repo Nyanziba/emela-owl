@@ -204,3 +204,45 @@ fn mixed(yes: Bool, more: Bool) {
             .contains("condition")
     );
 }
+
+#[test]
+fn negative_integers_are_compared_by_value_and_float_checks_are_preserved() {
+    let report = stdin(
+        r#"
+fn signed() {
+  assert -1 == -0x1
+  assert -0 == 0
+  assert -12 == 12
+  assert -1.0 == -1.0
+}
+"#,
+        &[],
+        1,
+    );
+    assert_eq!(ids(&report), ["EL002", "EL002"]);
+    assert_eq!(location(&report, 0)["start"]["line"], 3);
+    assert_eq!(location(&report, 1)["start"]["line"], 4);
+}
+
+#[test]
+fn a_failure_before_the_check_can_bypass_it_even_with_separate_statements() {
+    let source = r#"
+error Bad
+fn read() -> Int fails Bad { fail Bad }
+@test
+fn checked() {
+  {
+    n = read()
+    assert n == 42
+  } escape { _ -> () }
+}
+"#;
+    let report = stdin(source, &["--review"], 1);
+    assert_eq!(ids(&report), ["EL006"]);
+    assert_eq!(
+        report["diagnostics"][0]["related"][0]["location"]["start"]["line"],
+        8
+    );
+    let recovery_only = stdin(source, &["--only", "EL101"], 0);
+    assert_eq!(ids(&recovery_only), ["EL101"]);
+}

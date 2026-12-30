@@ -1,4 +1,5 @@
 //! Standalone read-only linter for Emela source and tests.
+
 // Both builds use exactly the same rules. A 0.29 build selects the older
 // driver at compile time and never retries a failed check with another version.
 #[cfg(not(any(feature = "upstream", feature = "emela-0-29")))]
@@ -38,7 +39,12 @@ const EMELA_REVISION: &str = "705452537322d06b99d1714b9aeb0614c0b1860a";
 
 fn long_version() -> &'static str {
     static LONG: std::sync::OnceLock<String> = std::sync::OnceLock::new();
-    LONG.get_or_init(|| format!("{VERSION} (Emela {EMELA_REVISION})"))
+    let frontend = if cfg!(feature = "emela-0-29") {
+        "0.29.3"
+    } else {
+        "0.30.0-dev"
+    };
+    LONG.get_or_init(|| format!("{VERSION} (Emela {frontend} {EMELA_REVISION})"))
 }
 
 #[derive(Parser, Debug, Default)]
@@ -94,8 +100,10 @@ fn catalogue(out: &mut impl Write, json: bool) -> io::Result<()> {
     let rules = Rule::ALL.iter().map(|r| r.describe());
     if json {
         let value = serde_json::json!({
-            "schema_version":SCHEMA,"tool_version":VERSION,"emela_revision":EMELA_REVISION,
-            "rules":rules.collect::<Vec<_>>(),
+            "schema_version": SCHEMA,
+            "tool_version": VERSION,
+            "emela_revision": EMELA_REVISION,
+            "rules": rules.collect::<Vec<_>>(),
         });
         serde_json::to_writer(&mut *out, &value)?;
         writeln!(out)

@@ -2,7 +2,7 @@
 use std::collections::HashSet;
 
 use emela_resolve::hir::{
-    Arm, BinaryOp, ExprId, ExprKind, Item, Literal, PatKind, Res, Stmt, int_literal_value,
+    Arm, BinaryOp, ExprId, ExprKind, Item, Literal, PatKind, Res, Stmt, UnaryOp, int_literal_value,
 };
 use emela_syntax::SyntaxKind::HANDLER_RELEASE;
 use emela_types::{Prim, Ty};
@@ -61,9 +61,11 @@ pub(super) fn run(ctx: &Context<'_>, report: &mut Report) {
                 } = ctx.kind(*condition)
                     && same_primitive(ctx, *lhs, *rhs)
                 {
-                    report.push(EL002,||Finding::lint(EL002,ctx.place(expr.span))
-                        .message("Both sides of this equality are the same value of a reflexive built-in type.".into())
-                        .related("same_value",ctx.place(ctx.expr_span(*rhs))));
+                    report.push(EL002, || {
+                        Finding::lint(EL002, ctx.place(expr.span))
+                            .message("Both sides of this equality are the same integer, string or Bool value.".into())
+                            .related("same_value", ctx.place(ctx.expr_span(*rhs)))
+                    });
                 }
             }
             ExprKind::Escape { expr: target, arms }
@@ -73,6 +75,20 @@ pub(super) fn run(ctx: &Context<'_>, report: &mut Report) {
             }
             _ => {}
         }
+    }
+}
+
+fn integer(ctx: &Context<'_>, id: ExprId) -> Option<i128> {
+    match ctx.kind(id) {
+        ExprKind::Lit(Literal::Int(text)) => int_literal_value(text),
+        ExprKind::Unary {
+            op: UnaryOp::Neg,
+            operand,
+        } => match ctx.kind(*operand) {
+            ExprKind::Lit(Literal::Int(text)) => int_literal_value(text)?.checked_neg(),
+            _ => None,
+        },
+        _ => None,
     }
 }
 
@@ -88,9 +104,7 @@ fn same_primitive(ctx: &Context<'_>, left: ExprId, right: ExprId) -> bool {
         (ExprKind::Path(Res::Def(a)), ExprKind::Path(Res::Def(b))) => {
             a == b && (Some(*a) == ctx.yes || Some(*a) == ctx.no)
         }
-        (ExprKind::Lit(Literal::Int(a)), ExprKind::Lit(Literal::Int(b))) => {
-            int_literal_value(a).is_some_and(|a| Some(a) == int_literal_value(b))
-        }
+        _ if ty.is_integer() => integer(ctx, left).is_some_and(|a| Some(a) == integer(ctx, right)),
         (ExprKind::Lit(Literal::String(a)), ExprKind::Lit(Literal::String(b))) => a == b,
         _ => false,
     }
@@ -215,6 +229,7 @@ fn escape(
     let mut at = ctx.hir.pats[arm.pat].span;
     at.range = at.range.cover(ctx.expr_span(arm.body).range);
     if in_test
+        && report.selected(EL006)
         && arms.len() == 1
         && let Some(assertion) = exposed_assertion(ctx, target)
     {

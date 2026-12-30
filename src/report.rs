@@ -4,7 +4,7 @@ use std::fmt::Write as _;
 use std::io::{self, Write};
 
 use emela_driver::{Diagnostic, HELP_PREFIX, Location, SourceDb, SourceFile, Span};
-use line_index::TextSize;
+use line_index::{TextSize, WideEncoding};
 use serde::Serialize;
 
 use crate::rule::{Level, Rule};
@@ -18,16 +18,14 @@ pub struct Position {
 }
 
 impl Position {
-    fn new(source: &SourceFile, offset: TextSize) -> Self {
-        let lc = source.line_col(offset);
-        let byte = usize::from(offset);
-        let start = byte - lc.col as usize;
-        let column = source.text()[start..byte].chars().count() + 1;
-        Self {
+    fn new(source: &SourceFile, offset: TextSize) -> Option<Self> {
+        let index = source.line_index();
+        let lc = index.to_wide(WideEncoding::Utf32, index.try_line_col(offset)?)?;
+        Some(Self {
             line: lc.line + 1,
-            column,
-            byte,
-        }
+            column: lc.col as usize + 1,
+            byte: usize::from(offset),
+        })
     }
 }
 
@@ -41,10 +39,16 @@ pub struct Place {
 impl Place {
     pub fn span(sources: &SourceDb, span: Span) -> Self {
         let file = &sources[span.file];
-        Self {
-            path: sources.display_path(file.path()),
-            start: Some(Position::new(file, span.range.start())),
-            end: Some(Position::new(file, span.range.end())),
+        let path = sources.display_path(file.path());
+        let positions =
+            Position::new(file, span.range.start()).zip(Position::new(file, span.range.end()));
+        match positions {
+            Some((start, end)) => Self {
+                path,
+                start: Some(start),
+                end: Some(end),
+            },
+            None => Self::at_path(path),
         }
     }
 

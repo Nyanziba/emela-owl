@@ -49,11 +49,14 @@ impl Context<'_> {
     }
 
     fn refers_to(&self, id: ExprId, def: Option<DefId>) -> bool {
-        matches!(self.kind(id),ExprKind::Path(Res::Def(d)) if Some(*d)==def)
+        matches!(self.kind(id), ExprKind::Path(Res::Def(d)) if Some(*d) == def)
     }
 
     fn is_todo(&self, id: ExprId) -> bool {
-        matches!(self.kind(id),ExprKind::Call{callee,args} if args.is_empty() && self.refers_to(*callee,self.todo))
+        matches!(
+            self.kind(id),
+            ExprKind::Call { callee, args } if args.is_empty() && self.refers_to(*callee, self.todo)
+        )
     }
 
     fn emit(&self, report: &mut Report, rule: Rule, span: Span) {

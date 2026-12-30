@@ -209,7 +209,7 @@ fn forwarded_call(ctx: &Context<'_>, f: &Function<'_>) -> Option<DefId> {
         return None;
     }
     for (argument, param) in slots.iter().zip(params) {
-        if !matches!(ctx.kind((*argument)?),ExprKind::Path(Res::Local(v)) if *v==param.local) {
+        if !matches!(ctx.kind((*argument)?), ExprKind::Path(Res::Local(v)) if *v == param.local) {
             return None;
         }
     }
