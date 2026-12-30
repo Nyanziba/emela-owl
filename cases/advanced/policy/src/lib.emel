@@ -1,0 +1,8 @@
+import Helper
+import Store # expect EL651
+
+pub fn total(n: Int) -> Int { # expect EL653
+  Store.read(n) + Helper.adjust(n) # expect EL658
+}
+
+pub fn ready() -> Bool { True } # expect EL652 EL654

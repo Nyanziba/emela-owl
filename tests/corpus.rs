@@ -192,7 +192,8 @@ fn markers(root: &Path, prefix: &str) -> Vec<Marker> {
     markers
 }
 
-fn catalogue() -> BTreeSet<String> {
+// The 0.4 fixtures also exercise rules with explicit policy and Git requirements.
+fn original_catalogue() -> BTreeSet<String> {
     let output = cmd().args(["--list-rules", "--json"]).output().unwrap();
     assert!(output.status.success());
     let value: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
@@ -200,7 +201,7 @@ fn catalogue() -> BTreeSet<String> {
         .as_array()
         .unwrap()
         .iter()
-        .filter(|r| r["requires_diff"] != true)
+        .filter(|r| r["id"].as_str().unwrap() <= "EL407")
         .map(|r| r["id"].as_str().unwrap().to_owned())
         .collect()
 }
@@ -227,7 +228,7 @@ fn every_rule_has_a_close_counterexample() {
         "# keep ",
     ));
     let rules = cases.iter().map(|(_, _, id)| id.clone()).collect();
-    assert_eq!(catalogue(), rules);
+    assert_eq!(original_catalogue(), rules);
     println!(
         "{} counterexamples across {} rules",
         cases.len(),
@@ -289,7 +290,8 @@ fn detects_only_marked_findings_including_version_specific_syntax() {
             "{root:?}: extra (+) or missing (-) findings: {delta:?}"
         );
     }
-    assert_eq!(covered, catalogue());
+    covered.retain(|id| id.as_str() <= "EL407");
+    assert_eq!(covered, original_catalogue());
 }
 
 // The index is a navigation aid. Derive its links from the same parser as

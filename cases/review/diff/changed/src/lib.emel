@@ -43,3 +43,8 @@ fn expectation() {
 fn coverage() { # expect EL502
   assert safe(30) == 30
 }
+
+@test
+fn added_bucket_path() {
+  assert bucket(1) == 1
+}

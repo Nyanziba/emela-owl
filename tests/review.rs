@@ -20,7 +20,7 @@ fn review_and_ai_review_select_every_available_optional_rule_without_blocking() 
     assert_eq!(review, path(&target, &["--ai-review"], 0));
     assert_eq!(review, path(&target, &["--review", "--ai-review"], 0));
     let active = review["active_rules"].as_array().unwrap();
-    assert_eq!(active.len(), 43);
+    assert_eq!(active.len(), 85);
     assert!(
         !active
             .iter()

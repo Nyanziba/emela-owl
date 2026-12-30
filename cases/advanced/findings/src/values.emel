@@ -1,0 +1,43 @@
+type Point(x: Int, y: Int)
+
+fn moved(p: Point) -> Point {
+  q = Point(x: 3, ..p)
+  Point(x: 4, ..q) # expect EL631
+}
+
+fn paid(n: Int) {
+  adjusted = n * 5 + 3 # expect EL632
+  n * 2
+}
+
+fn checked(a: Int, b: Int, n: Int) {
+  if a != 0 { n / b } else { 0 } # expect EL633
+}
+
+error Missing
+error Invalid
+error Bad
+
+fn lookup(n: Int) -> Int fails Missing | Invalid {
+  if n == 0 { fail Missing }
+  if n < 0 { fail Invalid }
+  n
+}
+
+fn remap(n: Int) -> Int fails Bad {
+  lookup(n) escape {
+    Missing -> fail Bad
+    Invalid -> fail Bad # expect EL634
+  }
+}
+
+fn cast(n: Int) { Int64.to_int(Int64.from_int(n)) } # expect EL635
+
+fn generic(n: Int) {
+  lookup(n) escape {
+    Missing -> 0
+    Invalid -> 0 # expect EL647
+  }
+}
+
+fn empty(xs: List[Int]) { List.length(xs) == 0 } # expect EL657

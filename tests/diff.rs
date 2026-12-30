@@ -67,7 +67,7 @@ fn git_findings_selection_locations_and_no_writes() {
     let head = git(root, &["rev-parse", "HEAD"]);
     let before = snapshots(root);
     let full = lint(root, &["--review", "--complexity"], 0);
-    assert_eq!(full["active_rules"].as_array().unwrap().len(), 50);
+    assert_eq!(full["active_rules"].as_array().unwrap().len(), 99);
     assert_eq!(full["baseline"]["commit"], head);
     assert_eq!(full["baseline"]["reference"], "HEAD");
     assert_eq!(full["baseline"]["external_dependencies"], false);
@@ -115,7 +115,7 @@ fn git_findings_selection_locations_and_no_writes() {
         .as_array()
         .unwrap()
         .iter()
-        .filter(|r| r["requires_diff"] == true)
+        .filter(|r| r["requires_diff"] == true && r["id"].as_str().unwrap() <= "EL507")
         .map(|r| r["id"].as_str().unwrap())
         .collect::<BTreeSet<_>>();
     assert_eq!(matched, diff_rules);
@@ -508,7 +508,7 @@ pub fn score(n: Int) { n * 3 }
             "fn score(n: Int) -> Int fails Invalid { if n < 0 { fail Invalid }\n n * 3 }",
         );
     let r = changes(before, &after);
-    assert_eq!(ids(&r), ["EL507"]);
+    assert_eq!(ids(&r), ["EL507", "EL512"]);
     assert_eq!(location(&r, 0)["start"]["line"], 9);
 }
 
@@ -610,4 +610,108 @@ fn identity(n: Int) { n }
     assert!(ids(&changes(common, &after)).is_empty());
     let added = after + "pub fn new_loss(n: Int) { lookup(n) escape { _ -> 0 } }\n";
     assert_eq!(ids(&changes(common, &added)), ["EL503"]);
+}
+
+fn load_change(root: &Path, version: &str) {
+    let fixture = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("cases/advanced/diff")
+        .join(version);
+    for (p, content) in snapshots(&fixture) {
+        let to = root.join(p.strip_prefix(&fixture).unwrap());
+        fs::create_dir_all(to.parent().unwrap()).unwrap();
+        fs::write(to, content).unwrap();
+    }
+}
+
+#[test]
+fn eight_new_git_comparisons_are_selectable_and_their_counterexamples_are_clean() {
+    let t = tempfile::tempdir().unwrap();
+    let root = t.path();
+    load_change(root, "base");
+    git(root, &["init", "-q", "-b", "main"]);
+    commit(root);
+    let config = root.join("emela-lint.toml");
+    let opt = ["--config", config.to_str().unwrap()];
+    load_change(root, "changed");
+    let before = snapshots(root);
+    let expected: BTreeSet<_> = (508..=515).map(|n| format!("EL{n}")).collect();
+    let r = lint(root, &opt, 0);
+    assert_eq!(
+        ids(&r)
+            .into_iter()
+            .map(str::to_owned)
+            .collect::<BTreeSet<_>>(),
+        expected
+    );
+    assert_eq!(r["summary"]["total"], 8);
+    for id in expected {
+        let d = lint(
+            root,
+            &[&opt[..], &["--only", &id, "--deny-review"]].concat(),
+            1,
+        );
+        assert_eq!(ids(&d), [id.as_str()]);
+        let at = location(&d, 0);
+        let file = fs::read_to_string(root.join(at["path"].as_str().unwrap())).unwrap();
+        let evidence = at["start"]["line"].as_u64().map_or(file.as_str(), |line| {
+            file.lines().nth(line as usize - 1).unwrap()
+        });
+        assert!(
+            evidence.contains(&format!("# expect {id}")),
+            "{id}: {evidence}"
+        );
+    }
+    assert_eq!(before, snapshots(root));
+    load_change(root, "kept");
+    let r = lint(root, &[&opt[..], &["--deny-review"]].concat(), 0);
+    assert!(ids(&r).is_empty());
+}
+#[test]
+fn scope_checks_untracked_files_both_ends_of_moves_and_crlf_without_filters() {
+    let t = repo(&[
+        ("src/lib.emel", "pub fn a() { 1 }"),
+        ("notes.txt", "aa\nbb\n"),
+        ("old.txt", "text"),
+        ("emela-lint.toml", "allowed_paths=['src/']"),
+        (".gitattributes", "*.txt filter=bad"),
+    ]);
+    let root = t.path();
+    git(
+        root,
+        &["config", "filter.bad.clean", "touch should-not-run"],
+    );
+    fs::write(root.join("notes.txt"), "aa\r\nbb\r\n").unwrap();
+    fs::rename(root.join("old.txt"), root.join("new.txt")).unwrap();
+    fs::write(root.join("untracked.md"), "note").unwrap();
+    let before = snapshots(root);
+    let r = lint(
+        root,
+        &[
+            "--only",
+            "EL514",
+            "--config",
+            root.join("emela-lint.toml").to_str().unwrap(),
+        ],
+        0,
+    );
+    assert_eq!(ids(&r), ["EL514", "EL514", "EL514"]);
+    assert!(location(&r, 0).is_null());
+    assert_eq!(
+        r["diagnostics"][0]["related"][0]["location"]["path"],
+        "old.txt"
+    );
+    assert_eq!(location(&r, 1)["path"], "new.txt");
+    assert_eq!(location(&r, 2)["path"], "untracked.md");
+    assert_eq!(snapshots(root), before);
+}
+#[test]
+fn removal_of_policy_is_detected_without_executing_the_previous_settings() {
+    let t = repo(&[
+        ("src/lib.emel", "fn a() { 1 }"),
+        ("emela-lint.toml", "max_module_functions=1"),
+    ]);
+    fs::remove_file(t.path().join("emela-lint.toml")).unwrap();
+    let r = lint(t.path(), &["--only", "EL515"], 0);
+    assert_eq!(ids(&r), ["EL515"]);
+    assert!(location(&r, 0).is_null());
 }

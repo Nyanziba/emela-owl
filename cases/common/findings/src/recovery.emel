@@ -51,7 +51,7 @@ fn error_inside_match() {
 @test
 fn failure_on_a_separate_path() {
   {
-    if True { close() } else { assert 2 < 3 }
+    if True { close() } else { assert 2 < 3 } # expect EL607
   } escape { _ -> () } # expect EL101
 }
 

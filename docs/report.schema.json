@@ -1,10 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "emela-lint inspection or rule catalogue, version 1",
+  "title": "emela-lint inspection or rule catalogue, version 2",
   "type": "object",
   "required": ["schema_version", "tool_version", "emela_revision"],
   "properties": {
-    "schema_version": { "const": 1 },
+    "schema_version": { "const": 2 },
     "tool_version": { "type": "string", "minLength": 1 },
     "emela_revision": { "type": "string", "pattern": "^[a-f0-9]{40}$" }
   },
@@ -29,6 +29,10 @@
           "type": "array",
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/ruleId" }
+        },
+        "unavailable_rules": {
+          "type": "object", "propertyNames": { "$ref": "#/$defs/ruleId" },
+          "additionalProperties": { "type": "string", "minLength": 1 }
         },
         "ignored": { "$ref": "#/$defs/counts" },
         "skipped": { "$ref": "#/$defs/counts" },
@@ -90,6 +94,8 @@
       "properties": {
         "id": { "$ref": "#/$defs/ruleId" },
         "requires_diff": { "type": "boolean" },
+        "requires_project": { "type": "boolean" },
+        "requires_config": { "type": "boolean" },
         "name": { "type": "string" },
         "level": { "enum": ["warning", "review"] },
         "message": { "type": "string" },

@@ -1,0 +1,31 @@
+pub error Negative
+
+pub fn quote(n: Int) -> Int { n * 2 }
+
+pub fn validate(n: Int) -> Int fails Negative {
+  if n < 0 { fail Negative }
+  n
+}
+
+fn fetch(n: Int) -> Int fails Negative {
+  if n == 0 { fail Negative }
+  3 * n
+}
+
+pub fn read(n: Int) -> Int fails Negative {
+  fetch(n)
+}
+
+pub fn calculate(n: Int) -> Int { n * 9 + 2 }
+
+pub fn shipping(n: Int) -> Int { n + 3 }
+
+@test
+fn price() {
+  assert quote(3) == 6
+}
+
+@test
+fn destination() {
+  assert shipping(7) == 10
+}

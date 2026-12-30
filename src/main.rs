@@ -1,4 +1,4 @@
-//! Standalone read-only linter for Emela source and tests.
+//! Independent Emela linter. All source edits require an explicit --fix.
 
 // Both builds use exactly the same rules. A 0.29 build selects the older
 // driver at compile time and never retries a failed check with another version.
@@ -15,6 +15,9 @@ extern crate emela_syntax_029 as emela_syntax;
 #[cfg(feature = "emela-0-29")]
 extern crate emela_types_029 as emela_types;
 
+#[cfg(feature = "emela-0-29")]
+extern crate emela_lsp_029 as emela_lsp;
+mod config;
 mod frontend;
 mod git;
 mod report;
@@ -31,7 +34,7 @@ use clap::Parser;
 use report::{Finding, Report};
 use rule::{Level, Rule};
 
-const SCHEMA: u32 = 1;
+const SCHEMA: u32 = 2;
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 #[cfg(feature = "emela-0-29")]
 const EMELA_REVISION: &str = "6368ef09328cc3ebc7cb4a86939706775e00f9fc";
@@ -48,7 +51,7 @@ fn long_version() -> &'static str {
     LONG.get_or_init(|| format!("{VERSION} (Emela {frontend} {EMELA_REVISION})"))
 }
 
-#[derive(Parser, Debug, Default)]
+#[derive(Parser, Debug, Default, Clone)]
 #[command(
     version,
     long_version = long_version(),
@@ -99,6 +102,11 @@ struct Args {
     /// Show at most N diagnostics without changing counts or exit status
     #[arg(long, value_name = "N")]
     limit: Option<NonZeroUsize>,
+    /// Read explicit project policy from a TOML file
+    #[arg(long, value_name = "FILE", conflicts_with = "list_rules")]
+    config: Option<PathBuf>,
+    #[arg(skip)]
+    policy: config::Config,
     /// Show the rule catalogue without loading a project
     #[arg(
         long,
@@ -162,7 +170,7 @@ fn invoke(out: &mut impl Write) -> io::Result<u8> {
             true
         })
         .collect();
-    let args = match Args::try_parse_from(args) {
+    let mut args = match Args::try_parse_from(args) {
         Ok(args) => args,
         Err(e) if !e.use_stderr() => {
             write!(out, "{e}")?;
@@ -184,12 +192,26 @@ fn invoke(out: &mut impl Write) -> io::Result<u8> {
         catalogue(out, args.json)?;
         return Ok(0);
     }
+    let policy_error = match config::load(&args.config) {
+        Ok(policy) => {
+            args.review |= policy.review;
+            args.policy = policy;
+            None
+        }
+        Err(e) => Some(config::invalid(e)),
+    };
     let mut report = Report::new(&args);
     let path = args
         .path
         .as_deref()
         .unwrap_or_else(|| std::path::Path::new("."));
-    if args.diff.is_none() && args.only.iter().any(|r| r.requires_diff()) {
+    if let Some(e) = policy_error {
+        report.fail(e);
+    } else if let Some(key) = args.only.iter().find_map(|r| args.policy.missing(*r)) {
+        report.fail(config::invalid(format!(
+            "selected rule requires --config with {key}"
+        )));
+    } else if args.diff.is_none() && args.only.iter().any(|r| r.requires_diff()) {
         report.fail(Finding::error(
             "CLI001",
             "Selected comparison rules require --diff <REF>.",

@@ -1,8 +1,8 @@
 [package]
 name = "emela-lint"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2024"
-description = "Static checks for unfinished Emela code, misleading tests and duplicated work"
+description = "Static analysis, change review, and editor diagnostics for Emela"
 publish = false
 
 [[bin]]
@@ -13,6 +13,7 @@ path = "src/main.rs"
 default = ["upstream"]
 upstream = [
     "dep:emela-driver",
+    "dep:emela-lsp",
     "dep:emela-pome",
     "dep:emela-resolve",
     "dep:emela-syntax",
@@ -20,6 +21,7 @@ upstream = [
 ]
 emela-0-29 = [
     "dep:emela-driver-029",
+    "dep:emela-lsp-029",
     "dep:emela-pome-029",
     "dep:emela-resolve-029",
     "dep:emela-syntax-029",
@@ -33,19 +35,26 @@ rowan = "0.17"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 emela-driver = { optional = true, git = "https://github.com/emela-lang/emela.git", rev = "705452537322d06b99d1714b9aeb0614c0b1860a" }
+emela-lsp = { optional = true, git = "https://github.com/emela-lang/emela.git", rev = "705452537322d06b99d1714b9aeb0614c0b1860a" }
 emela-pome = { optional = true, git = "https://github.com/emela-lang/emela.git", rev = "705452537322d06b99d1714b9aeb0614c0b1860a", default-features = false }
 emela-resolve = { optional = true, git = "https://github.com/emela-lang/emela.git", rev = "705452537322d06b99d1714b9aeb0614c0b1860a" }
 emela-syntax = { optional = true, git = "https://github.com/emela-lang/emela.git", rev = "705452537322d06b99d1714b9aeb0614c0b1860a" }
 emela-types = { optional = true, git = "https://github.com/emela-lang/emela.git", rev = "705452537322d06b99d1714b9aeb0614c0b1860a" }
 
 emela-driver-029 = { package = "emela-driver", optional = true, git = "https://github.com/emela-lang/emela.git", rev = "6368ef09328cc3ebc7cb4a86939706775e00f9fc" }
+emela-lsp-029 = { package = "emela-lsp", optional = true, git = "https://github.com/emela-lang/emela.git", rev = "6368ef09328cc3ebc7cb4a86939706775e00f9fc" }
 emela-pome-029 = { package = "emela-pome", optional = true, git = "https://github.com/emela-lang/emela.git", rev = "6368ef09328cc3ebc7cb4a86939706775e00f9fc", default-features = false }
 emela-resolve-029 = { package = "emela-resolve", optional = true, git = "https://github.com/emela-lang/emela.git", rev = "6368ef09328cc3ebc7cb4a86939706775e00f9fc" }
 emela-syntax-029 = { package = "emela-syntax", optional = true, git = "https://github.com/emela-lang/emela.git", rev = "6368ef09328cc3ebc7cb4a86939706775e00f9fc" }
 emela-types-029 = { package = "emela-types", optional = true, git = "https://github.com/emela-lang/emela.git", rev = "6368ef09328cc3ebc7cb4a86939706775e00f9fc" }
 
-[dev-dependencies]
+sha2 = "0.11"
+toml = "1"
+similar = "2.7"
 tempfile = "3"
+lsp-types = "0.97"
+lsp-server = "0.10"
+percent-encoding = "2.3"
 
 [profile.dev]
 debug = 0

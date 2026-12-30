@@ -30,7 +30,7 @@ fn positive_and_negative_values() {
   assert valid(0) == 0
   assert valid(1) == 2
   assert valid(4) == 8
-  assert (valid(-1) escape { OutOfRange -> 0 }) == 0
+  assert (Some(valid(-1)) escape { OutOfRange -> None }) == None
 }
 
 fn fee(n: Int) -> Int {

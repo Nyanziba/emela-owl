@@ -24,7 +24,9 @@ struct Examples {
 }
 
 pub(super) fn run(ctx: &Context<'_>, ix: &Index, fns: &[Function<'_>], report: &mut Report) {
-    if ctx.tests.is_empty() || !(report.selected(EL202) || report.any(EL211, EL217)) {
+    if ctx.tests.is_empty()
+        || !(report.selected(EL202) || report.selected(EL623) || report.any(EL211, EL217))
+    {
         return;
     }
     let mut calls: HashMap<DefId, Examples> = HashMap::new();
@@ -130,7 +132,7 @@ pub(super) fn run(ctx: &Context<'_>, ix: &Index, fns: &[Function<'_>], report: &
         let Some(e) = calls.get(&f.def) else {
             continue;
         };
-        if report.selected(EL202) {
+        if report.selected(EL202) || report.selected(EL623) {
             example_table(ctx, f, e, report);
         }
         if e.asserted.len() < 2 || indirect.contains(&f.def) || ix.values.contains(&f.def) {
@@ -300,11 +302,20 @@ fn example_table(ctx: &Context<'_>, f: &Function<'_>, e: &Examples, report: &mut
         return;
     };
     let mut matches = Vec::new();
-    let mut record = |input, output: ExprId| {
+    let mut overrides = Vec::new();
+    let mut record = |input: Value, output: ExprId| {
+        let edge = match &input {
+            Value::Text(s) => s.is_empty(),
+            Value::Integer(n) => (-1..=1).contains(n),
+            Value::Bool(_) => true,
+        };
         if let Some(result) = ctx.value(ctx.stripped(output))
             && let Some(&at) = e.literal_pairs.get(&(input, result))
         {
             matches.push(at);
+            if !edge {
+                overrides.push(at);
+            }
         }
     };
     let mut rest = body;
@@ -367,6 +378,18 @@ fn example_table(ctx: &Context<'_>, f: &Function<'_>, e: &Examples, report: &mut
                 .related("matching_test", ctx.place(matches[0]))
                 .related("another_test", ctx.place(matches[1]))
                 .related("fallback", ctx.place(ctx.expr_span(rest)))
+        });
+    } else if overrides.len() >= 2
+        && ctx
+            .walk(rest, false)
+            .any(|e| ctx.local(e) == Some(param.local))
+        && !matches!(ctx.kind(rest), ExprKind::Path(_))
+    {
+        report.push(EL623, || {
+            Finding::lint(EL623, ctx.place(f.at))
+                .related("matching_test", ctx.place(overrides[0]))
+                .related("another_test", ctx.place(overrides[1]))
+                .related("general_case", ctx.place(ctx.expr_span(rest)))
         });
     }
 }

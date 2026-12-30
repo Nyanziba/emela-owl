@@ -170,7 +170,7 @@ fn option_match(
     }
 }
 
-fn operation(
+pub(super) fn operation(
     ctx: &Context<'_>,
     call: ExprId,
     module: &str,
@@ -333,53 +333,10 @@ fn resources(ctx: &Context<'_>, ix: &Index, report: &mut Report) {
             let Some(call) = ix.origin(ctx, field) else {
                 continue;
             };
-            let Some(open) = ctx.callee(call) else {
+            let Some(d) = cleanup_for(ctx, call) else {
                 continue;
             };
-            let Some(Ty::Named(con, _)) = ctx.types.exprs.get(call) else {
-                continue;
-            };
-            let ty = ctx.types.ty_table.def(*con);
-            let Some(Item::Type(t)) = ctx.hir.item(ty) else {
-                continue;
-            };
-            if t.ctor.is_some() || t.is_intrinsic {
-                continue;
-            }
-            let Some(origin) = ctx.hir.defs[open].span else {
-                continue;
-            };
-            if !ctx.trees.contains_key(&origin.module) {
-                continue;
-            }
-            let name = ctx.hir.defs[open].name.as_str();
-            let Some(close) = [
-                ("open", "close"),
-                ("acquire", "release"),
-                ("connect", "disconnect"),
-                ("allocate", "free"),
-            ]
-            .into_iter()
-            .find_map(|(prefix, other)| {
-                let suffix = name.strip_prefix(prefix)?;
-                (suffix.is_empty() || suffix.starts_with('_')).then(|| format!("{other}{suffix}"))
-            }) else {
-                continue;
-            };
-            let Some(cleanup) = ctx.hir.modules[origin.module].items.iter().find_map(|&d| {
-                let data = &ctx.hir.defs[d];
-                if data.name != close || data.kind != DefKind::Fn {
-                    return None;
-                }
-                let Ty::Fn(sig) = &ctx.types.sigs.get(d)?.scheme.ty else {
-                    return None;
-                };
-                (sig.params.len() == 1
-                    && sig.params.first() == ctx.types.exprs.get(call)
-                    && sig.ret == Ty::UNIT)
-                    .then_some(data.span)
-                    .flatten()
-            }) else {
+            let Some(cleanup) = ctx.hir.defs[d].span else {
                 continue;
             };
             if ctx.walk(init, true).any(|e| {
@@ -396,4 +353,44 @@ fn resources(ctx: &Context<'_>, ix: &Index, report: &mut Report) {
             break;
         }
     }
+}
+
+pub(super) fn cleanup_for(ctx: &Context<'_>, call: ExprId) -> Option<DefId> {
+    let open = ctx.callee(call)?;
+    let Ty::Named(con, _) = ctx.types.exprs.get(call)? else {
+        return None;
+    };
+    let ty = ctx.types.ty_table.def(*con);
+    let Item::Type(t) = ctx.hir.item(ty)? else {
+        return None;
+    };
+    let origin = ctx.hir.defs[open].span?;
+    if t.ctor.is_some() || t.is_intrinsic || !ctx.trees.contains_key(&origin.module) {
+        return None;
+    }
+    let name = ctx.hir.defs[open].name.as_str();
+    let close = [
+        ("open", "close"),
+        ("acquire", "release"),
+        ("connect", "disconnect"),
+        ("allocate", "free"),
+    ]
+    .into_iter()
+    .find_map(|(prefix, other)| {
+        let suffix = name.strip_prefix(prefix)?;
+        (suffix.is_empty() || suffix.starts_with('_')).then(|| format!("{other}{suffix}"))
+    })?;
+    ctx.hir.modules[origin.module].items.iter().find_map(|&d| {
+        let data = &ctx.hir.defs[d];
+        if data.name != close || data.kind != DefKind::Fn {
+            return None;
+        }
+        let Ty::Fn(sig) = &ctx.types.sigs.get(d)?.scheme.ty else {
+            return None;
+        };
+        (sig.params.len() == 1
+            && sig.params.first() == ctx.types.exprs.get(call)
+            && sig.ret == Ty::UNIT)
+            .then_some(d)
+    })
 }

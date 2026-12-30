@@ -1,0 +1,65 @@
+pub fn fee(n: Int) -> Int { n * 2 }
+
+@test
+fn detached() {
+  _ = fee(3) # expect EL601
+  expected = 6
+  assert expected == 6
+}
+
+pub fn add_postage(n: Int) -> Int { n * 2 + 1 }
+
+@test
+fn copied() {
+  n = 3
+  assert add_postage(n) == n * 2 + 1 # expect EL602
+}
+
+@test
+fn tautology() {
+  assert fee(3) == 6 || True # expect EL603
+}
+
+@test
+fn complementary() {
+  actual = fee(3)
+  assert actual == 6 || actual != 6 # expect EL603
+}
+
+error Negative
+
+fn safe_fee(n: Int) -> Int fails Negative {
+  if n < 0 { fail Negative }
+  n * 2
+}
+
+@test
+fn accepts_either_way() {
+  result = safe_fee(-1) escape { Negative -> 0 }
+  assert result == 0 # expect EL604
+}
+
+@test
+fn duplicated() {
+  first = fee(3)
+  _ = fee(4) # expect EL601
+  assert first == 6
+  assert first == 6 # expect EL605
+}
+
+fn check_value(_observed: Int, expected: Int) { assert expected > 0 }
+
+pub fn verify(actual: Int, expected: Int) { check_value(actual, expected) }
+
+@test
+fn wrong_helper() {
+  verify(fee(3), 6) # expect EL606
+}
+
+@test
+fn unreachable() {
+  assert fee(3) == 6
+  if False {
+    assert fee(4) == 99 # expect EL607
+  }
+}

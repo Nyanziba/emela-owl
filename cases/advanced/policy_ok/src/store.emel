@@ -1,0 +1,5 @@
+type Sample(x: Int, y: Int, z: String) # keep EL656
+
+pub fn read(n: Int) -> Int { n - 9 }
+
+pub fn fallback() -> Int { -1 }

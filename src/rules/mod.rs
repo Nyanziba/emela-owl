@@ -2,15 +2,22 @@
 //! secondary locations, are interpreted in the same source table as the compiler.
 mod branches;
 mod checks;
+mod data;
+mod design;
 pub(crate) mod diff;
 mod duplicates;
 mod effects;
 mod flow;
 mod functions;
+mod lifetime;
+mod logic;
 mod metrics;
+mod mistakes;
 mod oracles;
 mod performance;
 mod quality;
+mod trust;
+mod values;
 
 use emela_driver::{Analysis, Typecheck, TypedProgram};
 use emela_resolve::{
@@ -103,7 +110,10 @@ pub fn inspect(
         no: hir.prelude_def("False"),
     };
     let diff = historical || report.reference.is_some();
-    let need_flow = diff || report.selected(Rule::EL104) || report.any(Rule::EL201, Rule::EL406);
+    let need_flow = diff
+        || report.selected(Rule::EL104)
+        || report.any(Rule::EL201, Rule::EL406)
+        || report.any(Rule::EL601, Rule::EL658);
     let fns = if need_flow || report.selected(Rule::EL103) {
         functions::collect(&ctx)
     } else {
@@ -130,6 +140,15 @@ pub fn inspect(
         if report.selected(Rule::EL104) || report.selected(Rule::EL205) {
             functions::wrappers(&ctx, &fns, &index.values, report);
         }
+        if report.any(Rule::EL601, Rule::EL658) {
+            let mut data = data::Data::new(&ctx, &index, &fns);
+            lifetime::run(&data, &fns, report);
+            design::run(&ctx, &fns, report);
+            mistakes::run(&data, &fns, report);
+            values::run(&mut data, &fns, report);
+            trust::run(&mut data, &fns, report);
+        }
+        logic::run(&ctx, &index, &fns, report);
         quality::run(&ctx, &index, &fns, report);
         oracles::run(&ctx, &index, &fns, report);
         effects::run(&ctx, &index, &fns, report);

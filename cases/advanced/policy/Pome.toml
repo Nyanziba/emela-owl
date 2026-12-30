@@ -1,0 +1,10 @@
+[pome]
+name = "github.com/example/emela-cases"
+version = "0.1.0"
+emela = "0.29.3"
+
+[dependencies]
+"github.com/example/extra" = "v0.1.0" # expect EL655
+
+[replace]
+"github.com/example/extra" = { path = "extra" }

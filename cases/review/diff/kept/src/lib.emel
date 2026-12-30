@@ -37,3 +37,8 @@ fn coverage() { # keep EL502
 fn verify_second() { # keep EL505
   assert safe(40) == 40
 }
+
+@test
+fn added_bucket_path() {
+  assert bucket(1) == 1
+}

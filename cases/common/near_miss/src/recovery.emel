@@ -31,6 +31,6 @@ fn expected_failure() {
 
 @test
 fn handles_the_error_before_the_check() {
-  value = load() escape { _ -> 42 }
-  assert value == 42 # keep EL006
+  value = Some(load()) escape { _ -> None }
+  assert value == None # keep EL006
 }

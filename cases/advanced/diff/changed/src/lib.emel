@@ -1,0 +1,32 @@
+import Extra
+
+pub error Negative
+
+pub fn quote(n: Int) -> Int { n * 2 }
+
+pub fn validate(n: Int) -> Int fails Negative { # expect EL509
+  n
+}
+
+fn fetch(n: Int) -> Int fails Negative {
+  if n == 0 { fail Negative }
+  3 * n
+}
+
+pub fn read(n: Int) -> Int fails Negative {
+  fetch(n) escape { Negative -> 0 } # expect EL510
+}
+
+pub fn calculate(n: Int) -> Int { 11 } # expect EL511
+
+pub fn shipping(n: Int) -> Int { if n < 0 { 0 } else { n + 3 } } # expect EL512
+
+@test
+fn price() { # expect EL508
+  assert Extra.size(3) == 12
+}
+
+@test
+fn destination() {
+  assert shipping(7) == 10
+}

@@ -85,6 +85,7 @@ pub fn inspect(path: &Path, experimental: Vec<String>, report: &mut Report) {
             Some((old_input, old))
                 if old_input.single_file == input.single_file && old_input.base == input.base =>
             {
+                rules::diff::policy::compare(&git, &historical, report);
                 rules::diff::compare(old, current, report)
             }
             Some(_) => report.fail(Finding::error(
@@ -120,7 +121,21 @@ fn check(
             return None;
         }
     };
+    report.inputs.base = input.base.clone();
+    report.project(input.single_file);
     if !input.single_file {
+        let manifest = input.base.join("Pome.toml");
+        if fs.is_file(&manifest) {
+            match fs.read_to_string(&manifest) {
+                Ok(raw) => report.inputs.manifest = Some(raw),
+                Err(e) => {
+                    report.fail(Finding::error("CLI003", e.to_string(), "Read Pome.toml."));
+                    return None;
+                }
+            }
+        } else {
+            report.project(true);
+        }
         // Only cache location is relevant. In particular, Direct must not invoke git,
         // even for private Pomes or when the user's usual proxy list includes it.
         let cache = std::env::var_os("EMELA_POME_CACHE")

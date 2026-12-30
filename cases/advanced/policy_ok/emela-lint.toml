@@ -1,0 +1,9 @@
+application = true
+max_module_functions = 3
+max_public_functions = 3
+max_coupling = 3
+forbid_calls = ["Store.fallback"]
+
+[[deny_imports]]
+from = "Helper"
+to = "Store"

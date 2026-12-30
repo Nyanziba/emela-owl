@@ -1,0 +1,9 @@
+import Extra
+import Helper
+import Store # keep EL651
+
+pub fn total(n: Int) -> Int { # keep EL653
+  Store.read(n) + Helper.adjust(n) + Extra.size(n) # keep EL658
+}
+
+pub fn ready() -> Bool { True } # keep EL652 EL654

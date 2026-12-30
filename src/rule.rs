@@ -13,6 +13,8 @@ pub enum Level {
 pub struct Description {
     pub id: &'static str,
     pub requires_diff: bool,
+    pub requires_config: bool,
+    pub requires_project: bool,
     pub name: &'static str,
     pub level: Level,
     pub message: &'static str,
@@ -32,6 +34,8 @@ macro_rules! catalogue {
                     $(Rule::$id => Description {
                         id: stringify!($id), name: $name, level: Level::$level,
                         requires_diff: self.requires_diff(),
+                        requires_config: self.config_key().is_some(),
+                        requires_project: self.requires_project(),
                         message: $message, hint: $hint,
                     },)*
                 }
@@ -52,7 +56,38 @@ macro_rules! catalogue {
 
 impl Rule {
     pub fn requires_diff(self) -> bool {
-        self >= Rule::EL501
+        matches!(
+            self,
+            Self::EL501
+                | Self::EL502
+                | Self::EL503
+                | Self::EL504
+                | Self::EL505
+                | Self::EL506
+                | Self::EL507
+                | Self::EL508
+                | Self::EL509
+                | Self::EL510
+                | Self::EL511
+                | Self::EL512
+                | Self::EL513
+                | Self::EL514
+                | Self::EL515
+        )
+    }
+    pub fn requires_project(self) -> bool {
+        matches!(self, Self::EL513 | Self::EL655)
+    }
+    pub fn config_key(self) -> Option<&'static str> {
+        Some(match self {
+            Self::EL514 => "allowed_paths",
+            Self::EL651 => "deny_imports",
+            Self::EL652 => "max_module_functions",
+            Self::EL653 => "max_coupling",
+            Self::EL654 => "max_public_functions",
+            Self::EL658 => "forbid_calls",
+            _ => return None,
+        })
     }
 }
 
@@ -256,4 +291,224 @@ catalogue! {
     EL507, Review, "public-api-change",
     "A public declaration was removed or its interface changed.",
     "Check downstream consumers, including named arguments and inferred return types.";
+
+    EL508, Review, "lost-test-subject",
+    "A test still asserts something but no longer reaches a previously exercised function.",
+    "Check the original behavior through a replacement test or restore the call.";
+
+    EL509, Review, "removed-input-guard",
+    "A parameter guard that rejected input disappeared.",
+    "Confirm the validation moved to a reliable boundary and keep a rejection test.";
+
+    EL510, Review, "new-error-default",
+    "A specific failure now becomes a fixed result.",
+    "Verify the fallback cannot be confused with normal success.";
+
+    EL511, Review, "logic-replaced-by-constant",
+    "A parameter-dependent body now returns a fixed value.",
+    "Verify behavior across different inputs and restore the missing computation.";
+
+    EL512, Review, "untested-branch-change",
+    "Control flow grew without a corresponding change in the tests reaching it.",
+    "Check an input taking the new path. Static reachability does not measure coverage.";
+
+    EL513, Review, "dependency-growth",
+    "The manifest adds several direct dependencies.",
+    "Review new imports and keep only required direct dependencies.";
+
+    EL514, Review, "outside-change-scope",
+    "A project file outside the configured change scope differs from the merge base.",
+    "Confirm this file belongs to the intended change.";
+
+    EL515, Review, "reduced-lint-coverage",
+    "The project lint configuration excludes checks that previously ran or relaxes a policy.",
+    "Record the justification and keep the intended CI checks enabled.";
+
+    EL601, Review, "detached-test-result",
+    "A test discards a computed result and checks a separate value.",
+    "Check the returned result against an independent expected value.";
+
+    EL602, Review, "copied-expectation",
+    "This expectation reproduces the subject’s computation with its actual arguments.",
+    "Use a known example or an independent property that can catch a faulty formula.";
+
+    EL603, Review, "tautological-check",
+    "The assertion condition is true whenever it finishes evaluating.",
+    "Remove the unconditional alternative and test a result that can differ.";
+
+    EL604, Review, "indistinguishable-failure",
+    "The asserted fallback also matches a possible or independently expected successful value.",
+    "Check which outcome occurred before comparing the value.";
+
+    EL605, Review, "repeated-verification",
+    "This test repeats an equivalent assertion on the same immutable value.",
+    "Check whether a second input or result was intended.";
+
+    EL606, Review, "unobserved-through-helper",
+    "The value passed to a test helper does not reach its checks.",
+    "Verify the supplied value in the helper or check it directly.";
+
+    EL607, Review, "unreachable-verification",
+    "The test cannot reach this verification on the indicated path.",
+    "Check the guard and put the assertion on a path that can run.";
+
+    EL611, Review, "always-true-condition",
+    "This integer or boolean expression covers the entire domain.",
+    "Check the range endpoints and whether both conditions should be required.";
+
+    EL612, Review, "contradictory-condition",
+    "No value can satisfy these conditions together.",
+    "Check the comparison direction, endpoints and boolean operator.";
+
+    EL613, Review, "covered-branch",
+    "An earlier branch already accepts every value this condition can accept.",
+    "Put the more specific case first or change the overlap.";
+
+    EL614, Review, "duplicate-predicate",
+    "The same comparison occurs twice with unchanged operands.",
+    "Check for a missing second comparison before removing the duplicate.";
+
+    EL615, Review, "zero-divisor",
+    "This integer divisor is zero on the indicated path.",
+    "Handle zero before integer division or remainder to avoid a defect.";
+
+    EL616, Review, "index-outside-collection",
+    "The index falls outside the known collection bounds.",
+    "Check the zero-based index and the behavior of this operation.";
+
+    EL617, Review, "integer-wrap",
+    "This operation wraps at the inferred integer width.",
+    "Confirm wraparound is intended or use checked arithmetic.";
+
+    EL618, Review, "unchanged-recursion",
+    "A direct recursive call repeats the same arguments without changing state.",
+    "Check that the next step moves toward the base case.";
+
+    EL619, Review, "redundant-boolean",
+    "This expression returns the original boolean unchanged.",
+    "Use the original condition when the branches add no behavior.";
+
+    EL621, Review, "misplaced-argument",
+    "These positional arguments do not match the corresponding parameter names.",
+    "Check parameter order and consider named arguments.";
+
+    EL622, Review, "unused-input",
+    "This function uses some of its named inputs but ignores another.",
+    "Verify the calculation or mark a deliberately unused parameter with an underscore.";
+
+    EL623, Review, "example-specific-result",
+    "Literal input overrides reproduce the tested examples before a general calculation.",
+    "Check an unlisted input and replace special cases only if the formula should apply.";
+
+    EL624, Review, "discarded-transform",
+    "A transformation is discarded and the original input is returned.",
+    "Check whether the transformed value should be returned.";
+
+    EL625, Review, "conflicting-order-doc",
+    "A documented sort order contradicts the returned ordering operation.",
+    "Verify the ordering contract and correct either the implementation or the documentation.";
+
+    EL626, Review, "success-on-failure",
+    "A failure branch returns the same success marker as the normal path.",
+    "Distinguish successful and failed outcomes or document intentional recovery.";
+
+    EL627, Review, "redundant-adapters",
+    "A private single-use adapter chain only packages and immediately unpacks the same value.",
+    "Consider passing the value directly when no boundary needs the adapter.";
+
+    EL628, Review, "inconsistent-sibling",
+    "Similar calculations use different parameter positions in one repeated operation.",
+    "Compare the sibling expressions for an incomplete copy or an intentional exception.";
+
+    EL631, Review, "overwritten-field",
+    "An update is immediately superseded before the changed field is used.",
+    "Check the later field name and preserve any required evaluation.";
+
+    EL632, Review, "unused-computation",
+    "The result of an effect-free calculation is not used.",
+    "Check whether the value should contribute to the return value. Preserve required failures.";
+
+    EL633, Review, "mismatched-validation",
+    "The value used in a guarded operation differs from the value tested.",
+    "Check the actual operand at the point of use.";
+
+    EL634, Review, "lost-failure-detail",
+    "Distinct failures are mapped to the same error without retaining the cause.",
+    "Preserve the original cause or document the intentionally narrower interface.";
+
+    EL635, Review, "conversion-chain",
+    "Several lossless conversions return to the original representation.",
+    "Check whether the intermediate representations serve any purpose.";
+
+    EL636, Review, "restored-state",
+    "A saved state is restored before the intervening write is read.",
+    "Check the state being restored and the missing use.";
+
+    EL641, Review, "unobserved-state-write",
+    "A local state write is overwritten or discarded before any read.",
+    "Check whether a consumer or the final state is missing.";
+
+    EL642, Review, "partial-task-join",
+    "A task is joined only on some normal paths.",
+    "Check whether the task should complete before the group ends and interrupts unjoined work.";
+
+    EL643, Review, "partial-release",
+    "A handler releases its acquired resource on only some normal paths.",
+    "Check ownership and release the handle on all required paths.";
+
+    EL644, Review, "duplicate-release",
+    "The same acquired field is released twice along a path.",
+    "Confirm ownership and release each handle once.";
+
+    EL645, Review, "propagated-effect",
+    "A callee appears to be the only reason this effect propagates, yet its body does not require it.",
+    "Review both signatures together before narrowing the effect.";
+
+    EL646, Review, "deeply-nested-handlers",
+    "Several handler scopes are nested in one expression.",
+    "Check whether lifetimes require the nesting before simplifying.";
+
+    EL647, Review, "collapsed-errors",
+    "Different error constructors explicitly return the same fallback.",
+    "Check that callers do not need to distinguish the failures.";
+
+    EL648, Review, "pure-body",
+    "A public effectful signature has a body with no inferred effect or failure.",
+    "Verify the public contract before narrowing it.";
+
+    EL649, Review, "interrupted-cleanup",
+    "A direct resource acquisition is followed by a fallible step before cleanup.",
+    "Make cleanup run on failure as well as success, for example in a handler.";
+
+    EL651, Review, "forbidden-import",
+    "An import crosses a configured module boundary.",
+    "Follow the project’s dependency direction or update the rule with justification.";
+
+    EL652, Review, "large-module",
+    "This module exceeds the configured size threshold.",
+    "Look for cohesive groups of declarations that could be separated.";
+
+    EL653, Review, "coupled-function",
+    "A single function reaches many different modules.",
+    "Review the distinct responsibilities and delegated operations.";
+
+    EL654, Review, "broad-public-surface",
+    "A module exposes many functions used only inside the same project module.",
+    "Verify external API obligations before reducing visibility.";
+
+    EL655, Review, "unused-dependency",
+    "No compiled project module imports this direct dependency.",
+    "Check target-specific code and other consumers before changing the manifest.";
+
+    EL656, Review, "matching-record-shape",
+    "Another module declares an equivalent record layout.",
+    "Check whether these types represent the same concept or deliberately distinct roles.";
+
+    EL657, Review, "standard-combinator",
+    "This combination has a direct standard library operation.",
+    "Check order, evaluation and allocation before replacing the combination.";
+
+    EL658, Review, "forbidden-call",
+    "A resolved call conflicts with a configured project rule.",
+    "Use the approved abstraction or document an exception.";
 }

@@ -1,0 +1,45 @@
+effect Meter { fn inspect() -> Int }
+@external
+type Handle
+@external(js, "open")
+fn open(n: Int) -> Handle
+@external(js, "close")
+fn close(h: Handle) -> ()
+handler Session(h: Handle, clean: Bool): Meter {
+  init(n: Int) { Self(open(n), n > 0) }
+  release { if self.clean { close(self.h) } } # expect EL643
+  fn inspect() { 3 }
+}
+
+handler Double(h: Handle): Meter {
+  init(n: Int) { Self(open(n)) }
+  release {
+    close(self.h)
+    close(self.h) # expect EL644
+  }
+  fn inspect() { 5 }
+}
+
+handler Scoped(h: Handle): Meter {
+  init(n: Int) { Self(open(n)) }
+  release { close(self.h) } # keep EL643 EL644
+  fn inspect() { 4 }
+}
+
+error Outside
+
+fn validate(n: Int) -> () fails Outside {
+  if n < 0 { fail Outside }
+}
+
+fn interrupted(n: Int) -> () fails Outside {
+  h = open(n)
+  validate(n) # expect EL649
+  close(h)
+}
+
+fn prepared(n: Int) -> () fails Outside {
+  validate(n) # keep EL649
+  h = open(n)
+  close(h)
+}

@@ -1,0 +1,9 @@
+application = true
+max_module_functions = 1
+max_public_functions = 1
+max_coupling = 1
+forbid_calls = ["Store.read"]
+
+[[deny_imports]]
+from = "Lib"
+to = "Store"

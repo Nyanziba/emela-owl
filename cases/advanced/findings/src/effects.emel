@@ -1,0 +1,21 @@
+effect Meter { fn inspect() -> Int }
+
+pub fn amount(n: Int) -> Int uses { Meter } { n + 1 } # expect EL648
+
+pub fn price(n: Int) -> Int uses { Meter } {
+  amount(n) * 2 # expect EL645
+}
+
+handler Basic: Meter { fn inspect() { 2 } }
+
+fn nested() {
+  with a = Basic { # expect EL646
+    with b = Basic {
+      with c = Basic {
+        with d = Basic {
+          a.inspect() + b.inspect() + c.inspect() + d.inspect()
+        }
+      }
+    }
+  }
+}

@@ -104,7 +104,7 @@ impl Blobs {
         Ok(Self { child, output })
     }
 
-    fn text(&mut self, id: &str) -> io::Result<String> {
+    fn bytes(&mut self, id: &str) -> io::Result<Vec<u8>> {
         writeln!(self.child.stdin.as_mut().unwrap(), "{id}")?;
         let mut header = String::new();
         self.output.read_line(&mut header)?;
@@ -119,6 +119,11 @@ impl Blobs {
         if n as u64 != size || end != [b'\n'] {
             return Err(io::Error::other("Incomplete Git blob."));
         }
+        Ok(bytes)
+    }
+
+    fn text(&mut self, id: &str) -> io::Result<String> {
+        let bytes = self.bytes(id)?;
         if bytes.starts_with(b"version https://git-lfs.github.com/spec/v1") {
             return Err(io::Error::other("Baseline source is a Git LFS pointer."));
         }
@@ -332,4 +337,107 @@ impl FileSystem for Revision {
             Some(Entry::Directory | Entry::Unsupported)
         )
     }
+}
+
+// Only used by the explicit scope policy. A diff against the index might run
+// clean filters, so ask for names only and compare raw file contents ourselves.
+impl Revision {
+    pub fn contains(&self, path: &Path) -> bool {
+        path.starts_with(&self.root)
+    }
+
+    pub fn outside_scope(
+        &self,
+        base: &Path,
+        policy: &crate::config::Config,
+    ) -> io::Result<Vec<(String, bool)>> {
+        let names = query(
+            base,
+            &[
+                "ls-files",
+                "-z",
+                "--cached",
+                "--others",
+                "--exclude-standard",
+                "--",
+                ".",
+            ],
+            "Cannot list project files.",
+        )?;
+        let mut files: std::collections::BTreeSet<_> = self
+            .entries
+            .iter()
+            .filter(|(p, e)| p.starts_with(base) && !matches!(e, Entry::Directory))
+            .map(|(p, _)| p.clone())
+            .collect();
+        for name in names.split(|&b| b == 0).filter(|v| !v.is_empty()) {
+            let p = PathBuf::from(os(name)?);
+            if p.components().any(|c| !matches!(c, Component::Normal(_))) {
+                return Err(io::Error::other("Invalid path from ls-files."));
+            }
+            files.insert(base.join(p));
+        }
+        let mut out = Vec::new();
+        for p in files {
+            let rel = p.strip_prefix(base).map_err(io::Error::other)?;
+            let display = rel
+                .to_str()
+                .ok_or_else(|| io::Error::other("Project path is not UTF-8."))?
+                .replace(std::path::MAIN_SEPARATOR, "/");
+            if policy.permits(&display) {
+                continue;
+            }
+            let old = self.entries.get(&p);
+            let mut node = base.to_path_buf();
+            let mut exists = true;
+            for part in rel.components() {
+                node.push(part);
+                match std::fs::symlink_metadata(&node) {
+                    Ok(m) if m.file_type().is_symlink() => {
+                        return Err(io::Error::other(format!(
+                            "Cannot compare symlink {display}"
+                        )));
+                    }
+                    Err(e) if e.kind() == io::ErrorKind::NotFound => {
+                        exists = false;
+                        break;
+                    }
+                    Err(e) => return Err(e),
+                    _ => {}
+                }
+            }
+            let changed = match (old, exists) {
+                (None, false) => false,
+                (Some(Entry::Blob(oid)), true) => {
+                    if !p.is_file() {
+                        return Err(io::Error::other(format!(
+                            "Cannot compare non-file {display}"
+                        )));
+                    }
+                    let before = self.blobs.borrow_mut().bytes(oid)?;
+                    let now = std::fs::read(&p)?;
+                    before != now
+                        && (before.contains(&0)
+                            || now.contains(&0)
+                            || !without_crlf(&before).eq(without_crlf(&now)))
+                }
+                (Some(Entry::Unsupported), _) => {
+                    return Err(io::Error::other(format!(
+                        "Unsupported file at merge base: {display}"
+                    )));
+                }
+                _ => true,
+            };
+            if changed {
+                out.push((display, exists));
+            }
+        }
+        Ok(out)
+    }
+}
+fn without_crlf(bytes: &[u8]) -> impl Iterator<Item = u8> + '_ {
+    bytes
+        .iter()
+        .enumerate()
+        .filter_map(|(i, &b)| (b != b'\r' || bytes.get(i + 1) != Some(&b'\n')).then_some(b))
 }

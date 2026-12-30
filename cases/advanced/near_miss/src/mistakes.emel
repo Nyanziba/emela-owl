@@ -1,0 +1,46 @@
+fn area(width: Int, height: Int) { width * height }
+
+pub fn display(width: Int, height: Int) -> Int {
+  area(height: height, width: width) + height # keep EL621
+}
+
+fn square(side: Int) { area(side, side) }
+
+fn charge(base: Int, discount: Int) { base * 2 - discount } # keep EL622
+
+fn compute(n: Int) { n * n } # keep EL623
+
+@test
+fn two_examples() {
+  assert compute(12) == 144
+  assert compute(23) == 529
+}
+
+fn name(s: String) {
+  String.trim(s) # keep EL624
+}
+
+## Sorts in ascending order.
+fn arrange(xs: List[Int]) {
+  List.sort(xs) # keep EL625
+}
+
+error Denied
+
+fn accept(n: Int) -> Bool fails Denied {
+  if n == 0 { fail Denied }
+  True
+}
+
+fn permit(n: Int) { accept(n) escape { Denied -> False } } # keep EL626
+
+fn bundle(a: Int, b: Int) { (a + 1, b) } # keep EL627
+
+fn volume(x: Int, y: Int) {
+  (w, h) = bundle(x, y)
+  w * h + 1
+}
+
+fn weighted(x1: Int, x2: Int, x3: Int, x4: Int, y1: Int, y2: Int, y3: Int, y4: Int) {
+  (x1 * y1, x2 * y2, x3 * y3, x4 * y4, y4) # keep EL628
+}

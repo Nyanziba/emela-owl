@@ -1,0 +1,43 @@
+import Std.State.{State}
+import Std.Task.{Tasks}
+
+fn partial(n: Int) -> Int {
+  with work = Tasks() {
+    task = work.start(|| n * 2) # expect EL642
+    if n > 0 { task.join() } else { 0 }
+  }
+}
+
+fn both_paths(n: Int) -> Int {
+  with work = Tasks() {
+    task = work.start(|| n * 3) # keep EL642
+    if n > 0 { task.join() } else { -task.join() }
+  }
+}
+
+fn overwrites(n: Int) -> Int {
+  with s = State(n) {
+    old = s.get()
+    s.set(n + 2)
+    s.set(old) # expect EL636
+    s.get()
+  }
+}
+
+fn observed(n: Int) {
+  with s = State(n) {
+    old = s.get()
+    s.set(n + 1)
+    read = s.get()
+    s.set(old) # keep EL636
+    read + s.get()
+  }
+}
+
+fn last_write(n: Int) {
+  with s = State(n) {
+    s.set(n * 2) # expect EL641
+    s.set(n + 3) # keep EL641
+    s.get()
+  }
+}

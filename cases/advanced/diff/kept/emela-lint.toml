@@ -1,0 +1,3 @@
+max_added_dependencies = 0
+max_module_functions = 8 # keep EL515
+allowed_paths = ["src/", "emela-lint.toml", "Pome.toml", "Pome.lock"]

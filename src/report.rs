@@ -9,12 +9,13 @@ use serde::Serialize;
 
 use crate::rule::{Level, Rule};
 use crate::{Args, EMELA_REVISION, SCHEMA, VERSION};
+use std::path::PathBuf;
 
 #[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Serialize)]
 pub struct Position {
-    line: u32,
-    column: usize,
-    byte: usize,
+    pub line: u32,
+    pub column: usize,
+    pub byte: usize,
 }
 
 impl Position {
@@ -79,14 +80,14 @@ pub struct Related {
 
 #[derive(Debug, Serialize)]
 pub struct Finding {
-    id: &'static str,
-    source: &'static str,
-    level: Level,
-    blocking: bool,
-    message: String,
-    hint: String,
-    location: Option<Place>,
-    related: Vec<Related>,
+    pub id: &'static str,
+    pub source: &'static str,
+    pub level: Level,
+    pub blocking: bool,
+    pub message: String,
+    pub hint: String,
+    pub location: Option<Place>,
+    pub related: Vec<Related>,
 }
 
 impl Finding {
@@ -205,16 +206,30 @@ struct Summary {
     omitted: usize,
 }
 
+#[derive(Default)]
+pub struct Inputs {
+    pub base: PathBuf,
+    pub single_file: bool,
+    pub manifest: Option<String>,
+    pub config_path: Option<PathBuf>,
+    pub policy: crate::config::Config,
+    pub explicitly_selected: bool,
+}
+
 #[derive(Serialize)]
 pub struct Report {
     schema_version: u32,
     tool_version: &'static str,
     emela_revision: &'static str,
-    complete: bool,
+    pub complete: bool,
     pub exit_code: u8,
     pub files: usize,
     pub compiler_warnings: usize,
-    active_rules: BTreeSet<Rule>,
+    pub active_rules: BTreeSet<Rule>,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub unavailable_rules: BTreeMap<Rule, String>,
+    #[serde(skip)]
+    pub inputs: Inputs,
     pub ignored: BTreeMap<Rule, usize>,
     pub skipped: BTreeMap<Rule, usize>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -222,7 +237,7 @@ pub struct Report {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub complexity: Option<Vec<Complexity>>,
     summary: Summary,
-    diagnostics: Vec<Finding>,
+    pub diagnostics: Vec<Finding>,
     #[serde(skip)]
     deny_review: bool,
     #[serde(skip)]
@@ -234,17 +249,33 @@ pub struct Report {
 impl Report {
     pub fn new(args: &Args) -> Self {
         let review = args.review || args.ai_review || args.deny_review;
+        let mut unavailable_rules = BTreeMap::new();
         let active_rules = Rule::ALL
             .iter()
             .copied()
             .filter(|r| {
-                if r.requires_diff() && args.diff.is_none() {
-                    false
-                } else if args.only.is_empty() {
-                    r.describe().level == Level::Warning || review || r.requires_diff()
+                let enabled = if args.only.is_empty() {
+                    r.describe().level == Level::Warning
+                        || review
+                        || (r.requires_diff() && args.diff.is_some())
+                        || (!r.requires_diff()
+                            && r.config_key().is_some()
+                            && args.policy.missing(*r).is_none())
                 } else {
                     args.only.contains(r)
+                };
+                if !enabled {
+                    return false;
                 }
+                if r.requires_diff() && args.diff.is_none() {
+                    unavailable_rules.insert(*r, "requires --diff".into());
+                    return false;
+                }
+                if let Some(key) = args.policy.missing(*r) {
+                    unavailable_rules.insert(*r, format!("requires --config with {key}"));
+                    return false;
+                }
+                true
             })
             .collect();
         Self {
@@ -256,6 +287,13 @@ impl Report {
             files: 0,
             compiler_warnings: 0,
             active_rules,
+            unavailable_rules,
+            inputs: Inputs {
+                policy: args.policy.clone(),
+                config_path: args.config.clone(),
+                explicitly_selected: !args.only.is_empty(),
+                ..Inputs::default()
+            },
             ignored: args.ignore.iter().map(|r| (*r, 0)).collect(),
             skipped: BTreeMap::new(),
             reference: args.diff.clone(),
@@ -265,6 +303,31 @@ impl Report {
             summary: Summary::default(),
             diagnostics: Vec::new(),
             deny_review: args.deny_review,
+        }
+    }
+
+    pub fn project(&mut self, single: bool) {
+        self.inputs.single_file = single;
+        if !single {
+            return;
+        }
+        let missing: Vec<_> = self
+            .active_rules
+            .iter()
+            .filter(|r| r.requires_project())
+            .copied()
+            .collect();
+        for rule in missing {
+            self.active_rules.remove(&rule);
+            self.unavailable_rules
+                .insert(rule, "requires a Pome project".to_string());
+            if self.inputs.explicitly_selected {
+                self.fail(Finding::error(
+                    "CLI001",
+                    format!("{} requires a Pome project.", rule.describe().id),
+                    "Specify the project directory.",
+                ));
+            }
         }
     }
 
@@ -360,6 +423,16 @@ impl Report {
                 out,
                 "Git comparison not run. Use --diff <REF> to include changes."
             )?;
+        }
+        let mut groups = BTreeMap::<&str, Vec<&str>>::new();
+        for (rule, reason) in &self.unavailable_rules {
+            if reason == "requires --diff" && self.note_no_diff {
+                continue;
+            }
+            groups.entry(reason).or_default().push(rule.describe().id);
+        }
+        for (reason, ids) in groups {
+            writeln!(out, "Not run {} ({})", ids.join(", "), safe(reason))?;
         }
         if let Some(rows) = &self.complexity {
             for row in rows {

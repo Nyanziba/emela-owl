@@ -1,0 +1,25 @@
+import Std.Array
+
+fn range(n: Int) { n >= 1 || n <= 100 } # expect EL611
+
+fn impossible(n: Int) { n < 0 && n >= 0 } # expect EL612
+
+fn rate(n: Int) {
+  if n >= 10 { 5 } else if n >= 20 { 10 } else { 0 } # expect EL613
+}
+
+fn larger(n: Int) { n > 5 && n > 5 } # expect EL614
+
+fn wrong_path(n: Int) {
+  if n == 0 { 10 / n } else { n } # expect EL615
+}
+
+fn fourth() { Array.get(Array.from_list([1, 2, 3]), 3) } # expect EL616
+
+fn wrapped() -> Int { 2147483647 + 1 } # expect EL617
+
+fn count(n: Int) -> Int {
+  if n <= 0 { 0 } else { count(n) } # expect EL618
+}
+
+fn ready(b: Bool) { if b { True } else { False } } # expect EL619

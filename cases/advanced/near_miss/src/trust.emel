@@ -1,0 +1,57 @@
+pub fn fee(n: Int) -> Int { n * 2 }
+
+@test
+fn compares_result() {
+  assert fee(3) == 6 # keep EL601
+}
+
+pub fn add_postage(n: Int) -> Int { n * 2 + 1 }
+
+@test
+fn independent() {
+  assert add_postage(3) == 7 # keep EL602
+}
+
+@test
+fn allows_two_results() {
+  actual = fee(3)
+  assert actual == 6 || actual == 7 # keep EL603
+}
+
+error Negative
+
+fn safe_fee(n: Int) -> Int fails Negative {
+  if n < 0 { fail Negative }
+  n * 2
+}
+
+@test
+fn rejects_wrong_outcome() {
+  result = Some(safe_fee(-1)) escape { Negative -> None }
+  assert result == None # keep EL604
+}
+
+@test
+fn different_values() {
+  first = fee(3)
+  second = fee(4)
+  assert first == 6
+  assert second == 8 # keep EL605
+}
+
+fn check_value(observed: Int, expected: Int) { assert expected == observed }
+
+pub fn verify(actual: Int, expected: Int) { check_value(actual, expected) }
+
+@test
+fn helper_checks_argument() {
+  verify(fee(3), 6) # keep EL606
+}
+
+@test
+fn consistent() {
+  assert fee(3) == 6
+  if True {
+    assert fee(4) == 8 # keep EL607
+  }
+}

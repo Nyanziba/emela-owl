@@ -16,6 +16,7 @@ pub(super) struct Index {
     pub receivers: HashMap<ExprId, ExprId>,
     pub calls: HashMap<DefId, Vec<ExprId>>,
     pub values: HashSet<DefId>,
+    pub unpacked: HashSet<ExprId>,
 }
 
 impl Index {
@@ -31,6 +32,11 @@ impl Index {
             match &e.kind {
                 ExprKind::Block(b) => {
                     for s in &b.stmts {
+                        if let Stmt::Let { pat, value, .. } = s
+                            && matches!(ctx.hir.pats[*pat].kind, PatKind::Tuple(_))
+                        {
+                            ix.unpacked.insert(*value);
+                        }
                         if let Stmt::LocalFn(f) = s {
                             ix.functions.insert(f.local, f.body);
                         } else if let Stmt::Let { pat, value, .. } = s

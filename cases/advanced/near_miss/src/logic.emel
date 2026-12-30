@@ -1,0 +1,23 @@
+import Std.Array
+
+fn range(n: Int) { n >= 1 && n <= 100 } # keep EL611
+
+fn possible(n: Int) { n <= 0 && n >= 0 } # keep EL612
+
+fn rate(n: Int) {
+  if n >= 20 { 10 } else if n >= 10 { 5 } else { 0 } # keep EL613
+}
+
+fn distinct(n: Int) { n > 5 && n < 10 } # keep EL614
+
+fn short_circuit(n: Int) { n != 0 && 10 / n > 4 } # keep EL615
+
+fn third() { Array.get(Array.from_list([1, 2, 3]), 2) } # keep EL616
+
+fn minimum() -> Int { -2147483647 - 1 } # keep EL617
+
+fn count(n: Int) -> Int {
+  if n <= 0 { 0 } else { count(n - 1) } # keep EL618
+}
+
+fn inverted(b: Bool) { if b { False } else { True } } # keep EL619

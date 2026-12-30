@@ -1,7 +1,9 @@
 //! Compare two independently typechecked programs. Snapshots own only
 //! locations, structural keys, and facts, never parser or compiler handles.
 mod evidence;
+mod impact;
 mod interface;
+pub(crate) mod policy;
 
 use super::{Context, flow::Index, functions::Function, metrics};
 use crate::{
@@ -16,6 +18,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 
 struct Body {
     at: Place,
+    impact: impact::Facts,
     fingerprint: String,
     decisions: usize,
     test: bool,
@@ -103,6 +106,7 @@ pub(super) fn capture(ctx: &Context<'_>, fns: &[Function<'_>], ix: &Index) -> Sn
             symbol(ctx, f.def),
             Body {
                 at: ctx.place(f.at),
+                impact: impact::collect(ctx, ix, f, tested.contains(&f.def)),
                 fingerprint,
                 decisions: metrics::score(block.syntax()).decisions,
                 test,
@@ -161,12 +165,14 @@ pub(crate) fn compare(old: Snapshot, new: Snapshot, report: &mut Report) {
     }
     // Reserve exact matches in the same declaration before accounting for
     // checks moved into helpers, split up, or merged into another test.
+    let mut impact = impact::Comparison::new(&old, &new);
     let mut missing = Vec::new();
     for (name, prev) in &old.functions {
         let current = new
             .functions
             .get(moved.get(name.as_str()).copied().unwrap_or(name));
         if let Some(now) = current {
+            impact.check(name, prev, now, report);
             if now.decisions >= 5 && now.decisions >= prev.decisions + 3 {
                 report.push(EL506, || {
                     Finding::lint(EL506, now.at.clone())
