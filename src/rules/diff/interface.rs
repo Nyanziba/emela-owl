@@ -206,3 +206,20 @@ pub(super) fn exports(ctx: &Context<'_>) -> BTreeMap<String, Export> {
     }
     map
 }
+
+// Compare every project function, including private helpers. Anonymous local
+// functions live inside these declarations and are not edit targets.
+pub(in crate::rules) fn signatures(ctx: &Context<'_>) -> Vec<String> {
+    let keys = Keys(ctx);
+    let mut signatures = Vec::new();
+    for (def, data) in ctx.hir.defs.iter() {
+        if let DefModule::Source(m) = data.module
+            && ctx.trees.contains_key(&m)
+            && ctx.types.sigs.get(def).is_some()
+        {
+            signatures.push(keys.member(def));
+        }
+    }
+    signatures.sort();
+    signatures
+}

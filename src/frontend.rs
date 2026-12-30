@@ -216,6 +216,11 @@ fn check(
             report.fail(Finding::compiler(&analysis.sources, d));
         } else {
             report.compiler_warnings += 1;
+            if let Some(plan) = &mut report.inputs.plan {
+                let detail = Finding::compiler(&analysis.sources, d);
+                let key = (detail.location.map(|p| p.path), detail.id, detail.message);
+                *plan.warnings.entry(key).or_default() += 1;
+            }
         }
     }
     if analysis.has_errors() {

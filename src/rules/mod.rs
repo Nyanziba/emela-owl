@@ -6,6 +6,7 @@ mod data;
 mod design;
 pub(crate) mod diff;
 mod duplicates;
+mod edits;
 mod effects;
 mod flow;
 mod functions;
@@ -112,6 +113,7 @@ pub fn inspect(
     };
     let diff = historical || report.reference.is_some();
     let need_flow = diff
+        || report.inputs.plan.is_some()
         || report.selected(Rule::EL104)
         || report.any(Rule::EL201, Rule::EL406)
         || report.any(Rule::EL601, Rule::EL658);
@@ -160,6 +162,9 @@ pub fn inspect(
     }
     if report.selected(Rule::EL005) {
         branches::run(&ctx, report);
+    }
+    if report.inputs.plan.is_some() {
+        edits::collect(&ctx, &fns, report);
     }
     if report.inputs.collect_keys {
         identity::attach(&ctx, report);

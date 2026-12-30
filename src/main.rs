@@ -19,6 +19,7 @@ extern crate emela_types_029 as emela_types;
 extern crate emela_lsp_029 as emela_lsp;
 mod baseline;
 mod config;
+mod fix;
 mod frontend;
 mod git;
 mod output;
@@ -120,6 +121,12 @@ struct Args {
     /// Emit one SARIF 2.1.0 log
     #[arg(long,conflicts_with_all=["json","list_rules","explain"])]
     sarif: bool,
+    /// Preview verified simplifications without writing files (implies --review)
+    #[arg(long,conflicts_with_all=["fix","write_baseline","baseline","new_only","diff","sarif","list_rules","explain"])]
+    fix_dry_run: bool,
+    /// Apply verified simplifications to project sources (implies --review)
+    #[arg(long,conflicts_with_all=["write_baseline","baseline","new_only","diff","sarif","list_rules","explain"])]
+    fix: bool,
     /// Read explicit project policy from a TOML file
     #[arg(long, value_name = "FILE", conflicts_with = "list_rules")]
     config: Option<PathBuf>,
@@ -248,6 +255,9 @@ fn invoke(out: &mut impl Write) -> io::Result<u8> {
         return Ok(0);
     }
     let mut report = inspect(&mut args, &experimental, &emela_driver::OsFs);
+    if (args.fix || args.fix_dry_run) && report.complete {
+        fix::process(&args, &experimental, &mut report);
+    }
     baseline::process(&args, &mut report);
     report.finish(args.limit.map(NonZeroUsize::get));
     if args.sarif {
@@ -261,7 +271,7 @@ fn invoke(out: &mut impl Write) -> io::Result<u8> {
 fn inspect(args: &mut Args, experimental: &[String], fs: &dyn emela_driver::FileSystem) -> Report {
     let policy_error = match config::load(&args.config) {
         Ok(policy) => {
-            args.review |= policy.review;
+            args.review |= policy.review || args.fix || args.fix_dry_run;
             args.policy = policy;
             None
         }
@@ -274,6 +284,12 @@ fn inspect(args: &mut Args, experimental: &[String], fs: &dyn emela_driver::File
         .unwrap_or_else(|| std::path::Path::new("."));
     if let Some(e) = policy_error {
         report.fail(e);
+    } else if (args.fix || args.fix_dry_run) && path == std::path::Path::new("-") {
+        report.fail(Finding::error(
+            "CLI001",
+            "Cannot edit stdin.",
+            "Provide a file or Pome directory.",
+        ));
     } else if args.new_only && args.baseline.is_none() && args.diff.is_none() {
         report.fail(Finding::error(
             "CLI001",

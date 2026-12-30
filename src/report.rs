@@ -224,6 +224,7 @@ pub struct Inputs {
     pub config_path: Option<PathBuf>,
     pub policy: crate::config::Config,
     pub explicitly_selected: bool,
+    pub plan: Option<crate::fix::Plan>,
     pub collect_keys: bool,
     pub compare_git: bool,
 }
@@ -250,6 +251,8 @@ pub struct Report {
     pub complexity: Option<Vec<Complexity>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub comparison: Option<crate::baseline::Comparison>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fixes: Option<crate::fix::Changes>,
     pub(crate) summary: Summary,
     pub diagnostics: Vec<Finding>,
     #[serde(skip)]
@@ -306,7 +309,10 @@ impl Report {
                 policy: args.policy.clone(),
                 config_path: args.config.clone(),
                 explicitly_selected: !args.only.is_empty(),
-                collect_keys: args.new_only
+                plan: (args.fix || args.fix_dry_run).then(crate::fix::Plan::default),
+                collect_keys: args.fix
+                    || args.fix_dry_run
+                    || args.new_only
                     || args.baseline.is_some()
                     || args.write_baseline.is_some()
                     || args.sarif,
@@ -318,6 +324,7 @@ impl Report {
             reference: args.diff.clone(),
             baseline: None,
             comparison: None,
+            fixes: None,
             complexity: args.complexity.then(Vec::new),
             note_no_diff: args.diff.is_none() && review && args.only.is_empty(),
             summary: Summary::default(),
@@ -474,6 +481,9 @@ impl Report {
                     row.max_nesting
                 )?;
             }
+        }
+        if let Some(changes) = &self.fixes {
+            changes.write(out)?;
         }
         if let Some(c) = &self.comparison {
             writeln!(

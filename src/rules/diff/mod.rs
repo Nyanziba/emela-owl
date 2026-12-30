@@ -2,7 +2,7 @@
 //! locations, structural keys, and facts, never parser or compiler handles.
 mod evidence;
 mod impact;
-mod interface;
+pub(super) mod interface;
 pub(crate) mod policy;
 
 use super::{Context, flow::Index, functions::Function, metrics};
