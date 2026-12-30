@@ -58,6 +58,20 @@ function Assert-OwlOnPath {
     } finally { $env:PATH = $priorPath }
 }
 
+function Assert-OwlUtf8 {
+    $before = [Console]::OutputEncoding
+    try {
+        $OutputEncoding = [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+        $source = '# ' + [char]0x9001 + [char]0x6599 + [char]10 + 'fn pending() { todo() }'
+        foreach ($name in $names) {
+            $exe = Join-Path $bin $name
+            $report = $source | & $exe --review --json - | ConvertFrom-Json
+            if ($LASTEXITCODE -ne 1 -or $report.diagnostics[0].id -ne 'EL001' -or
+                $report.diagnostics[0].location.start.byte -ne 24) { throw "Wrong UTF-8 location: $name" }
+        }
+    } finally { [Console]::OutputEncoding = $before }
+}
+
 try {
     [void][IO.Directory]::CreateDirectory($root)
     $env:EMELA_OWL_INSTALL_DIR = $bin
@@ -65,6 +79,7 @@ try {
     Assert-OwlCommands
     if ($env:PATH -cne $priorPath) { throw 'Unexpected PATH change.' }
     Assert-OwlOnPath
+    Assert-OwlUtf8
     Push-Location -LiteralPath $root
     try { & $installerFile -InstallDir '.\User Tools\bin' -ArchivePath $archive }
     finally { Pop-Location }
