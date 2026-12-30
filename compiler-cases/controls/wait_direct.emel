@@ -1,0 +1,13 @@
+effect Work {
+  suspend fn wait() -> Int
+  fn poll() -> Int
+}
+
+fn take(w: use Work) -> Int { w.wait() }
+
+handler Local: Work {
+  fn wait() { 3 }
+  fn poll() {
+    take(self)
+  }
+}

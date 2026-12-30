@@ -1,0 +1,25 @@
+import Std.Clock.{Clock, SystemClock}
+
+effect Work {
+  suspend fn wait() -> Int
+  suspend fn poll() -> Int
+}
+
+fn take(w: use Work) -> Int { w.wait() }
+
+handler Local: Work {
+  fn wait() {
+    t <- Clock
+    t.sleep(1)
+    3
+  }
+  fn poll() {
+    start = || take(self)
+    start()
+  }
+}
+
+@test
+fn result() {
+  with SystemClock, worker = Local { assert (|| take(worker))() == 3 }
+}

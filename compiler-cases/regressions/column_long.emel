@@ -1,0 +1,7 @@
+# 値を一つずつ渡す。受け取った値が順に増えているかを後から調べる。
+fn main() {
+  push = |sink| sink.yield(8)
+  for n <- push {
+    assert n == 8
+  }
+}

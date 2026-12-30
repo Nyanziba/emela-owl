@@ -13,34 +13,28 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import verify
 
 
-def stages(case):
-    if case.mode == "check":
-        return ("check",)
-    if case.mode == "fmt":
-        return ("check", "fmt")
-    return ("check", *verify.BACKENDS)
-
-
 def column(report, cases):
-    if set(report["targets"]) != set(verify.BACKENDS):
+    if Counter(report["targets"]) != Counter(verify.BACKENDS):
         raise ValueError("use --targets all for a matrix")
     match = re.match(r"emela (\d+)\.(\d+)\.", report["emela"])
     if not match:
         raise ValueError("unknown compiler version")
     version = tuple(map(int, match.groups()))
     excluded = {case.path for case in cases if not case.applies(version)}
-    if excluded != set(report["excluded_by_version"]) or len(cases) - len(excluded) != report["cases"]:
+    if (Counter(report["excluded_by_version"]) != Counter(excluded)
+            or len(cases) - len(excluded) != report["cases"]):
         raise ValueError("the report is for a different set of cases")
     rows = {(row["file"], row["stage"]): row for row in report["results"]}
     if len(rows) != len(report["results"]) or len(rows) != report["steps"]:
         raise ValueError("a stage is duplicated or missing")
     counts = Counter(r["status"] for r in rows.values())
-    if (counts["error"] or counts["pass"] != report["passed"] or counts["fail"] != report["failed"]
+    if (counts["error"] or report.get("errors", 0) or counts["pass"] != report["passed"]
+            or counts["fail"] != report["failed"]
             or counts["pass"] + counts["fail"] != len(rows)):
         raise ValueError("unexpected status, infrastructure error or inconsistent counts")
     values = {}
     for case in cases:
-        for stage in stages(case):
+        for stage in verify.stages(case):
             key = (case.path, stage)
             if case.path in excluded:
                 values[key] = "n/a"
@@ -53,7 +47,14 @@ def column(report, cases):
                 want = verify.outcome(case, stage, 0, True)["expected"]
                 if row["expected"] != want or row["spec"] != case.section:
                     raise ValueError(f"contract changed: {case.path} {stage}")
-                result = "ok" if row["status"] == "pass" else f"fail({row['exit_code']})"
+                code = row["exit_code"]
+                if code is None and stage == "suggest" and row["status"] == "fail":
+                    # No edit could be applied, so a second check was never run.
+                    result = "fail(no-edit)"
+                elif type(code) is int:
+                    result = "ok" if row["status"] == "pass" else f"fail({code})"
+                else:
+                    raise ValueError(f"invalid exit code: {case.path} {stage}")
                 diagnostics = row.get("diagnostics", [])
                 if diagnostics:
                     result += " " + ",".join(sorted(diagnostics))
@@ -68,8 +69,8 @@ def main():
     parser.add_argument("reports", type=Path, nargs="+")
     args = parser.parse_args()
     names = [p.stem for p in args.reports]
-    if len(set(names)) != len(names):
-        parser.error("report filenames must be distinct")
+    if len(set(names)) != len(names) or set(names) & {"file", "issue", "stage"}:
+        parser.error("report filenames must be distinct and cannot use file, issue or stage")
     try:
         cases = sorted(verify.read_cases(), key=lambda case: case.path)
         columns = [column(json.loads(p.read_text(encoding="utf-8")), cases) for p in args.reports]
@@ -78,7 +79,7 @@ def main():
     writer = csv.writer(sys.stdout, delimiter="\t", lineterminator="\n")
     writer.writerow(["file", "issue", "stage", *names])
     for case in cases:
-        for stage in stages(case):
+        for stage in verify.stages(case):
             writer.writerow([case.path, case.issue or "-", stage, *(col[case.path, stage] for col in columns)])
 
 

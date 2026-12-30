@@ -1,0 +1,7 @@
+# この関数を後でリストの走査に使う
+fn main() {
+  push = |sink| sink.yield(8)
+  for n <- push {
+    assert n == 8
+  }
+}

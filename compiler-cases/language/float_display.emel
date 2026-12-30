@@ -1,0 +1,160 @@
+@test
+fn case_0() {
+  x = Float.parse("-0.0")
+  assert Float.to_string(x) == "0.0"
+  assert "#{x}" == "0.0"
+}
+
+@test
+fn case_1() {
+  x = Float.parse("0.0")
+  assert Float.to_string(x) == "0.0"
+  assert "#{x}" == "0.0"
+}
+
+@test
+fn case_2() {
+  x = Float.parse("0.1")
+  assert Float.to_string(x) == "0.1"
+  assert "#{x}" == "0.1"
+}
+
+@test
+fn case_3() {
+  x = Float.parse("1.0e-7")
+  assert Float.to_string(x) == "1e-7"
+  assert "#{x}" == "1e-7"
+}
+
+@test
+fn case_4() {
+  x = Float.parse("1.0e-6")
+  assert Float.to_string(x) == "0.000001"
+  assert "#{x}" == "0.000001"
+}
+
+@test
+fn case_5() {
+  x = Float.parse("1.0e20")
+  assert Float.to_string(x) == "100000000000000000000.0"
+  assert "#{x}" == "100000000000000000000.0"
+}
+
+@test
+fn case_6() {
+  x = Float.parse("1.0e21")
+  assert Float.to_string(x) == "1e+21"
+  assert "#{x}" == "1e+21"
+}
+
+@test
+fn case_7() {
+  x = Float.parse("1.0e-300")
+  assert Float.to_string(x) == "1e-300"
+  assert "#{x}" == "1e-300"
+}
+
+@test
+fn case_8() {
+  x = Float.parse("1.0e300")
+  assert Float.to_string(x) == "1e+300"
+  assert "#{x}" == "1e+300"
+}
+
+@test
+fn case_9() {
+  x = Float.parse("0.49999999999999994")
+  assert Float.to_string(x) == "0.49999999999999994"
+  assert "#{x}" == "0.49999999999999994"
+}
+
+@test
+fn case_10() {
+  x = Float.parse("0.5000000000000001")
+  assert Float.to_string(x) == "0.5000000000000001"
+  assert "#{x}" == "0.5000000000000001"
+}
+
+@test
+fn case_11() {
+  x = Float.parse("-0.49999999999999994")
+  assert Float.to_string(x) == "-0.49999999999999994"
+  assert "#{x}" == "-0.49999999999999994"
+}
+
+@test
+fn case_12() {
+  x = Float.parse("-0.5000000000000001")
+  assert Float.to_string(x) == "-0.5000000000000001"
+  assert "#{x}" == "-0.5000000000000001"
+}
+
+@test
+fn case_13() {
+  x = Float.parse("5.0e-324")
+  assert Float.to_string(x) == "5e-324"
+  assert "#{x}" == "5e-324"
+}
+
+@test
+fn case_14() {
+  x = Float.parse("2.2250738585072014e-308")
+  assert Float.to_string(x) == "2.2250738585072014e-308"
+  assert "#{x}" == "2.2250738585072014e-308"
+}
+
+@test
+fn case_15() {
+  x = Float.parse("1.7976931348623157e308")
+  assert Float.to_string(x) == "1.7976931348623157e+308"
+  assert "#{x}" == "1.7976931348623157e+308"
+}
+
+@test
+fn case_16() {
+  x = Float.parse("0.8455124082255701")
+  assert Float.to_string(x) == "0.8455124082255701"
+  assert "#{x}" == "0.8455124082255701"
+}
+
+@test
+fn case_17() {
+  x = Float.parse("9007199254740992.0")
+  assert Float.to_string(x) == "9007199254740992.0"
+  assert "#{x}" == "9007199254740992.0"
+}
+
+@test
+fn case_18() {
+  x = Float.parse("123456789.12345679")
+  assert Float.to_string(x) == "123456789.12345679"
+  assert "#{x}" == "123456789.12345679"
+}
+
+@test
+fn case_19() {
+  x = Float.parse("1.0000000000000002")
+  assert Float.to_string(x) == "1.0000000000000002"
+  assert "#{x}" == "1.0000000000000002"
+}
+
+@test
+fn case_20() {
+  x = Float.parse("1.0000000000000001e18")
+  assert Float.to_string(x) == "1000000000000000100.0"
+  assert "#{x}" == "1000000000000000100.0"
+}
+
+@test
+fn case_21() {
+  x = Float.parse("2.675")
+  assert Float.to_string(x) == "2.675"
+  assert "#{x}" == "2.675"
+}
+
+@test
+fn case_22() {
+  x = Float.parse("1.234567890123456e21")
+  assert Float.to_string(x) == "1.234567890123456e+21"
+  assert "#{x}" == "1.234567890123456e+21"
+}

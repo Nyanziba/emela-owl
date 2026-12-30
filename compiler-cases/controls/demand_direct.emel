@@ -1,0 +1,19 @@
+import Std.State.{State}
+
+effect Reset { fn clear() -> () }
+
+fn empty[A]() -> () uses { State[List[A]] } {
+  xs <- State[List[A]]
+  xs.set([])
+}
+
+
+
+@test
+fn reset() {
+  with State(["example"]) {
+    xs <- State[List[String]]
+    empty()
+    assert xs.get() == []
+  }
+}

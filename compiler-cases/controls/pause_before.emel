@@ -1,0 +1,58 @@
+import Std.Queue.{Queue, QueueClosed}
+import Std.State.{State}
+import Std.Task.{Tasks}
+
+error Stop
+effect Log { suspend fn set(n: Int) -> () }
+effect Source { suspend fn get() -> Int }
+effect Factory {
+  handler Sink(t: use State[Int]): Log
+  handler Reader(q: use Queue[Int]): Source
+}
+
+handler Gateway: Factory {
+  handler Sink(t: use State[Int]): Log {
+    init(t: use State[Int]) { Self(t:) }
+    fn set(n) { self.t.set(n) }
+  }
+  handler Reader(q: use Queue[Int]): Source {
+    init(q: use Queue[Int]) { Self(q:) }
+    fn get() { self.q.take() escape { QueueClosed -> 0 } }
+  }
+}
+
+fn mark() -> Int uses { State[Int] } {
+  trace <- State[Int]
+  trace.set(7)
+  8
+}
+
+fn fail_after[R](q: use Queue[Int], f: fn() -> () uses { R }) -> () uses { R } {
+  n = {
+    with tasks = Tasks() {
+      _ = tasks.start(|| {
+        q.offer(4) escape { QueueClosed -> () }
+        fail Stop
+      })
+      f()
+      0
+    }
+  } escape { Stop -> 1 }
+  assert n == 1
+}
+
+@test
+fn test() {
+  with q = Queue[Int](1), State(0), sent = State(0) {
+    trace <- State[Int]
+    with Gateway, log = Factory.Sink(sent), src = Factory.Reader(q) {
+      fail_after(q, || {
+        _ = src.get()
+        v = mark()
+        log.set(v)
+      })
+    }
+    assert trace.get() == 7
+    assert sent.get() == 0
+  }
+}

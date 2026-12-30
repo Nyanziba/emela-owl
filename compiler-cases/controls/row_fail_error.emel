@@ -1,0 +1,10 @@
+error Label(value: Int)
+effect Read[A] { fn get() -> A }
+handler Data: Read[Label] { fn get() { Label(5) } }
+
+fn raise[A]() -> Int fails A uses { Read[A] } {
+  r <- Read[A]
+  fail r.get()
+}
+
+fn main() { with Data { _ = raise() } }

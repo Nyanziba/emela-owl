@@ -1,0 +1,92 @@
+import Std.Instant
+
+fn read(s: String) -> Option[Int64] {
+  Some(Instant.to_unix_milliseconds(Instant.parse(s))) escape {
+    ParseError(input:) -> {
+      assert input == s
+      None
+    }
+  }
+}
+
+@test
+fn sample_0() { assert read("1970-01-01 00:00Z") == Some(0) }
+
+@test
+fn sample_1() { assert read("1970-01-01t00:00:00z") == Some(0) }
+
+@test
+fn sample_2() { assert read("1970-01-01T00:00 -00") == Some(0) }
+
+@test
+fn sample_3() { assert read("1970-01-01T00:00:00-23:59:59") == Some(86399000) }
+
+@test
+fn sample_4() { assert read("1970-01-01T00:00:00+235959") == Some(-86399000) }
+
+@test
+fn sample_5() { assert read("1970-01-02 00:00+23") == Some(3600000) }
+
+@test
+fn sample_6() { assert read("1970-01-01T00:00:00-00:30") == Some(1800000) }
+
+@test
+fn sample_7() { assert read("1969-12-31T23:59:59.999999Z") == Some(-1) }
+
+@test
+fn sample_8() { assert read("1970-01-01T00:00:00.00001Z") == Some(0) }
+
+@test
+fn sample_9() { assert read("2000-02-29T00:00:00Z") == Some(951782400000) }
+
+@test
+fn sample_10() { assert read("1900-02-29T00:00Z") == None }
+
+@test
+fn sample_11() { assert read("0000-01-01T00:00Z") == Some(-62167219200000) }
+
+@test
+fn sample_12() { assert read("-000000-01-01T00:00Z") == None }
+
+@test
+fn sample_13() { assert read("+000000-01-01T00:00Z") == Some(-62167219200000) }
+
+@test
+fn sample_14() { assert read("+010000-01-01T00:00Z") == Some(253402300800000) }
+
+@test
+fn sample_15() { assert read("-000001-12-31T23:59:59.999Z") == Some(-62167219200001) }
+
+@test
+fn sample_16() { assert read("1970-01-01T00:00 Z") == None }
+
+@test
+fn sample_17() { assert read("1970-01-01T00:00+00:00:60") == None }
+
+@test
+fn sample_18() { assert read("1970-01-01T00:00+24:00") == None }
+
+@test
+fn sample_19() { assert read("1970-01-01T00:00:60Z") == None }
+
+@test
+fn sample_20() { assert read("1970-01-01T00:00.1Z") == None }
+
+@test
+fn sample_21() { assert read("1970-01-01T24:00Z") == None }
+
+@test
+fn sample_22() {
+  assert read(
+    "1970-01-01T00:00:00.123999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999Z",
+  )
+    == Some(123)
+}
+
+@test
+fn sample_23() {
+  assert read(
+    "+0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001970-01-01T00:00Z",
+  )
+    == Some(0)
+}

@@ -1,0 +1,8 @@
+error Lost
+
+fn rescue[E](reason: E) -> Int {
+  { fail reason } escape { _ -> 5 }
+}
+
+@test
+fn valid() { assert rescue(Lost) == 5 }

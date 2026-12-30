@@ -1,0 +1,149 @@
+@test
+fn case_0() {
+  assert String.trim("\u{9}A\u{9}") == "A"
+}
+
+@test
+fn case_1() {
+  assert String.trim("\u{a}A\u{a}") == "A"
+}
+
+@test
+fn case_2() {
+  assert String.trim("\u{b}A\u{b}") == "A"
+}
+
+@test
+fn case_3() {
+  assert String.trim("\u{c}A\u{c}") == "A"
+}
+
+@test
+fn case_4() {
+  assert String.trim("\u{d}A\u{d}") == "A"
+}
+
+@test
+fn case_5() {
+  assert String.trim("\u{20}A\u{20}") == "A"
+}
+
+@test
+fn case_6() {
+  assert String.trim("\u{85}A\u{85}") == "A"
+}
+
+@test
+fn case_7() {
+  assert String.trim("\u{a0}A\u{a0}") == "A"
+}
+
+@test
+fn case_8() {
+  assert String.trim("\u{1680}A\u{1680}") == "A"
+}
+
+@test
+fn case_9() {
+  assert String.trim("\u{2000}A\u{2000}") == "A"
+}
+
+@test
+fn case_10() {
+  assert String.trim("\u{2001}A\u{2001}") == "A"
+}
+
+@test
+fn case_11() {
+  assert String.trim("\u{2002}A\u{2002}") == "A"
+}
+
+@test
+fn case_12() {
+  assert String.trim("\u{2003}A\u{2003}") == "A"
+}
+
+@test
+fn case_13() {
+  assert String.trim("\u{2004}A\u{2004}") == "A"
+}
+
+@test
+fn case_14() {
+  assert String.trim("\u{2005}A\u{2005}") == "A"
+}
+
+@test
+fn case_15() {
+  assert String.trim("\u{2006}A\u{2006}") == "A"
+}
+
+@test
+fn case_16() {
+  assert String.trim("\u{2007}A\u{2007}") == "A"
+}
+
+@test
+fn case_17() {
+  assert String.trim("\u{2008}A\u{2008}") == "A"
+}
+
+@test
+fn case_18() {
+  assert String.trim("\u{2009}A\u{2009}") == "A"
+}
+
+@test
+fn case_19() {
+  assert String.trim("\u{200a}A\u{200a}") == "A"
+}
+
+@test
+fn case_20() {
+  assert String.trim("\u{2028}A\u{2028}") == "A"
+}
+
+@test
+fn case_21() {
+  assert String.trim("\u{2029}A\u{2029}") == "A"
+}
+
+@test
+fn case_22() {
+  assert String.trim("\u{202f}A\u{202f}") == "A"
+}
+
+@test
+fn case_23() {
+  assert String.trim("\u{205f}A\u{205f}") == "A"
+}
+
+@test
+fn case_24() {
+  assert String.trim("\u{3000}A\u{3000}") == "A"
+}
+
+@test
+fn case_25() {
+  assert String.trim("\u{0}") == "\u{0}"
+}
+
+@test
+fn case_26() {
+  assert String.trim("\u{200b}") == "\u{200b}"
+}
+
+@test
+fn case_27() {
+  assert String.trim("\u{180e}") == "\u{180e}"
+}
+
+@test
+fn case_28() {
+  assert String.trim("\u{feff}") == "\u{feff}"
+}
+
+@test
+fn case_29() {
+  assert String.trim("\u{1c}") == "\u{1c}"
+}

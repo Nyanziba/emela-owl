@@ -1,0 +1,85 @@
+import Std.Duration
+
+@test
+fn round_0() {
+  v = Duration.milliseconds((-9223372036854775807 - 1))
+  assert Duration.parse(Duration.to_iso8601(v)) == v
+}
+
+@test
+fn round_1() {
+  v = Duration.milliseconds(-9223372036854775807)
+  assert Duration.parse(Duration.to_iso8601(v)) == v
+}
+
+@test
+fn round_2() {
+  v = Duration.milliseconds(-4294967296)
+  assert Duration.parse(Duration.to_iso8601(v)) == v
+}
+
+@test
+fn round_3() {
+  v = Duration.milliseconds(-86400001)
+  assert Duration.parse(Duration.to_iso8601(v)) == v
+}
+
+@test
+fn round_4() {
+  v = Duration.milliseconds(-86400000)
+  assert Duration.parse(Duration.to_iso8601(v)) == v
+}
+
+@test
+fn round_5() {
+  v = Duration.milliseconds(-3600000)
+  assert Duration.parse(Duration.to_iso8601(v)) == v
+}
+
+@test
+fn round_6() {
+  v = Duration.milliseconds(-1)
+  assert Duration.parse(Duration.to_iso8601(v)) == v
+}
+
+@test
+fn round_7() {
+  v = Duration.milliseconds(0)
+  assert Duration.parse(Duration.to_iso8601(v)) == v
+}
+
+@test
+fn round_8() {
+  v = Duration.milliseconds(1)
+  assert Duration.parse(Duration.to_iso8601(v)) == v
+}
+
+@test
+fn round_9() {
+  v = Duration.milliseconds(60001)
+  assert Duration.parse(Duration.to_iso8601(v)) == v
+}
+
+@test
+fn round_10() {
+  v = Duration.milliseconds(86400000)
+  assert Duration.parse(Duration.to_iso8601(v)) == v
+}
+
+@test
+fn round_11() {
+  v = Duration.milliseconds(4294967296)
+  assert Duration.parse(Duration.to_iso8601(v)) == v
+}
+
+@test
+fn round_12() {
+  v = Duration.milliseconds(9223372036854775806)
+  assert Duration.parse(Duration.to_iso8601(v)) == v
+}
+
+@test
+fn round_13() {
+  v = Duration.milliseconds(9223372036854775807)
+  assert Duration.parse(Duration.to_iso8601(v)) == v
+}

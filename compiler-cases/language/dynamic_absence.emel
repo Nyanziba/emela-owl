@@ -1,0 +1,51 @@
+import Std.Dynamic.{Decode, Encode, Dynamic, DecodeError, DecodeErrors, Segment, Key, Index}
+import Std.Dynamic.Presence.{Presence, Present, Absent, Null}
+import Std.Json.{SyntaxError}
+
+type Patch(@key("拠点") site: String, @key("n") count: Presence[Int], memo: Option[String])
+  derive Eq, Encode, Decode
+
+enum Change {
+  Clear
+  @tag("save")
+  Save(@key("count") value: Presence[Int], enabled: Bool)
+  Pair(Presence[Int], Option[String])
+} derive Eq, Encode, Decode
+
+@test
+fn distinguish_states() {
+  a: Patch = Json.decode("{\"拠点\":\"東\",\"unused\":0}")
+  b: Patch = Json.decode("{\"拠点\":\"東\",\"n\":null}")
+  c: Patch = Json.decode_all("{\"拠点\":\"東\",\"n\":0,\"memo\":\"ok\"}")
+  assert a == Patch("東", Absent, None)
+  assert b == Patch("東", Null, None)
+  assert c == Patch("東", Present(0), Some("ok"))
+  assert Json.encode(a) == "{\"拠点\":\"東\"}"
+  assert Json.encode(b) == "{\"n\":null,\"拠点\":\"東\"}"
+  assert Json.encode(c) == "{\"memo\":\"ok\",\"n\":0,\"拠点\":\"東\"}"
+}
+
+@test
+fn named_absent() {
+  src = "{\"tag\":\"save\",\"value\":{\"enabled\":true}}"
+  edit: Change = Json.decode_all(src)
+  assert edit == Save(Absent, True)
+  assert Json.encode(edit) == src
+  before: Change = Json.decode("{\"tag\":\"save\",\"value\":{\"count\":null,\"enabled\":false}}")
+  assert before == Save(Null, False)
+  assert Json.encode(Clear) == "{\"tag\":\"Clear\"}"
+}
+
+@test
+fn positional_always_present() {
+  text = Json.encode(Pair(Absent, None))
+  assert text == "{\"tag\":\"Pair\",\"value\":[null,null]}"
+  edit: Change = Json.decode(text)
+  assert edit == Pair(Null, None)
+}
+
+@test
+fn duplicate_key_uses_last_value() {
+  pair: Patch = Json.decode("{\"n\":99,\"拠点\":\"西\",\"n\":4,\"拠点\":\"北\"}")
+  assert pair == Patch("北", Present(4), None)
+}

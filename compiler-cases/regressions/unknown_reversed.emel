@@ -1,0 +1,9 @@
+enum Flag { Up, Down }
+
+fn bit(f: Flag) -> Int {
+  f match {
+    Up   -> 1
+    Upx  -> 2
+    Down -> 0
+  }
+}

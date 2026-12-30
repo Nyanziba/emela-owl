@@ -20,9 +20,12 @@ ROOT = Path(__file__).resolve().parent
 HOSTS = {"js": "EMELA_JS_HOST", "wasm": "EMELA_WASMTIME", "native": "EMELA_CC"}
 BACKENDS = tuple(HOSTS)
 MISSING = {"missing-test": "test", "missing-run": "run"}
-MODES = {"test", "check", "fmt", "build", "defect", *MISSING}
+MODES = {"test", "check", "fmt", "suggest", "build", "defect", *MISSING}
 TOOL_ERRORS = {"E9001", "E9002", "E9003", "E9101"}
 CODE = re.compile(r"^(?:error|warning)\[([EW]\d{4})\]:", re.M)
+LOCATION = re.compile(CODE.pattern + r"[^\n]*\n[^\n]*?\.emelx?:(\d+):(\d+)\b", re.M)
+DIAG = r"[EW]\d{4}"
+POSITION = r"@[1-9]\d*:[1-9]\d*"
 SUMMARY = re.compile(r"^test result: ok\. (\d+) passed; 0 failed; 0 filtered out$", re.M)
 COLOR = re.compile(r"\x1b\[[0-9;]*m")
 
@@ -65,10 +68,11 @@ def read_cases(root=ROOT):
             raise ValueError(f"invalid case {case}")
         if case.mode == "test" and not re.fullmatch(r"[1-9][0-9]*", case.expected):
             raise ValueError(f"expected a positive test count in {case.path}")
+        if case.mode == "suggest" and not re.fullmatch("E3110" + POSITION, case.expected):
+            raise ValueError(f"expected an E3110 position in {case.path}")
         if case.mode in ("check", "fmt"):
             valid = case.mode == "check" and case.expected == "reject"
-            if not valid and not all(re.fullmatch(r"ok|[EW]\d{4}(,[EW]\d{4})*", option)
-                                     for option in case.expected.split("|")):
+            if not valid and not all(valid_codes(option) for option in case.expected.split("|")):
                 raise ValueError(f"invalid diagnostic contract in {case.path}")
         if case.mode in MISSING and case.expected != "E9101":
             raise ValueError(f"missing tool tests must expect E9101 in {case.path}")
@@ -115,11 +119,20 @@ def invoke(exe, args, cwd, timeout, override=None):
 
 
 def check_expected(case):
-    return case.expected if case.mode in ("check", "fmt") else "ok"
+    return case.expected if case.mode in ("check", "fmt", "suggest") else "ok"
+
+
+def stages(case, targets=BACKENDS):
+    if case.mode == "check":
+        return ("check",)
+    if case.mode in ("fmt", "suggest"):
+        return ("check", case.mode)
+    return ("check", *targets)
 
 
 def outcome(case, stage, code, ok, log="", error=False):
-    expected = {"check": check_expected(case), "fmt": "stable"}.get(stage, case.expected)
+    expected = {"check": check_expected(case), "fmt": "stable",
+                "suggest": "both suggestions type-check"}.get(stage, case.expected)
     if stage in HOSTS and case.mode in MISSING:
         expected += " " + HOSTS[stage]
     if not ok and case.mode not in MISSING and TOOL_ERRORS.intersection(CODE.findall(log)):
@@ -130,17 +143,51 @@ def outcome(case, stage, code, ok, log="", error=False):
             "detail": log if not ok else ""}
 
 
+def valid_codes(option):
+    # If positions are requested, require one for every diagnostic, even duplicates.
+    pattern = DIAG + (POSITION if "@" in option else "")
+    return option == "ok" or all(re.fullmatch(pattern, item) for item in option.split(","))
+
+
 def diagnostic_matches(expected, code, log):
     if "|" in expected:
         return any(diagnostic_matches(option, code, log) for option in expected.split("|"))
     codes = sorted(CODE.findall(log))
     if expected == "reject":
-        # Duplicate init/release blocks may be rejected before resolving the invalid name.
+        # Some invalid declarations have no assigned diagnostic code.
         return code == 1 and any(c.startswith("E") and c not in TOOL_ERRORS for c in codes)
     wanted = [] if expected == "ok" else sorted(expected.split(","))
     if code != int(any(c.startswith("E") for c in wanted)):
         return False
+    if "@" in expected:
+        located = sorted(f"{c}@{line}:{col}" for c, line, col in LOCATION.findall(log))
+        return len(codes) == len(located) and located == wanted
     return codes == wanted and (bool(wanted) or not log.strip())
+
+
+def check_suggestions(case, log, src, exe, args, timeout):
+    """Recheck both E3110 edits for a single, zero-argument method on a named value."""
+    line, col = map(int, case.expected.split("@")[1].split(":"))
+    lines = src.read_text(encoding="utf-8").splitlines(keepends=True)
+    text = lines[line - 1] if line <= len(lines) else ""
+    receiver = re.search(r"\b([a-z]\w*)\.$", text[:col - 1])
+    method = re.match(r"([a-z]\w*)\(\)", text[col - 1:])
+    help_text = re.findall(r"= help: write `([^`\n]+)` or `([^`\n]+)`", log)
+    if not receiver or not method or len(help_text) != 1 or len(set(help_text[0])) != 2:
+        return outcome(case, "suggest", None, False, "expected a method call and two distinct E3110 edits")
+    # Only accept a (possibly qualified) call with the original receiver as its sole argument.
+    call = rf"(?:[A-Z]\w*\.)*{method[1]}\({receiver[1]}\)"
+    if not all(re.fullmatch(call, edit) for edit in help_text[0]):
+        return outcome(case, "suggest", None, False, "unexpected call in E3110 help")
+    failures = []
+    for edit in help_text[0]:
+        lines[line - 1] = text[:receiver.start()] + edit + text[col - 1 + method.end():]
+        src.write_text("".join(lines), encoding="utf-8")
+        code, out, err = invoke(exe, args, src.parent, timeout)
+        if not diagnostic_matches("ok", code, out + err):
+            failures.append((code, edit + "\n" + clean_log(out + err, src.parent)))
+    return outcome(case, "suggest", failures[0][0] if failures else 0, not failures,
+                   "\n".join(detail for _, detail in failures))
 
 
 def backend_matches(case, target, code, log):
@@ -155,7 +202,7 @@ def backend_matches(case, target, code, log):
     return case.mode == "build" and code == 0
 
 
-def verify(case, exe, targets, timeout, version):
+def verify(case, exe, targets, timeout, version, no_opt=False):
     results = []
     stage = "check"
     with tempfile.TemporaryDirectory(prefix="emela-check-") as tmp:
@@ -172,6 +219,10 @@ def verify(case, exe, targets, timeout, version):
                                    clean_log(log, work) or "no diagnostic was emitted"))
             results[-1]["diagnostics"] = CODE.findall(log)
             if not ok or case.mode == "check":
+                return results
+            if case.mode == "suggest":
+                stage = "suggest"
+                results.append(check_suggestions(case, log, src, exe, args, timeout))
                 return results
             if case.mode == "fmt":
                 # Formatting works on a disposable copy. Verify both passes reparse.
@@ -198,6 +249,8 @@ def verify(case, exe, targets, timeout, version):
                 if case.mode in MISSING:
                     override = {HOSTS[target]: str(work / "absent-tool")}
                 args = [action, "--target", target, "--out-dir", str(work / target), *case.options(version)]
+                if no_opt:
+                    args.append("--no-opt")
                 if action == "test":
                     args.extend(["--reporter", "agent"])
                 try:
@@ -224,6 +277,7 @@ def main():
     parser.add_argument("--targets", default="js", help="js,wasm,native or all")
     parser.add_argument("--jobs", type=int, default=2)
     parser.add_argument("--timeout", type=float, default=60.0, help="seconds per command")
+    parser.add_argument("--no-opt", action="store_true", help="disable Emela IR optimisation on build, run and test")
     parser.add_argument("--json", action="store_true", help="write a single report to stdout")
     parser.add_argument("--list", action="store_true", help="list selected cases without invoking Emela")
     args = parser.parse_args()
@@ -267,12 +321,13 @@ def main():
     if not cases:
         parser.error(f"no selected cases apply to {out.strip()}")
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        groups = pool.map(lambda c: verify(c, exe, targets, args.timeout, version), cases)
+        groups = pool.map(lambda c: verify(c, exe, targets, args.timeout, version, args.no_opt), cases)
         results = [r for group in groups for r in group]
     counts = Counter(r["status"] for r in results)
     exit_code = 2 if counts["error"] else int(counts["fail"] > 0)
-    planned = sum(1 + (0 if c.mode == "check" else 1 if c.mode == "fmt" else len(targets)) for c in cases)
-    report = {"emela": out.strip(), "targets": targets, "cases": len(cases), "steps": len(results),
+    planned = sum(len(stages(c, targets)) for c in cases)
+    report = {"emela": out.strip(), "targets": targets, "no_opt": args.no_opt,
+              "cases": len(cases), "steps": len(results),
               "excluded_by_version": excluded, "skipped": planned - len(results),
               "tests_passed": sum(int(r["expected"]) for r in results if r["mode"] == "test"
                                   and r["stage"] in targets and r["status"] == "pass"),

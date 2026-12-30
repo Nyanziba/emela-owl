@@ -1,0 +1,15 @@
+effect Source { fn value() -> Int }
+handler Fixed: Source { fn value() { 4 } }
+
+effect Other { fn other() -> Int }
+handler Reader(c: use Source): Other {
+  init(c: use Source) { Self(c:) }
+  fn other() { self.c.value() }
+}
+
+@test
+fn read() {
+  with a = Fixed {
+    with b = Reader(a) { assert b.other() == 4 }
+  }
+}

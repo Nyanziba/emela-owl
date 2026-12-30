@@ -1,0 +1,10 @@
+effect Score { fn read(n: Int) -> Int }
+
+handler Fixed: Score {
+  fn read(n) { n + 3 }
+}
+
+@test
+fn value() {
+  with s = Fixed { assert s.read(1) == 4 }
+}

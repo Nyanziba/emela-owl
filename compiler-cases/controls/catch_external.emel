@@ -1,0 +1,4 @@
+fn rescue[E](reason: E) -> Int fails E { fail reason }
+
+@test
+fn invalid() { assert (rescue(7) escape { _ -> 5 }) == 5 }

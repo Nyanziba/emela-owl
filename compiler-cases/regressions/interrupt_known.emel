@@ -1,0 +1,32 @@
+import Std.Queue.{Queue}
+import Std.Task.{Tasks}
+import Std.State.{State}
+
+error Stop
+
+effect Output { suspend fn send(n: Int) -> () }
+handler Capture(sent: use State[Int]): Output {
+  init(sent: use State[Int]) { Self(sent:) }
+  fn send(n) { self.sent.set(n) }
+}
+
+@test
+fn interrupted() {
+  with q = Queue[Int](1), sent = State(0) {
+    with output = Capture(sent) {
+      observed = {
+        with tasks = Tasks() {
+          _ = tasks.start(|| {
+            q.offer(4)
+            fail Stop
+          })
+          n = q.take()
+          output.send(n)
+          0
+        }
+      } escape { Stop -> 1 }
+      assert observed == 1
+    }
+    assert sent.get() == 0
+  }
+}

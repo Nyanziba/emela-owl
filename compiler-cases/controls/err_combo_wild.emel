@@ -1,0 +1,8 @@
+error Trouble(flag: Bool)
+
+fn try_it[E](read: fn() -> Int fails Trouble | E) -> Int fails E {
+  read() escape {
+    _ -> 3
+    Trouble(True) -> 4
+  }
+}

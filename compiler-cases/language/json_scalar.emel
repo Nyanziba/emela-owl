@@ -1,0 +1,62 @@
+import Std.Dynamic.{Decode, Encode, Dynamic, DecodeError, DecodeErrors, Segment, Key, Index}
+import Std.Dynamic.Presence.{Presence, Present, Absent, Null}
+import Std.Json.{SyntaxError}
+
+fn offset(text: String) -> Int {
+  {
+    _ = Json.parse(text)
+    -1
+  } escape { SyntaxError(offset:, ..) -> offset }
+}
+
+fn invalid(s: String) -> Bool { offset(s) >= 0 }
+
+@test
+fn columns() {
+  assert offset("\"a\"!") == 3
+  assert offset("\"猫\"!") == 3
+  assert offset("\"😸\"!") == 3
+  assert offset("\"e\u{301}\"!") == 4
+  assert offset("\"👨‍👩‍👧‍👧\"!") == 9
+  assert offset("{\"猫\": [0,?]}") == 9
+}
+
+@test
+fn surrogate_pairs() {
+  smile: String = Json.decode("\"\\ud83d\\ude03\"")
+  assert smile == "😃"
+  assert invalid("\"\\ud83d\"")
+  assert invalid("\"\\ude03\"")
+  assert invalid("\"\\ud83d\\u1234\"")
+  assert invalid("\"\\uD800x\"")
+  assert invalid("\"\\uQQQQ\"")
+}
+
+@test
+fn escapes_and_white_space() {
+  assert invalid("\"raw\nnewline\"")
+  assert invalid("\u{a0}1")
+  assert invalid("1\u{b}")
+  assert offset("\r\t\n [ 1 , 2 ] \t") == -1
+  assert invalid("[1,]")
+  assert invalid("[,1]")
+  assert invalid("{\"x\":0,}")
+  assert invalid("\"\\x42\"")
+  zero: String = Json.decode("\"\\u0000\"")
+  assert zero == "\u{0}"
+}
+
+@test
+fn number_grammar() {
+  assert invalid("00")
+  assert invalid("-01")
+  assert invalid("+2")
+  assert invalid("3.")
+  assert invalid(".2")
+  assert invalid("5E")
+  assert invalid("1e+")
+  assert invalid("NaN")
+  assert invalid("Infinity")
+  assert invalid("1 2")
+  assert offset("-0.00012E+003") == -1
+}

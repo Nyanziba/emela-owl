@@ -39,6 +39,18 @@ class Contracts(unittest.TestCase):
         self.assertFalse(cli.diagnostic_matches(key, 0, ""))
         self.assertFalse(cli.diagnostic_matches(key, 1, "error[E1406]: new\nwarning[W1401]: old"))
 
+    def test_exact_locations_respect_multiplicity_and_bind_to_their_own_heading(self):
+        first = "error[E4405]: outside\n   ╭─[ sample.emel:4:12 ]\n"
+        second = "error[E3005]: unknown\n   ╭─[ sample.emel:3:22 ]\n"
+        both = "E3005@3:22,E4405@4:12"
+        self.assertTrue(cli.diagnostic_matches(both, 1, first + second))
+        self.assertFalse(cli.diagnostic_matches(both, 1, first.replace("4:12", "4:10") + second))
+        self.assertFalse(cli.diagnostic_matches(both, 1, first + second + "error[E2101]: extra\n"))
+        self.assertFalse(cli.diagnostic_matches("E4405@4:12", 1, "error[E4405]: bad\n\nsample.emel:4:12"))
+        self.assertTrue(cli.valid_codes(both))
+        for bad in ("E3005@0:22", "E3005@3:0", "E3005@3:22,W3101", "E3005@3", "E3005,"):
+            self.assertFalse(cli.valid_codes(bad))
+
     def test_result_must_have_exactly_one_complete_summary(self):
         ok = "test result: ok. 1 passed; 0 failed; 0 filtered out\n"
         self.assertTrue(cli.backend_matches(sample(), "wasm", 0, ok))
@@ -139,6 +151,45 @@ class Execution(unittest.TestCase):
         self.assertEqual(run.call_count, 1)
         self.assertEqual([(r["stage"], r["status"]) for r in rows], [("check", "fail")])
 
+    def test_both_suggestions_are_applied_to_the_original_copy(self):
+        self.path.write_text("  value.show()\n")
+        case = sample("suggest", "E3110@1:9")
+        log = ("error[E3110]: ambiguous\n   ╭─[ probe.emel:1:9 ]\n"
+               "   = help: write `Probe.show(value)` or `Show.show(value)`\n")
+        seen = []
+
+        def run(_exe, args, cwd, _timeout):
+            self.assertEqual(args, ["check", "probe.emel"])
+            text = (cwd / args[-1]).read_text()
+            seen.append(text)
+            if "value.show()" in text:
+                return 1, "", log
+            if "Probe." in text:
+                return 1, "", "error[E2101]: unknown module"
+            return 0, "", ""
+
+        with patch.object(cli, "invoke", side_effect=run):
+            rows = cli.verify(case, "cli", cli.BACKENDS, 5, (0, 30))
+            self.assertEqual([r["status"] for r in rows], ["pass", "fail"])
+            self.assertIn("E2101", rows[1]["detail"])
+            self.assertEqual(seen, ["  value.show()\n", "  Probe.show(value)\n", "  Show.show(value)\n"])
+            log = log.replace("Probe.show", "show")
+            rows = cli.verify(case, "cli", cli.BACKENDS, 5, (0, 30))
+            self.assertEqual([r["status"] for r in rows], ["pass", "pass"])
+            self.assertEqual(cli.stages(case), ("check", "suggest"))
+        self.assertEqual(self.path.read_text(), "  value.show()\n")
+
+    def test_unrecognized_or_duplicate_help_does_not_create_a_success(self):
+        self.path.write_text("value.show()\n")
+        case = sample("suggest", "E3110@1:7")
+        for help_text in ("", "show(value)` or `show(value)", "other(value)` or `Show.show(value)",
+                          "show(x)` or `Show.show(value)", "show(value)` or `something()"):
+            log = "error[E3110]: ambiguous\n  ╭─[ probe.emel:1:7 ]\n = help: write `" + help_text + "`"
+            with patch.object(cli, "invoke", return_value=(1, "", log)) as invoked:
+                rows = cli.verify(case, "cli", cli.BACKENDS, 5, (0, 30))
+            self.assertEqual([r["status"] for r in rows], ["pass", "fail"])
+            self.assertEqual(invoked.call_count, 1)
+
     def test_timeout_on_one_target_does_not_hide_another(self):
         with patch.object(cli, "invoke", side_effect=[
             (0, "", ""), subprocess.TimeoutExpired("js", 2),
@@ -146,6 +197,16 @@ class Execution(unittest.TestCase):
         ]):
             rows = cli.verify(sample(), "cli", ["js", "wasm"], 2, (0, 30))
         self.assertEqual([r["status"] for r in rows], ["pass", "error", "pass"])
+
+    def test_no_opt_is_only_forwarded_to_codegen_steps(self):
+        for mode, expected, command in (("test", "1", "test"), ("defect", "oops", "run"),
+                                        ("build", "ok", "build")):
+            with patch.object(cli, "invoke", return_value=(0, "", "")) as invoked:
+                cli.verify(sample(mode, expected), "cli", ["js"], 5, (0, 30), no_opt=True)
+            check, execute = (c.args[1] for c in invoked.call_args_list)
+            self.assertNotIn("--no-opt", check)
+            self.assertEqual(execute[0], command)
+            self.assertEqual(execute.count("--no-opt"), 1)
 
     def test_json_reports_excluded_and_skipped_separately(self):
         out = io.StringIO()

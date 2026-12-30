@@ -1,0 +1,7 @@
+fn pick(opt: Option[Int], xs: List[Int]) -> Int {
+  opt match {
+    Some(102030) -> 1
+    None -> xs |> List.reverse() |> List.reverse() |> List.reverse() |> List.reverse() |> List.length()
+    Some(_) -> 3
+  }
+}

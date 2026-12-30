@@ -1,0 +1,8 @@
+error Trouble(flag: Bool)
+
+fn try_it(read: fn() -> Int) -> Int {
+  read() escape {
+    Trouble(_) -> 3
+    Trouble(flag:) where flag -> 4
+  }
+}

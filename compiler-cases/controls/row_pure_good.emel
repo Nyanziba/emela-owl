@@ -1,0 +1,11 @@
+trait Count { fn count(self) -> Int }
+type Label(value: Int)
+impl Label: Count { fn count(self) { self.value } }
+effect Read[A] { fn get() -> A }
+handler Data: Read[Label] { fn get() { Label(5) } }
+fn run[A: Count]() -> Int uses { Read[A] } {
+  r <- Read[A]
+  Count.count(r.get())
+}
+@test
+fn answer() { with Data { assert run() == 5 } }

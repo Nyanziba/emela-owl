@@ -1,0 +1,56 @@
+import Std.Dynamic.{Decode, Encode, Dynamic, DecodeError, DecodeErrors, Segment, Key, Index}
+import Std.Dynamic.Presence.{Presence, Present, Absent, Null}
+import Std.Json.{SyntaxError}
+
+type Metric(@key("数") n: Int, ok: Bool) derive Decode
+
+type Batch(last: List[Metric], first: Option[Int]) derive Decode
+
+fn paths(s: String) -> List[List[Segment]] {
+  {
+    decoded: Batch = Json.decode_all(s)
+    if decoded.first == Some(12) { [] } else { [[Key("unexpected")]] }
+  } escape {
+    DecodeErrors(errors:) -> errors.map(|e| e.path)
+    SyntaxError(..)       -> [[Key("syntax")]]
+  }
+}
+
+fn first_error(s: String) -> List[Segment] {
+  {
+    decoded: Batch = Json.decode(s)
+    if decoded.first == Some(12) { [] } else { [Key("unexpected")] }
+  } escape {
+    DecodeError(path:, ..) -> path
+    SyntaxError(..)        -> [Key("syntax")]
+  }
+}
+
+@test
+fn declaration_order() {
+  s = "{\"first\":true,\"last\":[{\"ok\":3,\"数\":\"x\"},{},false]}"
+  expected = [
+    [Key("last"), Index(0), Key("数")],
+    [Key("last"), Index(0), Key("ok")],
+    [Key("last"), Index(1), Key("数")],
+    [Key("last"), Index(1), Key("ok")],
+    [Key("last"), Index(2)],
+    [Key("first")],
+  ]
+  assert paths(s) == expected
+  assert first_error(s) == [Key("last"), Index(0), Key("数")]
+}
+
+@test
+fn wrong_containers() {
+  assert paths("false") == [[]]
+  assert paths("{\"last\":false}") == [[Key("last")]]
+  assert paths("{\"first\":false}") == [[Key("last")], [Key("first")]]
+}
+
+@test
+fn success() {
+  s = "{\"first\":12,\"last\":[{\"数\":1,\"ok\":true,\"other\":0}]}"
+  assert paths(s) == []
+  assert first_error(s) == []
+}

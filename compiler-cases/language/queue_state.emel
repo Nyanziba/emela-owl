@@ -1,0 +1,98 @@
+import Std.Queue.{Queue, QueueClosed}
+import Std.Task.{Tasks}
+
+@test
+fn fifo() {
+  with q = Queue[Int](capacity: 2) {
+    assert q.size() == 0
+    assert q.try_take() == None
+    assert q.try_offer(1)
+    q.offer(2)
+    assert !(q.try_offer(3))
+    assert q.size() == 2
+    assert q.try_take() == Some(1)
+    q.offer(3)
+    assert q.take() == 2
+    assert q.take() == 3
+    assert q.size() == 0
+  }
+}
+
+@test
+fn closed() {
+  with q = Queue[Int](capacity: 3) {
+    assert q.try_offer(0)
+    q.offer(1)
+    assert !(q.is_closed())
+    q.close()
+    q.close()
+    assert q.is_closed()
+    assert !(q.try_offer(2))
+    assert q.size() == 2
+    assert q.take() == 0
+    assert q.try_take() == Some(1)
+    assert q.try_take() == None
+    assert (q.take() escape { QueueClosed -> 99 }) == 99
+    assert ({
+      q.offer(4)
+      1
+    } escape { QueueClosed -> 2 })
+      == 2
+    assert q.size() == 0
+  }
+}
+
+@test
+fn blocked_offer() {
+  with q = Queue[Int](1), ready = Queue[Int](1), tasks = Tasks() {
+    q.offer(1)
+    a = tasks.start(|| {
+      ready.offer(0)
+      q.offer(2)
+      9
+    })
+    assert ready.take() == 0
+    assert q.try_take() == Some(1)
+    assert a.join() == 9
+    assert a.join() == 9
+    assert q.try_take() == Some(2)
+    assert q.size() == 0
+  }
+}
+
+@test
+fn close_during_offer() {
+  with q = Queue[Int](1), ready = Queue[Int](1), tasks = Tasks() {
+    q.offer(3)
+    a = tasks.start(|| {
+      ready.offer(1)
+      {
+        q.offer(4)
+        0
+      } escape { QueueClosed -> 5 }
+    })
+    assert ready.take() == 1
+    q.close()
+    assert a.join() == 5
+    assert q.try_take() == Some(3)
+    assert q.try_take() == None
+  }
+}
+
+@test
+fn close_during_take() {
+  with q = Queue[Int](2), ready = Queue[Int](2), tasks = Tasks() {
+    a = tasks.start(|| {
+      ready.offer(1)
+      q.take() escape { QueueClosed -> 6 }
+    })
+    b = tasks.start(|| {
+      ready.offer(2)
+      q.take() escape { QueueClosed -> 7 }
+    })
+    assert ready.take() + ready.take() == 3
+    q.close()
+    assert b.join() == 7
+    assert a.join() == 6
+  }
+}

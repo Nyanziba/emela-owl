@@ -1,0 +1,11 @@
+const ZERO: Float = 0.0
+
+fn read(x: Float) -> Int {
+  x match {
+    -0.0 -> 1
+    ZERO -> 2
+    _ -> 3
+  }
+}
+@test
+fn zero() { assert read(0.0) == 1 }

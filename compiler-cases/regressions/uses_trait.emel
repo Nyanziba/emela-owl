@@ -1,0 +1,1 @@
+trait Getter { fn read[R](self) -> Int uses { R } }

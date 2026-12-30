@@ -1,0 +1,16 @@
+effect Counter {
+  fn one() -> Int
+  fn two() -> Int
+}
+
+fn get_one(c: use Counter) -> Int { c.one() }
+
+handler Calc: Counter {
+  fn one() { 1 }
+  fn two() { get_one(self) + 1 }
+}
+
+@test
+fn count() {
+  with c = Calc { assert c.two() == 2 }
+}

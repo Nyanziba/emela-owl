@@ -1,0 +1,1 @@
+fn val(x: Option[Int]) -> Int { x.map(|v| v + 2).or_fail() escape { _ -> 4 } }

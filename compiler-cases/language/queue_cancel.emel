@@ -1,0 +1,35 @@
+import Std.Queue.{Queue, QueueClosed}
+import Std.Task.{Tasks}
+
+@test
+fn cancel_offer() {
+  with q = Queue[Int](1), ready = Queue[Int](1) {
+    q.offer(1)
+    with tasks = Tasks() {
+      _ = tasks.start(|| {
+        ready.offer(3)
+        q.offer(2)
+      })
+      assert ready.take() == 3
+    }
+    assert q.take() == 1
+    assert q.size() == 0
+    assert q.try_take() == None
+  }
+}
+
+@test
+fn cancel_take() {
+  with q = Queue[Int](1), ready = Queue[Int](1) {
+    with tasks = Tasks() {
+      _ = tasks.start(|| {
+        ready.offer(3)
+        q.take()
+      })
+      assert ready.take() == 3
+    }
+    assert q.try_offer(1)
+    assert q.size() == 1
+    assert q.take() == 1
+  }
+}

@@ -1,0 +1,6 @@
+type Meter(points: Int)
+
+impl Meter: Show { fn show(self) { "trait" } }
+fn show(meter: Meter) -> String { "free" }
+
+fn text(meter: Meter) -> String { QualifyOwn.show(meter) }

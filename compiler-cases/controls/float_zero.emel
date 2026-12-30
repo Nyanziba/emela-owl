@@ -1,0 +1,47 @@
+@test
+fn case_0() {
+  z = Float.min(-0.0, 0.0)
+  assert 1.0 / z < 0.0
+}
+
+@test
+fn case_1() {
+  z = Float.min(0.0, -0.0)
+  assert 1.0 / z > 0.0
+}
+
+@test
+fn case_2() {
+  z = Float.max(0.0, -0.0)
+  assert 1.0 / z > 0.0
+}
+
+@test
+fn case_3() {
+  z = Float.max(-0.0, 0.0)
+  assert 1.0 / z < 0.0
+}
+
+@test
+fn case_4() {
+  z = Float.abs(-0.0)
+  assert 1.0 / z > 0.0
+}
+
+@test
+fn case_5() {
+  z = -0.0 % 3.0
+  assert 1.0 / z < 0.0
+}
+
+@test
+fn case_6() {
+  z = -6.0 % 2.0
+  assert 1.0 / z < 0.0
+}
+
+@test
+fn case_7() {
+  z = Float.parse("-0.0")
+  assert 1.0 / z < 0.0
+}

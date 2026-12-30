@@ -1,0 +1,4 @@
+fn f(n: Int) -> Int {
+  ensure Some(v) = Some(n) where v > 0 instead { 0 }
+  1
+}

@@ -1,0 +1,51 @@
+import Std.Queue.{Queue, QueueClosed}
+import Std.State.{State}
+import Std.Task.{Tasks}
+
+error Stop
+
+effect Transfer {
+  suspend fn get() -> Int
+  suspend fn send(n: Int) -> ()
+}
+
+effect Open {
+  handler Port(q: use Queue[Int], sent: use State[Int]): Transfer
+}
+
+handler Local: Open {
+  handler Port(q: use Queue[Int], sent: use State[Int]): Transfer {
+    init(q: use Queue[Int], sent: use State[Int]) { Self(q:, sent:) }
+    fn get() { self.q.take() escape { QueueClosed -> 0 } }
+    fn send(n) { self.sent.set(n) }
+  }
+}
+
+fn mark() -> Int uses { State[Int] } {
+  trace <- State[Int]
+  trace.set(7)
+  8
+}
+
+@test
+fn interrupted() {
+  with q = Queue[Int](1), sent = State(0), State(0) {
+    trace <- State[Int]
+    with Local, x = Open.Port(q, sent) {
+      observed = {
+        with tasks = Tasks() {
+          _ = tasks.start(|| {
+            q.offer(4)
+            fail Stop
+          })
+          _ = x.get()
+          x.send(mark())
+          0
+        }
+      } escape { Stop -> 1 }
+      assert observed == 1
+    }
+    assert trace.get() == 7
+    assert sent.get() == 0
+  }
+}

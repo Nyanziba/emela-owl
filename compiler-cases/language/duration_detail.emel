@@ -1,0 +1,124 @@
+import Std.Duration
+
+fn read(s: String) -> Option[Int64] {
+  Some(Duration.to_milliseconds(Duration.parse(s))) escape {
+    ParseError(input:) -> {
+      assert input == s
+      None
+    }
+  }
+}
+
+@test
+fn sample_0() { assert read("PT0S") == Some(0) }
+
+@test
+fn sample_1() { assert read("0") == Some(0) }
+
+@test
+fn sample_2() { assert read("-0") == Some(0) }
+
+@test
+fn sample_3() { assert read("+0") == Some(0) }
+
+@test
+fn sample_4() { assert read("00") == None }
+
+@test
+fn sample_5() { assert read("+0.0") == None }
+
+@test
+fn sample_6() { assert read("2 h  4 min") == None }
+
+@test
+fn sample_7() { assert read("2 h 4 min") == Some(7440000) }
+
+@test
+fn sample_8() { assert read("1.2 hour") == Some(4320000) }
+
+@test
+fn sample_9() { assert read("pt2h3.75M") == Some(7425000) }
+
+@test
+fn sample_10() { assert read("PT1,25H") == None }
+
+@test
+fn sample_11() { assert read("PT1.125H") == None }
+
+@test
+fn sample_12() { assert read("1m 30.5s") == Some(90500) }
+
+@test
+fn sample_13() { assert read("1m60s") == Some(120000) }
+
+@test
+fn sample_14() { assert read("5seconds") == Some(5000) }
+
+@test
+fn sample_15() { assert read("PT1.1H0M") == None }
+
+@test
+fn sample_16() { assert read("1s 0001ms1000µs1000000ns") == Some(1003) }
+
+@test
+fn sample_17() { assert read("1800μs") == Some(1) }
+
+@test
+fn sample_18() { assert read("1000000ns") == Some(1) }
+
+@test
+fn sample_19() { assert read("P1D") == None }
+
+@test
+fn sample_20() { assert read("1d") == None }
+
+@test
+fn sample_21() { assert read("1.0005s") == Some(1000) }
+
+@test
+fn sample_22() { assert read("-0.0009s") == Some(0) }
+
+@test
+fn sample_23() { assert read("-1m1s999ms999us1000ns") == Some(-62000) }
+
+@test
+fn sample_24() { assert read("-999us999.9ns") == Some(0) }
+
+@test
+fn sample_25() { assert read("-999us1000.1ns") == Some(-1) }
+
+@test
+fn sample_26() { assert read("999us1000ns") == Some(1) }
+
+@test
+fn sample_27() { assert read("1 h 1hr") == None }
+
+@test
+fn sample_28() { assert read("01.00m0s") == None }
+
+@test
+fn sample_29() { assert read("1hour 7s") == Some(3607000) }
+
+@test
+fn sample_30() { assert read("0.01min") == Some(600) }
+
+@test
+fn sample_31() { assert read("1msec1microsecond") == Some(1) }
+
+@test
+fn sample_32() { assert read("1hour0minutes0s0ms0us0ns") == Some(3600000) }
+
+@test
+fn sample_33() { assert read("0.01hr") == Some(36000) }
+
+@test
+fn sample_34() { assert read("001s2ns") == Some(1000) }
+
+@test
+fn sample_35() { assert read("999us999ns") == Some(0) }
+
+@test
+fn sample_36() { assert read("pT2h3M4.0056s") == Some(7384005) }
+
+@test
+fn sample_37() { assert read("+ 3s") == None }

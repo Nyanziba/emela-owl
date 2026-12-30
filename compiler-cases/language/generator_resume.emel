@@ -1,0 +1,48 @@
+import Std.Generator.{Generator, Yield, Yielded, Done}
+import Std.State.{State}
+import Std.Seq
+
+error Bad(n: Int)
+
+fn reply(out: use Yield[Int, Int], start: Int) -> Int {
+  a = out.yield(start + 1)
+  b = out.yield(a * 2)
+  b + 3
+}
+
+fn broken(out: use Yield[Int, Int], first: Int) -> Int fails Bad {
+  v = out.yield(first)
+  fail Bad(v)
+}
+
+@test
+fn sends_values_back() {
+  with g = Generator(reply) {
+    assert g.next(5) == Yielded(6)
+    assert g.next(7) == Yielded(14)
+    assert g.next(9) == Done(12)
+    assert g.next(30) == Done(12)
+    assert g.next(40) == Done(12)
+  }
+}
+
+@test
+fn remembers_failure() {
+  with g = Generator(broken) {
+    assert g.next(1) == Yielded(1)
+    assert (g.next(2) escape { Bad(n:) -> Done(n) }) == Done(2)
+    assert (g.next(3) escape { Bad(n:) -> Done(n) }) == Done(2)
+  }
+}
+
+@test
+fn no_start() {
+  with trace = State(1) {
+    with idle = Generator(|o: use Yield[Int, ()], _: ()| {
+      trace.set(3)
+      o.yield(4)
+      trace.set(5)
+    }) { () }
+    assert trace.get() == 1
+  }
+}

@@ -1,0 +1,7 @@
+# 例
+fn main() {
+  push = |sink| sink.yield(8)
+  for n <- push {
+    assert n == 8
+  }
+}

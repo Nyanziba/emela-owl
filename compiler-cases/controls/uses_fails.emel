@@ -1,0 +1,1 @@
+fn keep[E](n: Int) -> Int fails E { n }

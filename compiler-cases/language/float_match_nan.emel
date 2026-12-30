@@ -1,0 +1,10 @@
+const NOT_A_NUMBER: Float = 0.0 / 0.0
+
+fn read(x: Float) -> Int {
+  x match {
+    NOT_A_NUMBER -> 1
+    _            -> 2
+  }
+}
+@test
+fn no_match() { assert read(0.0 / 0.0) == 2 }

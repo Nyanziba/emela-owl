@@ -1,0 +1,84 @@
+import Std.Generator.{Generator, Yield, Yielded, Done}
+import Std.State.{State}
+import Std.Seq
+
+effect Token { fn id() -> Int }
+handler Watch: Token {
+  init() {
+    trace <- State[Int]
+    trace.set(trace.get() * 10 + 1)
+    Self
+  }
+  release {
+    trace <- State[Int]
+    trace.set(trace.get() * 10 + 3)
+  }
+  fn id() { 5 }
+}
+
+fn sequence(out: use Yield[Int, ()]) -> () uses { State[Int] } {
+  s <- State[Int]
+  with watch = Watch() {
+    out.yield(watch.id())
+    s.set(s.get() * 10 + 2)
+    out.yield(6)
+    s.set(s.get() * 10 + 4)
+  }
+}
+
+@test
+fn take_none() {
+  with State(0) {
+    s <- State[Int]
+    assert Seq.to_list(Seq.take(sequence, -1)) == []
+    assert Seq.to_list(Seq.take(sequence, 0)) == []
+    assert s.get() == 0
+  }
+}
+
+@test
+fn take_one() {
+  with State(0) {
+    s <- State[Int]
+    assert Seq.to_list(Seq.take(sequence, 1)) == [5]
+    assert s.get() == 13
+  }
+}
+
+@test
+fn take_two() {
+  with State(0) {
+    s <- State[Int]
+    assert Seq.to_list(Seq.take(sequence, 2)) == [5, 6]
+    assert s.get() == 123
+  }
+}
+
+@test
+fn sequence_exhausted() {
+  with State(0) {
+    s <- State[Int]
+    assert Seq.to_list(sequence) == [5, 6]
+    assert s.get() == 1243
+  }
+}
+
+@test
+fn find_first() {
+  with State(0) {
+    s <- State[Int]
+    assert Seq.find(sequence, |v| v == 5) == Some(5)
+    assert s.get() == 13
+  }
+}
+
+@test
+fn breaking() {
+  with State(0) {
+    s <- State[Int]
+    for v <- sequence {
+      if v == 6 { break }
+    }
+    assert s.get() == 123
+  }
+}

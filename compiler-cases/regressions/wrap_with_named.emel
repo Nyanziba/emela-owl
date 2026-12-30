@@ -1,0 +1,13 @@
+effect Left { fn left() -> Int }
+effect Right { fn right() -> Int }
+handler One: Left { fn left() { 1 } }
+handler Two: Right { fn right() { 2 } }
+fn add(a: Int, b: Int) -> Int { a + b }
+
+fn read() -> Int {
+  add(
+    with (x = One, y = Two) # provide both
+    { x.left() + y.right() },
+    2,
+  )
+}

@@ -1,0 +1,42 @@
+import Std.Instant
+
+fn read(s: String) -> Option[Int64] {
+  Some(Instant.to_unix_milliseconds(Instant.parse(s))) escape {
+    ParseError(input:) -> {
+      assert input == s
+      None
+    }
+  }
+}
+
+@test
+fn sample_0() { assert read("+292278994-08-17T07:12:55.807Z") == Some(9223372036854775807) }
+
+@test
+fn sample_1() { assert read("-292275055-05-16T16:47:04.192Z") == Some((-9223372036854775807 - 1)) }
+
+@test
+fn sample_2() { assert read("+292278994-08-17T07:12:55.808Z") == None }
+
+@test
+fn sample_3() { assert read("-292275055-05-16T16:47:04.191Z") == None }
+
+@test
+fn sample_4() { assert read("+292278994-08-18T07:12:54.807+23:59:59") == Some(9223372036854775807) }
+
+@test
+fn sample_5() {
+  assert read("-292275055-05-15T16:47:05.192-23:59:59") == Some((-9223372036854775807 - 1))
+}
+
+@test
+fn sample_6() { assert read("+292278994-08-17T07:12:55.807-00:00:01") == None }
+
+@test
+fn sample_7() { assert read("-292275055-05-16T16:47:04.192+00:00:01") == None }
+
+@test
+fn sample_8() { assert read("+9223372036854777778-01-01T00:00Z") == None }
+
+@test
+fn sample_9() { assert read("-0000000-01-01T00:00Z") == None }

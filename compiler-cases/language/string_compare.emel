@@ -1,0 +1,35 @@
+@test
+fn case_0() {
+  assert "\u{0}" < "\u{1}"
+  assert "\u{1}" > "\u{0}"
+}
+
+@test
+fn case_1() {
+  assert "\u{7f}" < "\u{80}"
+  assert "\u{80}" > "\u{7f}"
+}
+
+@test
+fn case_2() {
+  assert "\u{80}" < "\u{800}"
+  assert "\u{800}" > "\u{80}"
+}
+
+@test
+fn case_3() {
+  assert "\u{e000}" < "\u{10000}"
+  assert "\u{10000}" > "\u{e000}"
+}
+
+@test
+fn case_4() {
+  assert "\u{ffff}" < "\u{1f431}"
+  assert "\u{1f431}" > "\u{ffff}"
+}
+
+@test
+fn case_5() {
+  assert "\u{10000}" < "\u{10ffff}"
+  assert "\u{10ffff}" > "\u{10000}"
+}

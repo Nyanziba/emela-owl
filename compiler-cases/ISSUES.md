@@ -1,6 +1,6 @@
-# Issue と再現例
+# 初回調査の Issue と再現例
 
-2026-12-30 に [emela-lang/emela](https://github.com/emela-lang/emela) へ23件を報告しました。各行のリンクは、報告した現象を切り分ける入力です。1つの Issue に複数の入力がある場合、`python3 verify.py --list --issue 1634` のように番号で一覧を取得できます。`--list` を `--targets all` に替えるとその場で実行します。
+2026-12-30 に [emela-lang/emela](https://github.com/emela-lang/emela) へ最初の23件を報告しました。[追加調査の15件](ROUND2.md)と合わせて新規報告は38件です。各行のリンクは、報告した現象を切り分ける入力です。1つの Issue に複数の入力がある場合、`python3 verify.py --list --issue 1634` のように番号で一覧を取得できます。`--list` を `--targets all` に替えるとその場で実行します。
 
 ## 実行結果が変わる
 

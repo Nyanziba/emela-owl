@@ -1,0 +1,62 @@
+import Std.Semaphore.{Semaphore, NoPermits}
+import Std.Queue.{Queue}
+import Std.Task.{Tasks}
+
+error Lost
+
+@test
+fn try_acquire() {
+  with s = Semaphore(permits: 3) {
+    assert s.available() == 3
+    with a = s.Permits(2) {
+      assert a.count() == 2
+      assert s.available() == 1
+      assert Semaphore.try_with_permits(s, 2, || 8) == None
+      assert Semaphore.try_with_permit(s, || s.available()) == Some(0)
+      assert s.available() == 1
+      assert (with b = s.TryPermits(2) { b.count() } escape { NoPermits -> 4 }) == 4
+    }
+    assert s.available() == 3
+  }
+}
+
+@test
+fn release_on_failure() {
+  with s = Semaphore(2) {
+    n = Semaphore.with_permits(s, 2, || {
+      assert s.available() == 0
+      fail Lost
+    }) escape { Lost -> 4 }
+    assert n == 4
+    assert s.available() == 2
+  }
+}
+
+@test
+fn same_error_in_callback() {
+  with s = Semaphore(1) {
+    result = Semaphore.try_with_permit(s, || {
+      assert s.available() == 0
+      fail NoPermits
+    }) escape { NoPermits -> Some(24) }
+    assert result == None
+    assert s.available() == 1
+  }
+}
+
+@test
+fn release_on_interrupt() {
+  with s = Semaphore(3), ready = Queue[Int](1), blocked = Queue[Int](1) {
+    with tasks = Tasks() {
+      _ = tasks.start(|| {
+        with a = s.Permits(2) {
+          ready.offer(a.count())
+          blocked.take()
+        }
+      })
+      assert ready.take() == 2
+      assert s.available() == 1
+    }
+    assert s.available() == 3
+  }
+}

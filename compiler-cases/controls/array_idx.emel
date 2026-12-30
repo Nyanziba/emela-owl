@@ -1,0 +1,21 @@
+import Std.Array.{Array}
+
+fn read(xs: Array[Int], n: Int) -> Int {
+  loop go(i: 0, s: 0) {
+    j = Int.bit_and(if n > 0 { n } else { panic("bad") }, 1)
+    if i == 2 {
+      s
+    } else {
+      Array.get(xs, j) match {
+        Some(x) -> go(i + 1, s + x)
+        None -> 0
+      }
+    }
+  }
+}
+
+@test
+fn result() {
+  n = Int.parse("3") escape { _ -> 0 }
+  assert read(Array.from_list([4, 8]), n) == 16
+}

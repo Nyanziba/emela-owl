@@ -1,0 +1,85 @@
+import Std.Instant
+
+@test
+fn round_0() {
+  v = Instant.from_unix_milliseconds((-9223372036854775807 - 1))
+  assert Instant.parse(Instant.to_string(v)) == v
+}
+
+@test
+fn round_1() {
+  v = Instant.from_unix_milliseconds(-9223372036854775807)
+  assert Instant.parse(Instant.to_string(v)) == v
+}
+
+@test
+fn round_2() {
+  v = Instant.from_unix_milliseconds(-4294967296)
+  assert Instant.parse(Instant.to_string(v)) == v
+}
+
+@test
+fn round_3() {
+  v = Instant.from_unix_milliseconds(-86400001)
+  assert Instant.parse(Instant.to_string(v)) == v
+}
+
+@test
+fn round_4() {
+  v = Instant.from_unix_milliseconds(-86400000)
+  assert Instant.parse(Instant.to_string(v)) == v
+}
+
+@test
+fn round_5() {
+  v = Instant.from_unix_milliseconds(-3600000)
+  assert Instant.parse(Instant.to_string(v)) == v
+}
+
+@test
+fn round_6() {
+  v = Instant.from_unix_milliseconds(-1)
+  assert Instant.parse(Instant.to_string(v)) == v
+}
+
+@test
+fn round_7() {
+  v = Instant.from_unix_milliseconds(0)
+  assert Instant.parse(Instant.to_string(v)) == v
+}
+
+@test
+fn round_8() {
+  v = Instant.from_unix_milliseconds(1)
+  assert Instant.parse(Instant.to_string(v)) == v
+}
+
+@test
+fn round_9() {
+  v = Instant.from_unix_milliseconds(60001)
+  assert Instant.parse(Instant.to_string(v)) == v
+}
+
+@test
+fn round_10() {
+  v = Instant.from_unix_milliseconds(86400000)
+  assert Instant.parse(Instant.to_string(v)) == v
+}
+
+@test
+fn round_11() {
+  v = Instant.from_unix_milliseconds(4294967296)
+  assert Instant.parse(Instant.to_string(v)) == v
+}
+
+@test
+fn round_12() {
+  v = Instant.from_unix_milliseconds(9223372036854775806)
+  assert Instant.parse(Instant.to_string(v)) == v
+}
+
+@test
+fn round_13() {
+  v = Instant.from_unix_milliseconds(9223372036854775807)
+  assert Instant.parse(Instant.to_string(v)) == v
+}

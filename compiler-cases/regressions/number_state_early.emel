@@ -1,0 +1,12 @@
+import Std.State.{State}
+
+fn inc() -> Int64 uses { State[Int64] } {
+  st <- State[Int64]
+  st.update(|i| i + 4)
+  st.get()
+}
+
+@test
+fn state_value() {
+  with State(0) { assert inc() == 4 }
+}

@@ -1,0 +1,4 @@
+fn f(n: Int) -> Int {
+  ensure n > 0 instead { 0 }
+  1
+}

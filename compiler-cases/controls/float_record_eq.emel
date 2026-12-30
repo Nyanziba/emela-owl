@@ -1,0 +1,18 @@
+type Wrap(value: Float) derive Eq
+enum Container { Hold(Wrap), Empty } derive Eq
+
+@test
+fn structural_nan() {
+  n = 0.0 / 0.0
+  w = Wrap(n)
+  c = Hold(w)
+  assert n != n
+  assert w != w
+  assert c != c
+  assert [w, w] != [w, w]
+  assert Some(c) != Some(c)
+  assert (w, n) != (w, n)
+}
+
+@test
+fn structural_zero() { assert Hold(Wrap(-0.0)) == Hold(Wrap(0.0)) }

@@ -1,0 +1,6 @@
+trait Measure { fn score(self) -> Int }
+type Box(value: Int)
+impl Box: Measure { fn score(self) { self.value } }
+
+@test
+fn example() { assert Box(3).score() == 3 }

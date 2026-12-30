@@ -1,0 +1,9 @@
+enum Segment { Start(Int), End }
+
+fn data(seg: Segment) -> Int {
+  seg match {
+    Star(1)  -> 10
+    Start(k) -> k
+    End      -> 0
+  }
+}

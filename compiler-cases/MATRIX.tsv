@@ -1,600 +1,962 @@
-file	issue	stage	stable-rel	stable-dev	issue-rel	issue-dev	main-rel	main-dev
-controls/alias_explicit.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/alias_explicit.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/alias_explicit.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/alias_explicit.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/alias_explicit_one.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/alias_independent_explicit.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/alias_independent_explicit.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/alias_independent_explicit.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/alias_independent_explicit.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/alias_int.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/alias_int.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/alias_int.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/alias_int.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/alias_once.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/alias_once.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/alias_once.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/alias_once.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/alias_untyped_once.emel	-	check	ok E4008	ok E4008	ok E4008	ok E4008	ok E4008	ok E4008
-controls/alias_wrong_once.emel	-	check	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101
-controls/blank_defaults.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/blank_defaults.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/blank_defaults.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/blank_defaults.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/blank_double.emel	-	check	ok E3301	ok E3301	ok E3301	ok E3301	ok E3301	ok E3301
-controls/const_length_typed.emel	1335	check	ok	ok	ok	ok	ok	ok
-controls/const_length_typed.emel	1335	js	ok	fail(101)	ok	ok	ok	ok
-controls/const_length_typed.emel	1335	wasm	ok	fail(101)	ok	ok	ok	ok
-controls/const_length_typed.emel	1335	native	ok	fail(101)	ok	ok	ok	ok
-controls/const_simple.emel	1335	check	ok	ok	ok	ok	ok	ok
-controls/const_simple.emel	1335	js	ok	fail(101)	ok	ok	ok	ok
-controls/const_simple.emel	1335	wasm	ok	fail(101)	ok	ok	ok	ok
-controls/const_simple.emel	1335	native	ok	fail(101)	ok	ok	ok	ok
-controls/const_typed.emel	1335	check	ok	ok	ok	ok	ok	ok
-controls/const_typed.emel	1335	js	ok	fail(101)	ok	ok	ok	ok
-controls/const_typed.emel	1335	wasm	ok	fail(101)	ok	ok	ok	ok
-controls/const_typed.emel	1335	native	ok	fail(101)	ok	ok	ok	ok
-controls/constant_value.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/constant_value.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/constant_value.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/constant_value.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/direct_eq.emel	-	check	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302
-controls/direct_ord.emel	-	check	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302
-controls/direct_show.emel	-	check	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302
-controls/eager_branch.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/eager_branch.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/eager_branch.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/eager_branch.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/eager_left.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/eager_left.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/eager_left.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/eager_left.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/eager_plain.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/eager_plain.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/eager_plain.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/eager_plain.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/enum_normal.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/enum_normal.emel	-	fmt	ok	ok	ok	ok	ok	ok
-controls/eq_barrier.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/eq_barrier.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/eq_barrier.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/eq_barrier.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/eq_custom.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/eq_custom.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/eq_custom.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/eq_custom.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/eq_explicit.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/eq_explicit.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/eq_explicit.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/eq_explicit.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/generic_fn_length.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/generic_fn_length.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/generic_fn_length.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/generic_fn_length.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/guard_upgrade.emel	-	check	ok W1401	ok W1401	ok W1401	ok W1401	ok E1406	ok E1406
-controls/guard_upgrade.emel	-	fmt	ok	ok	ok	ok	ok	ok
-controls/host_main.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/host_main.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/host_main.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/host_main.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/json_integer.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/json_integer.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/json_integer.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/json_integer.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/json_never.emel	1512	check	ok	ok	ok	ok	ok	ok
-controls/json_never.emel	1512	js	fail(1)	fail(1)	ok	ok	ok	ok
-controls/json_never.emel	1512	wasm	fail(1)	fail(1)	ok	ok	ok	ok
-controls/json_never.emel	1512	native	fail(1)	fail(1)	ok	ok	ok	ok
-controls/json_typed.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/json_typed.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/json_typed.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/json_typed.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/lambda_normal.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/lambda_normal.emel	-	fmt	ok	ok	ok	ok	ok	ok
-controls/lambda_upgrade.emel	-	check	ok E1405	ok E1405	ok E1405	ok E1405	ok E1405	ok E1405
-controls/lambda_upgrade.emel	-	fmt	ok	ok	ok	ok	ok	ok
-controls/lazy_and.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/lazy_and.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/lazy_and.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/lazy_and.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/logical_complete.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/logical_complete.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/logical_complete.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/logical_complete.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/logical_redundant_typed.emel	-	check	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101
-controls/logical_typed.emel	-	check	ok E3102	ok E3102	ok E3102	ok E3102	ok E3102	ok E3102
-controls/logical_typo.emel	-	check	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001
-controls/member_cap_regular.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/member_cap_regular.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/member_cap_regular.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/member_cap_regular.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/member_observable_good.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/member_observable_good.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/member_observable_good.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/member_observable_good.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/member_regular.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/member_regular.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/member_regular.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/member_regular.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/mutual_rec.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/mutual_rec.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/mutual_rec.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/mutual_rec.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/mutual_rec_uses.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/mutual_rec_uses.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/mutual_rec_uses.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/mutual_rec_uses.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/named_never.emel	1512	check	ok	ok	ok	ok	ok	ok
-controls/named_never.emel	1512	js	fail(1)	fail(1)	ok	ok	ok	ok
-controls/named_never.emel	1512	wasm	fail(1)	fail(1)	ok	ok	ok	ok
-controls/named_never.emel	1512	native	fail(1)	fail(1)	ok	ok	ok	ok
-controls/named_typed.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/named_typed.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/named_typed.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/named_typed.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/number_valid.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/number_valid.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/number_valid.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/number_valid.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/pair_value_literal.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/pair_value_literal.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/pair_value_literal.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/pair_value_literal.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/pair_value_named.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/pair_value_named.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/pair_value_named.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/pair_value_named.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/partial_impl.emel	-	check	ok E3301	ok E3301	ok E3301	ok E3301	ok E3301	ok E3301
-controls/pattern_bind.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/pattern_bind.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/pattern_bind.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/pattern_bind.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/pattern_ordinary.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/pattern_ordinary.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/pattern_ordinary.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/pattern_ordinary.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/phantom.emel	1660	check	ok	ok	ok	ok	ok	ok
-controls/phantom.emel	1660	js	ok	ok	ok	ok	ok	ok
-controls/phantom.emel	1660	wasm	ok	ok	ok	ok	ok	ok
-controls/phantom.emel	1660	native	fail(1)	fail(1)	ok	ok	ok	ok
-controls/phantom_concrete.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/phantom_concrete.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/phantom_concrete.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/phantom_concrete.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/phantom_free.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/phantom_free.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/phantom_free.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/phantom_free.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/phantom_inner_param.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/phantom_inner_param.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/phantom_inner_param.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/phantom_inner_param.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/phantom_nested_plain.emel	1660	check	ok	ok	ok	ok	ok	ok
-controls/phantom_nested_plain.emel	1660	js	ok	ok	ok	ok	ok	ok
-controls/phantom_nested_plain.emel	1660	wasm	ok	ok	ok	ok	ok	ok
-controls/phantom_nested_plain.emel	1660	native	fail(1)	fail(1)	ok	ok	ok	ok
-controls/plain_handler_arg.emel	-	check	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101
-controls/self_cap_concrete.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/self_cap_concrete.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/self_cap_concrete.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/self_cap_concrete.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/self_in_lambda.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/self_in_lambda.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/self_in_lambda.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/self_in_lambda.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/self_local_field.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/self_local_field.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/self_local_field.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/self_local_field.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/self_local_inline.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/self_local_inline.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/self_local_inline.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/self_local_inline.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/shape_named.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/shape_named.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/shape_named.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/shape_named.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/shape_positional.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/shape_positional.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/shape_positional.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/shape_positional.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/show_custom.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/show_custom.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/show_custom.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/show_custom.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/simple_rec_non_tail_uses.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/simple_rec_non_tail_uses.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/simple_rec_non_tail_uses.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/simple_rec_non_tail_uses.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/simple_rec_same.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/simple_rec_same.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/simple_rec_same.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/simple_rec_same.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/simple_rec_uses.emel	1235	check	ok	ok	ok	ok	ok	ok
-controls/simple_rec_uses.emel	1235	js	ok	fail(101)	ok	ok	ok	ok
-controls/simple_rec_uses.emel	1235	wasm	ok	fail(101)	ok	ok	ok	ok
-controls/simple_rec_uses.emel	1235	native	ok	fail(101)	ok	ok	ok	ok
-controls/single_init_unresolved.emel	-	check	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101
-controls/single_release_unresolved.emel	-	check	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101
-controls/subject_conditional.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/subject_conditional.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/subject_conditional.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/subject_conditional.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/subject_recovered.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/subject_recovered.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/subject_recovered.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/subject_recovered.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/typed_alias.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/unresolved_direct_never.emel	1512	check	ok	ok	ok	ok	ok	ok
-controls/unresolved_direct_never.emel	1512	js	fail(1)	fail(1)	ok	ok	ok	ok
-controls/unresolved_direct_never.emel	1512	wasm	fail(1)	fail(1)	ok	ok	ok	ok
-controls/unresolved_direct_never.emel	1512	native	fail(1)	fail(1)	ok	ok	ok	ok
-controls/unresolved_unit.emel	-	check	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302
-controls/use_derive.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/use_derive.emel	-	js	ok	ok	ok	ok	ok	ok
-controls/use_derive.emel	-	wasm	ok	ok	ok	ok	ok	ok
-controls/use_derive.emel	-	native	ok	ok	ok	ok	ok	ok
-controls/uses_normal.emel	-	check	ok	ok	ok	ok	ok	ok
-controls/uses_normal.emel	-	fmt	ok	ok	ok	ok	ok	ok
-diagnostics/alias_as_value.emel	-	check	ok E4404	ok E4404	ok E4404	ok E4404	ok E4404	ok E4404
-diagnostics/ambiguous_handler.emel	-	check	ok E4107	ok E4107	ok E4107	ok E4107	ok E4107	ok E4107
-diagnostics/arg_count.emel	-	check	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101
-diagnostics/binary_invalid.emel	-	check	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102
-diagnostics/branch_types.emel	-	check	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001
-diagnostics/chained.emel	-	check	ok E1106,E3001	ok E1106,E3001	ok E1106,E3001	ok E1106,E3001	ok E1106,E3001	ok E1106,E3001
-diagnostics/duplicate_label.emel	-	check	ok E3104	ok E3104	ok E3104	ok E3104	ok E3104	ok E3104
-diagnostics/duplicate_name.emel	-	check	ok E2103	ok E2103	ok E2103	ok E2103	ok E2103	ok E2103
-diagnostics/empty_hex.emel	-	check	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102
-diagnostics/escape_unknown.emel	-	check	ok E1007	ok E1007	ok E1007	ok E1007	ok E1007	ok E1007
-diagnostics/function_equality.emel	-	check	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302
-diagnostics/heterogeneous_list.emel	-	check	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001
-diagnostics/hex_overflow.emel	-	check	ok E3004	ok E3004	ok E3004	ok E3004	ok E3004	ok E3004
-diagnostics/host_handler.emel	-	check	ok E4003	ok E4003	ok E4003	ok E4003	ok E4003	ok E4003
-diagnostics/incomplete_guard.emel	-	check	ok E3102	ok E3102	ok E3102	ok E3102	ok E3102	ok E3102
-diagnostics/incomplete_option.emel	-	check	ok E3102	ok E3102	ok E3102	ok E3102	ok E3102	ok E3102
-diagnostics/invalid_arithmetic.emel	-	check	ok E3003	ok E3003	ok E3003	ok E3003	ok E3003	ok E3003
-diagnostics/invalid_codepoint.emel	-	check	ok E1008	ok E1008	ok E1008	ok E1008	ok E1008	ok E1008
-diagnostics/invalid_name.emel	-	check	ok E1003,E1101	ok E1003,E1101	ok E1003,E1101	ok E1003,E1101	ok E1003,E1101	ok E1003,E1101
-diagnostics/leaking_capability.emel	-	check	ok E4405	ok E4405	ok E4405	ok E4405	ok E4405	ok E4405
-diagnostics/legacy_lambda.emel	-	check	ok E1405	ok E1405	ok E1405	ok E1405	ok E1405	ok E1405
-diagnostics/loop_as_value.emel	-	check	ok E3112	ok E3112	ok E3112	ok E3112	ok E3112	ok E3112
-diagnostics/loop_duplicate.emel	-	check	ok E3104	ok E3104	ok E3104	ok E3104	ok E3104	ok E3104
-diagnostics/loop_not_tail.emel	-	check	ok E3111	ok E3111	ok E3111	ok E3111	ok E3111	ok E3111
-diagnostics/main_value.emel	-	check	ok W3001	ok W3001	ok W3001	ok W3001	ok W3001	ok W3001
-diagnostics/min_as_literal.emel	-	check	ok E3004	ok E3004	ok E3004	ok E3004	ok E3004	ok E3004
-diagnostics/missing_fraction.emel	-	check	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102
-diagnostics/missing_trait_method.emel	-	check	ok E3301	ok E3301	ok E3301	ok E3301	ok E3301	ok E3301
-diagnostics/mixed_arithmetic.emel	-	check	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001
-diagnostics/negate_unsigned.emel	-	check	ok E3003	ok E3003	ok E3003	ok E3003	ok E3003	ok E3003
-diagnostics/no_external.emel	-	check	ok E1204	ok E1204	ok E1204	ok E1204	ok E1204	ok E1204
-diagnostics/nonexistent_member.emel	-	check	ok E2102	ok E2102	ok E2102	ok E2102	ok E2102	ok E2102
-diagnostics/operation_uses.emel	-	check	ok E1211	ok E1211	ok E1211	ok E1211	ok E1211	ok E1211
-diagnostics/ordinary_failure.emel	-	check	ok E3202	ok E3202	ok E3202	ok E3202	ok E3202	ok E3202
-diagnostics/pattern_fields.emel	-	check	ok E3105	ok E3105	ok E3105	ok E3105	ok E3105	ok E3105
-diagnostics/pattern_interpolation.emel	-	check	ok E1105,E3001	ok E1105,E3001	ok E1105,E3001	ok E1105,E3001	ok E1105,E3001	ok E1105,E3001
-diagnostics/pattern_refutable.emel	-	check	ok E3108	ok E3108	ok E3108	ok E3108	ok E3108	ok E3108
-diagnostics/positional_after_named.emel	-	check	ok E1107,E3101	ok E1107,E3101	ok E1107,E3101	ok E1107,E3101	ok E1107,E3101	ok E1107,E3101
-diagnostics/recursive_type.emel	-	check	ok E3002	ok E3002	ok E3002	ok E3002	ok E3002	ok E3002
-diagnostics/redundant_branch.emel	-	check	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101
-diagnostics/repeat_effect.emel	-	check	ok E4012	ok E4012	ok E4012	ok E4012	ok E4012	ok E4012
-diagnostics/spread_order.emel	-	check	ok E1104	ok E1104	ok E1104	ok E1104	ok E1104	ok E1104
-diagnostics/string_unterminated.emel	-	check	ok E1001	ok E1001	ok E1001	ok E1001	ok E1001	ok E1001
-diagnostics/surrogate.emel	-	check	ok E1008	ok E1008	ok E1008	ok E1008	ok E1008	ok E1008
-diagnostics/tuple_single.emel	-	check	ok E1103	ok E1103	ok E1103	ok E1103	ok E1103	ok E1103
-diagnostics/tuple_type_single.emel	-	check	ok E1103	ok E1103	ok E1103	ok E1103	ok E1103	ok E1103
-diagnostics/two_statements.emel	-	check	ok E1109	ok E1109	ok E1109	ok E1109	ok E1109	ok E1109
-diagnostics/type_arity.emel	-	check	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101
-diagnostics/undeclared_failure.emel	-	check	ok E3201	ok E3201	ok E3201	ok E3201	ok E3201	ok E3201
-diagnostics/undefined.emel	-	check	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101
-diagnostics/unhandled_effect.emel	-	check	ok E4301	ok E4301	ok E4301	ok E4301	ok E4301	ok E4301
-diagnostics/unknown_field.emel	-	check	ok E3106	ok E3106	ok E3106	ok E3106	ok E3106	ok E3106
-diagnostics/unknown_receiver.emel	-	check	ok E3005	ok E3005	ok E3005	ok E3005	ok E3005	ok E3005
-diagnostics/unsigned_overflow.emel	-	check	ok E3004	ok E3004	ok E3004	ok E3004	ok E3004	ok E3004
-diagnostics/untyped_argument.emel	-	check	ok E3006	ok E3006	ok E3006	ok E3006	ok E3006	ok E3006
-diagnostics/unused_derive.emel	-	check	ok W3301	ok W3301	ok W3301	ok W3301	ok W3301	ok W3301
-diagnostics/uppercase_prefix.emel	-	check	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102
-diagnostics/wrong_label.emel	-	check	ok E3103	ok E3103	ok E3103	ok E3103	ok E3103	ok E3103
-diagnostics/wrong_return.emel	-	check	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001
-language/array_before.emel	-	check	ok	ok	ok	ok	ok	ok
-language/array_before.emel	-	js	ok	ok	ok	ok	ok	ok
-language/array_before.emel	-	wasm	ok	ok	ok	ok	ok	ok
-language/array_before.emel	-	native	ok	ok	ok	ok	ok	ok
-language/array_guard.emel	-	check	ok	ok	ok	ok	ok	ok
-language/array_guard.emel	-	js	ok	ok	ok	ok	ok	ok
-language/array_guard.emel	-	wasm	ok	ok	ok	ok	ok	ok
-language/array_guard.emel	-	native	ok	ok	ok	ok	ok	ok
-language/bytes.emel	-	check	ok	ok	ok	ok	ok	ok
-language/bytes.emel	-	js	ok	ok	ok	ok	ok	ok
-language/bytes.emel	-	wasm	ok	ok	ok	ok	ok	ok
-language/bytes.emel	-	native	ok	ok	ok	ok	ok	ok
-language/calendar.emel	-	check	ok	ok	ok	ok	ok	ok
-language/calendar.emel	-	js	ok	ok	ok	ok	ok	ok
-language/calendar.emel	-	wasm	ok	ok	ok	ok	ok	ok
-language/calendar.emel	-	native	ok	ok	ok	ok	ok	ok
-language/collections.emel	-	check	ok	ok	ok	ok	ok	ok
-language/collections.emel	-	js	ok	ok	ok	ok	ok	ok
-language/collections.emel	-	wasm	ok	ok	ok	ok	ok	ok
-language/collections.emel	-	native	ok	ok	ok	ok	ok	ok
-language/ensure.emel	-	check	n/a	n/a	ok	ok	ok	ok
-language/ensure.emel	-	js	n/a	n/a	ok	ok	ok	ok
-language/ensure.emel	-	wasm	n/a	n/a	ok	ok	ok	ok
-language/ensure.emel	-	native	n/a	n/a	ok	ok	ok	ok
-language/failures.emel	-	check	ok	ok	ok	ok	ok	ok
-language/failures.emel	-	js	ok	ok	ok	ok	ok	ok
-language/failures.emel	-	wasm	ok	ok	ok	ok	ok	ok
-language/failures.emel	-	native	ok	ok	ok	ok	ok	ok
-language/functions.emel	-	check	ok	ok	ok	ok	ok	ok
-language/functions.emel	-	js	ok	ok	ok	ok	ok	ok
-language/functions.emel	-	wasm	ok	ok	ok	ok	ok	ok
-language/functions.emel	-	native	ok	ok	ok	ok	ok	ok
-language/handlers.emel	-	check	ok	ok	ok	ok	ok	ok
-language/handlers.emel	-	js	ok	ok	ok	ok	ok	ok
-language/handlers.emel	-	wasm	ok	ok	ok	ok	ok	ok
-language/handlers.emel	-	native	ok	ok	ok	ok	ok	ok
-language/integers.emel	-	check	ok	ok	ok	ok	ok	ok
-language/integers.emel	-	js	ok	ok	ok	ok	ok	ok
-language/integers.emel	-	wasm	ok	ok	ok	ok	ok	ok
-language/integers.emel	-	native	ok	ok	ok	ok	ok	ok
-language/json.emel	-	check	ok	ok	ok	ok	ok	ok
-language/json.emel	-	js	ok	ok	ok	ok	ok	ok
-language/json.emel	-	wasm	ok	ok	ok	ok	ok	ok
-language/json.emel	-	native	ok	ok	ok	ok	ok	ok
-language/logic.emel	-	check	ok	ok	ok	ok	ok	ok
-language/logic.emel	-	js	ok	ok	ok	ok	ok	ok
-language/logic.emel	-	wasm	ok	ok	ok	ok	ok	ok
-language/logic.emel	-	native	ok	ok	ok	ok	ok	ok
-language/loops.emel	-	check	ok	ok	ok	ok	ok	ok
-language/loops.emel	-	js	ok	ok	ok	ok	ok	ok
-language/loops.emel	-	wasm	ok	ok	ok	ok	ok	ok
-language/loops.emel	-	native	ok	ok	ok	ok	ok	ok
-language/maps.emel	-	check	ok	ok	ok	ok	ok	ok
-language/maps.emel	-	js	ok	ok	ok	ok	ok	ok
-language/maps.emel	-	wasm	ok	ok	ok	ok	ok	ok
-language/maps.emel	-	native	ok	ok	ok	ok	ok	ok
-language/markup.emelx	-	check	n/a	n/a	ok	ok	ok	ok
-language/markup.emelx	-	js	n/a	n/a	ok	ok	ok	ok
-language/markup.emelx	-	wasm	n/a	n/a	ok	ok	ok	ok
-language/markup.emelx	-	native	n/a	n/a	ok	ok	ok	ok
-language/numbers.emel	-	check	ok	ok	ok	ok	ok	ok
-language/numbers.emel	-	js	ok	ok	ok	ok	ok	ok
-language/numbers.emel	-	wasm	ok	ok	ok	ok	ok	ok
-language/numbers.emel	-	native	ok	ok	ok	ok	ok	ok
-language/options.emel	-	check	ok	ok	ok	ok	ok	ok
-language/options.emel	-	js	ok	ok	ok	ok	ok	ok
-language/options.emel	-	wasm	ok	ok	ok	ok	ok	ok
-language/options.emel	-	native	ok	ok	ok	ok	ok	ok
-language/patterns.emel	-	check	ok	ok	ok	ok	ok	ok
-language/patterns.emel	-	js	ok	ok	ok	ok	ok	ok
-language/patterns.emel	-	wasm	ok	ok	ok	ok	ok	ok
-language/patterns.emel	-	native	ok	ok	ok	ok	ok	ok
-language/phantom_array.emel	-	check	ok	ok	ok	ok	ok	ok
-language/phantom_array.emel	-	js	ok	ok	ok	ok	ok	ok
-language/phantom_array.emel	-	wasm	ok	ok	ok	ok	ok	ok
-language/phantom_array.emel	-	native	ok	ok	ok	ok	ok	ok
-language/propagation.emel	-	check	ok	ok	ok	ok	ok	ok
-language/propagation.emel	-	js	ok	ok	ok	ok	ok	ok
-language/propagation.emel	-	wasm	ok	ok	ok	ok	ok	ok
-language/propagation.emel	-	native	ok	ok	ok	ok	ok	ok
-language/release_trace.emel	-	check	n/a	n/a	ok	ok	ok	ok
-language/release_trace.emel	-	js	n/a	n/a	ok	ok	ok	ok
-language/release_trace.emel	-	wasm	n/a	n/a	ok	ok	ok	ok
-language/release_trace.emel	-	native	n/a	n/a	ok	ok	ok	ok
-language/reset_typed.emel	-	check	n/a	n/a	ok	ok	ok	ok
-language/reset_typed.emel	-	js	n/a	n/a	ok	ok	ok	ok
-language/reset_typed.emel	-	wasm	n/a	n/a	ok	ok	ok	ok
-language/reset_typed.emel	-	native	n/a	n/a	ok	ok	ok	ok
-language/shifts.emel	-	check	ok	ok	ok	ok	ok	ok
-language/shifts.emel	-	js	ok	ok	ok	ok	ok	ok
-language/shifts.emel	-	wasm	ok	ok	ok	ok	ok	ok
-language/shifts.emel	-	native	ok	ok	ok	ok	ok	ok
-language/state.emel	-	check	n/a	n/a	ok	ok	ok	ok
-language/state.emel	-	js	n/a	n/a	ok	ok	ok	ok
-language/state.emel	-	wasm	n/a	n/a	ok	ok	ok	ok
-language/state.emel	-	native	n/a	n/a	ok	ok	ok	ok
-language/state_029.emel	-	check	ok	ok	n/a	n/a	n/a	n/a
-language/state_029.emel	-	js	ok	ok	n/a	n/a	n/a	n/a
-language/state_029.emel	-	wasm	ok	ok	n/a	n/a	n/a	n/a
-language/state_029.emel	-	native	ok	ok	n/a	n/a	n/a	n/a
-language/stream.emel	-	check	n/a	n/a	ok	ok	ok	ok
-language/stream.emel	-	js	n/a	n/a	ok	ok	ok	ok
-language/stream.emel	-	wasm	n/a	n/a	ok	ok	ok	ok
-language/stream.emel	-	native	n/a	n/a	ok	ok	ok	ok
-language/tasks.emel	-	check	n/a	n/a	ok	ok	ok	ok
-language/tasks.emel	-	js	n/a	n/a	ok	ok	ok	ok
-language/tasks.emel	-	wasm	n/a	n/a	ok	ok	ok	ok
-language/tasks.emel	-	native	n/a	n/a	ok	ok	ok	ok
-language/tasks_029.emel	-	check	ok	ok	n/a	n/a	n/a	n/a
-language/tasks_029.emel	-	js	ok	ok	n/a	n/a	n/a	n/a
-language/tasks_029.emel	-	wasm	ok	ok	n/a	n/a	n/a	n/a
-language/tasks_029.emel	-	native	ok	ok	n/a	n/a	n/a	n/a
-language/text.emel	-	check	ok	ok	ok	ok	ok	ok
-language/text.emel	-	js	ok	ok	ok	ok	ok	ok
-language/text.emel	-	wasm	ok	ok	ok	ok	ok	ok
-language/text.emel	-	native	ok	ok	ok	ok	ok	ok
-language/traits.emel	-	check	ok	ok	ok	ok	ok	ok
-language/traits.emel	-	js	ok	ok	ok	ok	ok	ok
-language/traits.emel	-	wasm	ok	ok	ok	ok	ok	ok
-language/traits.emel	-	native	ok	ok	ok	ok	ok	ok
-language/unicode.emel	-	check	ok	ok	ok	ok	ok	ok
-language/unicode.emel	-	js	ok	ok	ok	ok	ok	ok
-language/unicode.emel	-	wasm	ok	ok	ok	ok	ok	ok
-language/unicode.emel	-	native	ok	ok	ok	ok	ok	ok
-language/unsigned.emel	-	check	ok	ok	ok	ok	ok	ok
-language/unsigned.emel	-	js	ok	ok	ok	ok	ok	ok
-language/unsigned.emel	-	wasm	ok	ok	ok	ok	ok	ok
-language/unsigned.emel	-	native	ok	ok	ok	ok	ok	ok
-regressions/alias_independent.emel	1644	check	fail(1) E4107	fail(1) E4107	fail(1) E4107	fail(1) E4107	fail(1) E4107	fail(1) E4107
-regressions/alias_independent.emel	1644	js	blocked	blocked	blocked	blocked	blocked	blocked
-regressions/alias_independent.emel	1644	wasm	blocked	blocked	blocked	blocked	blocked	blocked
-regressions/alias_independent.emel	1644	native	blocked	blocked	blocked	blocked	blocked	blocked
-regressions/alias_missing_type.emel	1650	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
-regressions/alias_repeat.emel	1644	check	fail(1) E4107	fail(1) E4107	fail(1) E4107	fail(1) E4107	fail(1) E4107	fail(1) E4107
-regressions/alias_repeat.emel	1644	js	blocked	blocked	blocked	blocked	blocked	blocked
-regressions/alias_repeat.emel	1644	wasm	blocked	blocked	blocked	blocked	blocked	blocked
-regressions/alias_repeat.emel	1644	native	blocked	blocked	blocked	blocked	blocked	blocked
-regressions/alias_untyped_used.emel	1650	check	fail(1) E4008,E4008	fail(1) E4008,E4008	fail(1) E4008,E4008	fail(1) E4008,E4008	fail(1) E4008,E4008	fail(1) E4008,E4008
-regressions/alias_wrong_count.emel	1650	check	fail(1) E3101,E3101	fail(1) E3101,E3101	fail(1) E3101,E3101	fail(1) E3101,E3101	fail(1) E3101,E3101	fail(1) E3101,E3101
-regressions/blank_display.emel	1647	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
-regressions/blank_eq.emel	1647	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
-regressions/blank_ord.emel	1647	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
-regressions/const_fn.emel	1643	check	ok	ok	ok	ok	ok	ok
-regressions/const_fn.emel	1643	js	ok	fail(101)	ok	fail(101)	ok	fail(101)
-regressions/const_fn.emel	1643	wasm	ok	fail(101)	ok	fail(101)	ok	fail(101)
-regressions/const_fn.emel	1643	native	ok	fail(101)	ok	fail(101)	ok	fail(101)
-regressions/const_length.emel	1643	check	ok	ok	ok	ok	ok	ok
-regressions/const_length.emel	1643	js	ok	fail(101)	ok	fail(101)	ok	fail(101)
-regressions/const_length.emel	1643	wasm	ok	fail(101)	ok	fail(101)	ok	fail(101)
-regressions/const_length.emel	1643	native	ok	fail(101)	ok	fail(101)	ok	fail(101)
-regressions/const_loop.emel	1643	check	ok	ok	ok	ok	ok	ok
-regressions/const_loop.emel	1643	js	ok	fail(101)	ok	fail(101)	ok	fail(101)
-regressions/const_loop.emel	1643	wasm	ok	fail(101)	ok	fail(101)	ok	fail(101)
-regressions/const_loop.emel	1643	native	ok	fail(101)	ok	fail(101)	ok	fail(101)
-regressions/constant_callback.emel	1658	check	ok	ok	ok	ok	ok	ok
-regressions/constant_callback.emel	1658	js	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/constant_callback.emel	1658	wasm	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/constant_callback.emel	1658	native	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/constant_direct.emel	1658	check	ok	ok	ok	ok	ok	ok
-regressions/constant_direct.emel	1658	js	fail(1)	fail(101)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/constant_direct.emel	1658	wasm	fail(1)	fail(101)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/constant_direct.emel	1658	native	fail(1)	fail(101)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/direct.emel	1634	check	ok	ok	ok	ok	ok	ok
-regressions/direct.emel	1634	js	ok	ok	ok	fail(101)	ok	fail(101)
-regressions/direct.emel	1634	wasm	ok	ok	fail(1)	fail(101)	fail(1)	fail(101)
-regressions/direct.emel	1634	native	ok	ok	fail(1)	fail(101)	fail(1)	fail(101)
-regressions/double_init_unresolved.emel	1657	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
-regressions/double_release.emel	1657	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
-regressions/eager_and.emel	1655	check	ok	ok	ok	ok	ok	ok
-regressions/eager_and.emel	1655	js	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/eager_and.emel	1655	wasm	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/eager_and.emel	1655	native	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/eager_any.emel	1655	check	ok	ok	ok	ok	ok	ok
-regressions/eager_any.emel	1655	js	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/eager_any.emel	1655	wasm	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/eager_any.emel	1655	native	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/eager_or.emel	1655	check	ok	ok	ok	ok	ok	ok
-regressions/eager_or.emel	1655	js	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/eager_or.emel	1655	wasm	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/eager_or.emel	1655	native	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/eager_side.emel	1655	check	n/a	n/a	ok	ok	ok	ok
-regressions/eager_side.emel	1655	js	n/a	n/a	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/eager_side.emel	1655	wasm	n/a	n/a	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/eager_side.emel	1655	native	n/a	n/a	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/enum_comment.emel	1652	check	ok	ok	ok	ok	ok	ok
-regressions/enum_comment.emel	1652	fmt	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/eq_bad.emel	1645	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
-regressions/eq_order.emel	1636	check	ok	ok	ok	ok	ok	ok
-regressions/eq_order.emel	1636	js	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)
-regressions/eq_order.emel	1636	wasm	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)
-regressions/eq_order.emel	1636	native	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)
-regressions/eq_order_ne.emel	1636	check	ok	ok	ok	ok	ok	ok
-regressions/eq_order_ne.emel	1636	js	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)
-regressions/eq_order_ne.emel	1636	wasm	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)
-regressions/eq_order_ne.emel	1636	native	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)
-regressions/generic_const_length.emel	1643	check	ok	ok	ok	ok	ok	ok
-regressions/generic_const_length.emel	1643	js	ok	fail(101)	ok	fail(101)	ok	fail(101)
-regressions/generic_const_length.emel	1643	wasm	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)
-regressions/generic_const_length.emel	1643	native	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)
-regressions/host_wasm.emel	1659	check	ok	ok	ok	ok	ok	ok
-regressions/host_wasm.emel	1659	js	ok	ok	ok	ok	ok	ok
-regressions/host_wasm.emel	1659	wasm	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/host_wasm.emel	1659	native	ok	ok	ok	ok	ok	ok
-regressions/lambda_empty.emel	1653	check	ok	ok	ok	ok	ok	ok
-regressions/lambda_empty.emel	1653	fmt	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
-regressions/lambda_old.emel	1653	check	ok E1405	ok E1405	ok E1405	ok E1405	ok E1405	ok E1405
-regressions/lambda_old.emel	1653	fmt	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/logical.emel	1635	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
-regressions/logical_empty.emel	1635	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
-regressions/logical_guard.emel	1635	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
-regressions/logical_or.emel	1635	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
-regressions/logical_redundant.emel	1635	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
-regressions/loop_cap.emel	1639	check	ok	ok	ok	ok	ok	ok
-regressions/loop_cap.emel	1639	js	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/loop_cap.emel	1639	wasm	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/loop_cap.emel	1639	native	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/member_excess.emel	1651	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
-regressions/member_observable.emel	1651	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
-regressions/missing_ord.emel	1645	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
-regressions/missing_show.emel	1645	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
-regressions/number_exponent.emel	1407	check	ok	ok	ok	ok	ok	ok
-regressions/number_exponent.emel	1407	js	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/number_exponent.emel	1407	wasm	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/number_exponent.emel	1407	native	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/number_input.emel	1448	check	ok	ok	ok	ok	ok	ok
-regressions/number_input.emel	1448	js	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/number_input.emel	1448	wasm	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/number_input.emel	1448	native	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/pair_value.emel	1637	check	ok	ok	ok	ok	ok	ok
-regressions/pair_value.emel	1637	js	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)
-regressions/pair_value.emel	1637	wasm	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)
-regressions/pair_value.emel	1637	native	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)
-regressions/pattern_block.emel	1642	check	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005
-regressions/pattern_block.emel	1642	js	blocked	blocked	blocked	blocked	blocked	blocked
-regressions/pattern_block.emel	1642	wasm	blocked	blocked	blocked	blocked	blocked	blocked
-regressions/pattern_block.emel	1642	native	blocked	blocked	blocked	blocked	blocked	blocked
-regressions/pattern_loop.emel	1642	check	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005
-regressions/pattern_loop.emel	1642	js	blocked	blocked	blocked	blocked	blocked	blocked
-regressions/pattern_loop.emel	1642	wasm	blocked	blocked	blocked	blocked	blocked	blocked
-regressions/pattern_loop.emel	1642	native	blocked	blocked	blocked	blocked	blocked	blocked
-regressions/phantom_dbg_route.emel	1660	check	ok	ok	ok	ok	ok	ok
-regressions/phantom_dbg_route.emel	1660	js	ok	ok	ok	ok	ok	ok
-regressions/phantom_dbg_route.emel	1660	wasm	ok	ok	ok	ok	ok	ok
-regressions/phantom_dbg_route.emel	1660	native	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/phantom_fold_int.emel	1660	check	ok	ok	ok	ok	ok	ok
-regressions/phantom_fold_int.emel	1660	js	ok	ok	ok	ok	ok	ok
-regressions/phantom_fold_int.emel	1660	wasm	ok	ok	ok	ok	ok	ok
-regressions/phantom_fold_int.emel	1660	native	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/phantom_nested.emel	1660	check	ok	ok	ok	ok	ok	ok
-regressions/phantom_nested.emel	1660	js	ok	ok	ok	ok	ok	ok
-regressions/phantom_nested.emel	1660	wasm	ok	ok	ok	ok	ok	ok
-regressions/phantom_nested.emel	1660	native	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/plain_loop.emel	1642	check	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005
-regressions/plain_loop.emel	1642	js	blocked	blocked	blocked	blocked	blocked	blocked
-regressions/plain_loop.emel	1642	wasm	blocked	blocked	blocked	blocked	blocked	blocked
-regressions/plain_loop.emel	1642	native	blocked	blocked	blocked	blocked	blocked	blocked
-regressions/retained_eq.emel	1645	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
-regressions/scope_alias.emel	1650	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
-regressions/self_cap.emel	1640	check	ok	ok	ok	ok	ok	ok
-regressions/self_cap.emel	1640	js	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)
-regressions/self_cap.emel	1640	wasm	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)
-regressions/self_cap.emel	1640	native	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)
-regressions/self_cap_used.emel	1640	check	ok	ok	ok	ok	ok	ok
-regressions/self_cap_used.emel	1640	js	ok	fail(101)	ok	fail(101)	ok	fail(101)
-regressions/self_cap_used.emel	1640	wasm	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)
-regressions/self_cap_used.emel	1640	native	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)
-regressions/self_local.emel	1639	check	ok	ok	ok	ok	ok	ok
-regressions/self_local.emel	1639	js	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/self_local.emel	1639	wasm	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/self_local.emel	1639	native	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/shape_text.emel	1656	check	fail(1) E3103,E3103	fail(1) E3103,E3103	fail(1) E3103,E3103	fail(1) E3103,E3103	fail(1) E3103,E3103	fail(1) E3103,E3103
-regressions/shape_text.emel	1656	js	blocked	blocked	blocked	blocked	blocked	blocked
-regressions/shape_text.emel	1656	wasm	blocked	blocked	blocked	blocked	blocked	blocked
-regressions/shape_text.emel	1656	native	blocked	blocked	blocked	blocked	blocked	blocked
-regressions/simple_rec.emel	1646	check	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001
-regressions/simple_rec.emel	1646	js	blocked	blocked	blocked	blocked	blocked	blocked
-regressions/simple_rec.emel	1646	wasm	blocked	blocked	blocked	blocked	blocked	blocked
-regressions/simple_rec.emel	1646	native	blocked	blocked	blocked	blocked	blocked	blocked
-regressions/simple_rec_non_tail.emel	1646	check	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001
-regressions/simple_rec_non_tail.emel	1646	js	blocked	blocked	blocked	blocked	blocked	blocked
-regressions/simple_rec_non_tail.emel	1646	wasm	blocked	blocked	blocked	blocked	blocked	blocked
-regressions/simple_rec_non_tail.emel	1646	native	blocked	blocked	blocked	blocked	blocked	blocked
-regressions/subject.emel	1634	check	ok	ok	ok	ok	ok	ok
-regressions/subject.emel	1634	js	ok	ok	ok	fail(101)	ok	fail(101)
-regressions/subject.emel	1634	wasm	ok	ok	fail(1)	fail(101)	fail(1)	fail(101)
-regressions/subject.emel	1634	native	ok	ok	fail(1)	fail(101)	fail(1)	fail(101)
-regressions/unbound_fn.emel	1645	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
-regressions/unbound_show.emel	1645	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
-regressions/unresolved_json.emel	1649	check	ok	ok	ok	ok	ok	ok
-regressions/unresolved_json.emel	1649	js	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/unresolved_json.emel	1649	wasm	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/unresolved_json.emel	1649	native	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/unresolved_named.emel	1649	check	ok	ok	ok	ok	ok	ok
-regressions/unresolved_named.emel	1649	js	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/unresolved_named.emel	1649	wasm	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/unresolved_named.emel	1649	native	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/unresolved_pass.emel	1649	check	ok	ok	ok	ok	ok	ok
-regressions/unresolved_pass.emel	1649	js	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/unresolved_pass.emel	1649	wasm	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/unresolved_pass.emel	1649	native	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
-regressions/uses_comment.emel	1652	check	ok	ok	ok	ok	ok	ok
-regressions/uses_comment.emel	1652	fmt	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+file	issue	stage	stable-rel	stable-dev	issue-rel	issue-dev	main-rel	main-dev	report-rel	report-dev	next-rel	next-dev	next-rel-plain	next-dev-plain
+controls/alias_explicit.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/alias_explicit.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/alias_explicit.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/alias_explicit.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/alias_explicit_one.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/alias_independent_explicit.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/alias_independent_explicit.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/alias_independent_explicit.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/alias_independent_explicit.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/alias_int.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/alias_int.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/alias_int.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/alias_int.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/alias_once.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/alias_once.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/alias_once.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/alias_once.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/alias_untyped_once.emel	-	check	ok E4008	ok E4008	ok E4008	ok E4008	ok E4008	ok E4008	ok E4008	ok E4008	ok E4008	ok E4008	ok E4008	ok E4008
+controls/alias_wrong_once.emel	-	check	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101
+controls/array_idx.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/array_idx.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/array_idx.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/array_idx.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/array_literal.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/array_literal.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/array_literal.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/array_literal.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/array_outside.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/array_outside.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/array_outside.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/array_outside.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/blank_defaults.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/blank_defaults.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/blank_defaults.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/blank_defaults.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/blank_double.emel	-	check	ok E3301	ok E3301	ok E3301	ok E3301	ok E3301	ok E3301	ok E3301	ok E3301	ok E3301	ok E3301	ok E3301	ok E3301
+controls/catch_external.emel	-	check	ok E3202,W3201	ok E3202,W3201	ok E3202,W3201	ok E3202,W3201	ok E3202,W3201	ok E3202,W3201	ok E3202,W3201	ok E3202,W3201	ok E3202,W3201	ok E3202,W3201	ok E3202,W3201	ok E3202,W3201
+controls/catch_ok.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/catch_ok.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/catch_ok.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/catch_ok.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/column_ascii.emel	-	check	n/a	n/a	ok E3005,E4405	ok E3005,E4405	ok E3005,E4405	ok E3005,E4405	ok E3005,E4405	ok E3005,E4405	ok E3005,E4405	ok E3005,E4405	ok E3005,E4405	ok E3005,E4405
+controls/const_length_typed.emel	1335	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/const_length_typed.emel	1335	js	ok	fail(101)	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/const_length_typed.emel	1335	wasm	ok	fail(101)	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/const_length_typed.emel	1335	native	ok	fail(101)	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/const_simple.emel	1335	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/const_simple.emel	1335	js	ok	fail(101)	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/const_simple.emel	1335	wasm	ok	fail(101)	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/const_simple.emel	1335	native	ok	fail(101)	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/const_typed.emel	1335	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/const_typed.emel	1335	js	ok	fail(101)	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/const_typed.emel	1335	wasm	ok	fail(101)	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/const_typed.emel	1335	native	ok	fail(101)	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/constant_value.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/constant_value.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/constant_value.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/constant_value.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/demand_concrete_missing.emel	-	check	ok E4301	ok E4301	ok E4301	ok E4301	ok E4301	ok E4301	ok E4301	ok E4301	ok E4301	ok E4301	ok E4301	ok E4301
+controls/demand_direct.emel	-	check	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/demand_direct.emel	-	js	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/demand_direct.emel	-	wasm	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/demand_direct.emel	-	native	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/demand_int_fixed.emel	-	check	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/demand_int_fixed.emel	-	js	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/demand_int_fixed.emel	-	wasm	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/demand_int_fixed.emel	-	native	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/demand_label_fixed.emel	-	check	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/demand_label_fixed.emel	-	js	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/demand_label_fixed.emel	-	wasm	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/demand_label_fixed.emel	-	native	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/direct_eq.emel	-	check	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302
+controls/direct_ord.emel	-	check	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302
+controls/direct_show.emel	-	check	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302
+controls/eager_branch.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/eager_branch.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/eager_branch.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/eager_branch.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/eager_left.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/eager_left.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/eager_left.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/eager_left.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/eager_plain.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/eager_plain.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/eager_plain.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/eager_plain.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/enum_normal.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/enum_normal.emel	-	fmt	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/eq_barrier.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/eq_barrier.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/eq_barrier.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/eq_barrier.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/eq_custom.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/eq_custom.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/eq_custom.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/eq_custom.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/eq_explicit.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/eq_explicit.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/eq_explicit.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/eq_explicit.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/err_combo_partial.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/err_combo_wild.emel	-	check	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101
+controls/err_explicit_dup.emel	-	check	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101
+controls/err_explicit_guard.emel	-	check	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101
+controls/err_opaque_partial.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/err_opaque_wild.emel	-	check	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101
+controls/float_record_eq.emel	1388	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/float_record_eq.emel	1388	js	fail(1)	fail(1)	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/float_record_eq.emel	1388	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/float_record_eq.emel	1388	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/float_zero.emel	1171	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/float_zero.emel	1171	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/float_zero.emel	1171	wasm	fail(1)	fail(1)	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/float_zero.emel	1171	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/generic_fn_length.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/generic_fn_length.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/generic_fn_length.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/generic_fn_length.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/guard_upgrade.emel	-	check	ok W1401	ok W1401	ok W1401	ok W1401	ok E1406	ok E1406	ok E1406	ok E1406	ok E1406	ok E1406	ok E1406	ok E1406
+controls/guard_upgrade.emel	-	fmt	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/host_main.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/host_main.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/host_main.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/host_main.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/implsig_ok.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/implsig_ok.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/implsig_ok.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/implsig_ok.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/implsig_return.emel	-	check	ok E1210	ok E1210	ok E1210	ok E1210	ok E1210	ok E1210	ok E1210	ok E1210	ok E1210	ok E1210	ok E1210	ok E1210
+controls/init_bare.emel	-	check	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101
+controls/init_dead.emel	-	check	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101
+controls/init_good.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/init_wrong_free.emel	-	check	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101
+controls/interrupt_named.emel	-	check	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/interrupt_named.emel	-	js	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/interrupt_named.emel	-	wasm	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/interrupt_named.emel	-	native	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/interrupt_pre.emel	-	check	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/interrupt_pre.emel	-	js	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/interrupt_pre.emel	-	wasm	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/interrupt_pre.emel	-	native	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/json_integer.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/json_integer.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/json_integer.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/json_integer.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/json_never.emel	1512	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/json_never.emel	1512	js	fail(1)	fail(1)	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/json_never.emel	1512	wasm	fail(1)	fail(1)	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/json_never.emel	1512	native	fail(1)	fail(1)	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/json_typed.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/json_typed.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/json_typed.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/json_typed.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/lambda_normal.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/lambda_normal.emel	-	fmt	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/lambda_upgrade.emel	-	check	ok E1405	ok E1405	ok E1405	ok E1405	ok E1405	ok E1405	ok E1405	ok E1405	ok E1405	ok E1405	ok E1405	ok E1405
+controls/lambda_upgrade.emel	-	fmt	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/late_float_eq.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/late_float_eq.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/late_float_eq.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/late_float_eq.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/late_float_mul_typed.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/late_float_mul_typed.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/late_float_mul_typed.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/late_float_mul_typed.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/late_float_unary_typed.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/late_float_unary_typed.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/late_float_unary_typed.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/late_float_unary_typed.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/late_i64_mul_typed.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/late_i64_mul_typed.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/late_i64_mul_typed.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/late_i64_mul_typed.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/late_i64_unary_typed.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/late_i64_unary_typed.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/late_i64_unary_typed.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/late_i64_unary_typed.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/late_int_mul.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/late_int_mul.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/late_int_mul.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/late_int_mul.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/lazy_and.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/lazy_and.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/lazy_and.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/lazy_and.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/logical_complete.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/logical_complete.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/logical_complete.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/logical_complete.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/logical_redundant_typed.emel	-	check	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101
+controls/logical_typed.emel	-	check	ok E3102	ok E3102	ok E3102	ok E3102	ok E3102	ok E3102	ok E3102	ok E3102	ok E3102	ok E3102	ok E3102	ok E3102
+controls/logical_typo.emel	-	check	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001
+controls/member_cap_regular.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/member_cap_regular.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/member_cap_regular.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/member_cap_regular.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/member_observable_good.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/member_observable_good.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/member_observable_good.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/member_observable_good.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/member_regular.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/member_regular.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/member_regular.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/member_regular.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/mutual_rec.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/mutual_rec.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/mutual_rec.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/mutual_rec.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/mutual_rec_uses.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/mutual_rec_uses.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/mutual_rec_uses.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/mutual_rec_uses.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/named_never.emel	1512	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/named_never.emel	1512	js	fail(1)	fail(1)	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/named_never.emel	1512	wasm	fail(1)	fail(1)	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/named_never.emel	1512	native	fail(1)	fail(1)	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/named_typed.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/named_typed.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/named_typed.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/named_typed.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/number_state_typed.emel	-	check	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/number_state_typed.emel	-	js	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/number_state_typed.emel	-	wasm	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/number_state_typed.emel	-	native	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/number_valid.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/number_valid.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/number_valid.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/number_valid.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/opsig_ok.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/opsig_ok.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/opsig_ok.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/opsig_ok.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/opsig_param.emel	-	check	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001
+controls/pair_value_literal.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/pair_value_literal.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/pair_value_literal.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/pair_value_literal.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/pair_value_named.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/pair_value_named.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/pair_value_named.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/pair_value_named.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/partial_impl.emel	-	check	ok E3301	ok E3301	ok E3301	ok E3301	ok E3301	ok E3301	ok E3301	ok E3301	ok E3301	ok E3301	ok E3301	ok E3301
+controls/pattern_bind.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/pattern_bind.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/pattern_bind.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/pattern_bind.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/pattern_ordinary.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/pattern_ordinary.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/pattern_ordinary.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/pattern_ordinary.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/pause_before.emel	-	check	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/pause_before.emel	-	js	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/pause_before.emel	-	wasm	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/pause_before.emel	-	native	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/phantom.emel	1660	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/phantom.emel	1660	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/phantom.emel	1660	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/phantom.emel	1660	native	fail(1)	fail(1)	ok	ok	ok	ok	ok	ok	ok	ok	fail(1)	fail(1)
+controls/phantom_concrete.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/phantom_concrete.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/phantom_concrete.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/phantom_concrete.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/phantom_free.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/phantom_free.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/phantom_free.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/phantom_free.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/phantom_inner_param.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/phantom_inner_param.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/phantom_inner_param.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/phantom_inner_param.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/phantom_nested_plain.emel	1660	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/phantom_nested_plain.emel	1660	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/phantom_nested_plain.emel	1660	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/phantom_nested_plain.emel	1660	native	fail(1)	fail(1)	ok	ok	ok	ok	ok	ok	ok	ok	fail(1)	fail(1)
+controls/plain_handler_arg.emel	-	check	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101
+controls/qualify_explicit.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/qualify_own.emel	-	check	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101
+controls/qualify_short.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/row_fail_direct.emel	-	check	ok E3202	ok E3202	ok E3202	ok E3202	ok E3202	ok E3202	ok E3202	ok E3202	ok E3202	ok E3202	ok E3202	ok E3202
+controls/row_fail_error.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/row_fail_error.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/row_fail_error.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/row_fail_error.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/row_pure_direct.emel	-	check	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302
+controls/row_pure_good.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/row_pure_good.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/row_pure_good.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/row_pure_good.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/self_arg.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/self_arg.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/self_arg.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/self_arg.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/self_cap_concrete.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/self_cap_concrete.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/self_cap_concrete.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/self_cap_concrete.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/self_in_lambda.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/self_in_lambda.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/self_in_lambda.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/self_in_lambda.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/self_local_field.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/self_local_field.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/self_local_field.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/self_local_field.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/self_local_inline.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/self_local_inline.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/self_local_inline.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/self_local_inline.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/self_ref.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/self_ref.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/self_ref.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/self_ref.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/shape_named.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/shape_named.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/shape_named.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/shape_named.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/shape_positional.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/shape_positional.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/shape_positional.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/shape_positional.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/show_custom.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/show_custom.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/show_custom.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/show_custom.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/simple_rec_non_tail_uses.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/simple_rec_non_tail_uses.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/simple_rec_non_tail_uses.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/simple_rec_non_tail_uses.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/simple_rec_same.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/simple_rec_same.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/simple_rec_same.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/simple_rec_same.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/simple_rec_uses.emel	1235	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/simple_rec_uses.emel	1235	js	ok	fail(101)	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/simple_rec_uses.emel	1235	wasm	ok	fail(101)	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/simple_rec_uses.emel	1235	native	ok	fail(101)	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/single_init_unresolved.emel	-	check	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101
+controls/single_release_unresolved.emel	-	check	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101
+controls/subject_conditional.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/subject_conditional.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/subject_conditional.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/subject_conditional.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/subject_recovered.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/subject_recovered.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/subject_recovered.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/subject_recovered.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/typed_alias.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/unknown_good.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/unreachable_valid.emel	-	check	ok W3101,W3101	ok W3101,W3101	ok W3101,W3101	ok W3101,W3101	ok W3101,W3101	ok W3101,W3101	ok W3101,W3101	ok W3101,W3101	ok W3101,W3101	ok W3101,W3101	ok W3101,W3101	ok W3101,W3101
+controls/unresolved_direct_never.emel	1512	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/unresolved_direct_never.emel	1512	js	fail(1)	fail(1)	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/unresolved_direct_never.emel	1512	wasm	fail(1)	fail(1)	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/unresolved_direct_never.emel	1512	native	fail(1)	fail(1)	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/unresolved_unit.emel	-	check	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302
+controls/use_derive.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/use_derive.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/use_derive.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/use_derive.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/uses_fails.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/uses_normal.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/uses_normal.emel	-	fmt	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/uses_parameter.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/uses_unreferenced.emel	-	check	ok W3002	ok W3002	ok W3002	ok W3002	ok W3002	ok W3002	ok W3002	ok W3002	ok W3002	ok W3002	ok W3002	ok W3002
+controls/wait_bind.emel	-	check	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/wait_bind.emel	-	js	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/wait_bind.emel	-	wasm	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/wait_bind.emel	-	native	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/wait_direct.emel	-	check	n/a	n/a	ok E4303	ok E4303	ok E4303	ok E4303	ok E4303	ok E4303	ok E4303	ok E4303	ok E4303	ok E4303
+controls/wait_field.emel	-	check	n/a	n/a	ok E4303	ok E4303	ok E4303	ok E4303	ok E4303	ok E4303	ok E4303	ok E4303	ok E4303	ok E4303
+controls/wait_inline.emel	-	check	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/wait_inline.emel	-	js	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/wait_inline.emel	-	wasm	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/wait_inline.emel	-	native	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/wait_lambda_sync.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/wait_live_direct.emel	-	check	n/a	n/a	ok E4303	ok E4303	ok E4303	ok E4303	ok E4303	ok E4303	ok E4303	ok E4303	ok E4303	ok E4303
+controls/wait_pause.emel	-	check	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/wait_pause.emel	-	js	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/wait_pause.emel	-	wasm	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/wait_pause.emel	-	native	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/wrap_guard_clear.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/wrap_guard_clear.emel	-	fmt	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/wrap_pipeline_short.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/wrap_pipeline_short.emel	-	fmt	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/wrap_with_before.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+controls/wrap_with_before.emel	-	fmt	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+diagnostics/alias_as_value.emel	-	check	ok E4404	ok E4404	ok E4404	ok E4404	ok E4404	ok E4404	ok E4404	ok E4404	ok E4404	ok E4404	ok E4404	ok E4404
+diagnostics/ambiguous_handler.emel	-	check	ok E4107	ok E4107	ok E4107	ok E4107	ok E4107	ok E4107	ok E4107	ok E4107	ok E4107	ok E4107	ok E4107	ok E4107
+diagnostics/arg_count.emel	-	check	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101
+diagnostics/binary_invalid.emel	-	check	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102
+diagnostics/branch_types.emel	-	check	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001
+diagnostics/chained.emel	-	check	ok E1106,E3001	ok E1106,E3001	ok E1106,E3001	ok E1106,E3001	ok E1106,E3001	ok E1106,E3001	ok E1106,E3001	ok E1106,E3001	ok E1106,E3001	ok E1106,E3001	ok E1106,E3001	ok E1106,E3001
+diagnostics/duplicate_label.emel	-	check	ok E3104	ok E3104	ok E3104	ok E3104	ok E3104	ok E3104	ok E3104	ok E3104	ok E3104	ok E3104	ok E3104	ok E3104
+diagnostics/duplicate_name.emel	-	check	ok E2103	ok E2103	ok E2103	ok E2103	ok E2103	ok E2103	ok E2103	ok E2103	ok E2103	ok E2103	ok E2103	ok E2103
+diagnostics/empty_hex.emel	-	check	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102
+diagnostics/escape_unknown.emel	-	check	ok E1007	ok E1007	ok E1007	ok E1007	ok E1007	ok E1007	ok E1007	ok E1007	ok E1007	ok E1007	ok E1007	ok E1007
+diagnostics/float_match_constant.emel	-	check	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101
+diagnostics/float_match_zero.emel	-	check	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101
+diagnostics/function_equality.emel	-	check	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302	ok E3302
+diagnostics/guard_off_0.emel	-	check	n/a	n/a	ok E1109	ok E1109	ok E1109	ok E1109	ok E1109	ok E1109	ok E1109	ok E1109	ok E1109	ok E1109
+diagnostics/guard_off_1.emel	-	check	n/a	n/a	ok E1109	ok E1109	ok E1109	ok E1109	ok E1109	ok E1109	ok E1109	ok E1109	ok E1109	ok E1109
+diagnostics/guard_off_2.emel	-	check	n/a	n/a	ok E1109	ok E1109	ok E1109	ok E1109	ok E1109	ok E1109	ok E1109	ok E1109	ok E1109	ok E1109
+diagnostics/guard_off_3.emel	-	check	n/a	n/a	ok E1109	ok E1109	ok E1109	ok E1109	ok E1109	ok E1109	ok E1109	ok E1109	ok E1109	ok E1109
+diagnostics/heterogeneous_list.emel	-	check	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001
+diagnostics/hex_overflow.emel	-	check	ok E3004	ok E3004	ok E3004	ok E3004	ok E3004	ok E3004	ok E3004	ok E3004	ok E3004	ok E3004	ok E3004	ok E3004
+diagnostics/host_handler.emel	-	check	ok E4003	ok E4003	ok E4003	ok E4003	ok E4003	ok E4003	ok E4003	ok E4003	ok E4003	ok E4003	ok E4003	ok E4003
+diagnostics/incomplete_guard.emel	-	check	ok E3102	ok E3102	ok E3102	ok E3102	ok E3102	ok E3102	ok E3102	ok E3102	ok E3102	ok E3102	ok E3102	ok E3102
+diagnostics/incomplete_option.emel	-	check	ok E3102	ok E3102	ok E3102	ok E3102	ok E3102	ok E3102	ok E3102	ok E3102	ok E3102	ok E3102	ok E3102	ok E3102
+diagnostics/invalid_arithmetic.emel	-	check	ok E3003	ok E3003	ok E3003	ok E3003	ok E3003	ok E3003	ok E3003	ok E3003	ok E3003	ok E3003	ok E3003	ok E3003
+diagnostics/invalid_codepoint.emel	-	check	ok E1008	ok E1008	ok E1008	ok E1008	ok E1008	ok E1008	ok E1008	ok E1008	ok E1008	ok E1008	ok E1008	ok E1008
+diagnostics/invalid_name.emel	-	check	ok E1003,E1101	ok E1003,E1101	ok E1003,E1101	ok E1003,E1101	ok E1003,E1101	ok E1003,E1101	ok E1003,E1101	ok E1003,E1101	ok E1003,E1101	ok E1003,E1101	ok E1003,E1101	ok E1003,E1101
+diagnostics/key_async_fun.emel	-	check	ok E1101	ok E1101	ok E1101	ok E1101	ok E1101	ok E1101	ok E1101	ok E1101	ok E1101	ok E1101	ok E1101	ok E1101
+diagnostics/key_ensure_fun.emel	-	check	n/a	n/a	ok W1001	ok W1001	ok W1001	ok W1001	ok W1001	ok W1001	ok E1101	ok E1101	ok E1101	ok E1101
+diagnostics/key_finally_fun.emel	-	check	ok W1001	ok W1001	ok W1001	ok W1001	ok W1001	ok W1001	ok W1001	ok W1001	ok E1101	ok E1101	ok E1101	ok E1101
+diagnostics/key_instead_fun.emel	-	check	n/a	n/a	ok W1001	ok W1001	ok W1001	ok W1001	ok W1001	ok W1001	ok E1101	ok E1101	ok E1101	ok E1101
+diagnostics/key_return_fun.emel	-	check	ok E1101	ok E1101	ok E1101	ok E1101	ok E1101	ok E1101	ok E1101	ok E1101	ok E1101	ok E1101	ok E1101	ok E1101
+diagnostics/leaking_capability.emel	-	check	ok E4405	ok E4405	ok E4405	ok E4405	ok E4405	ok E4405	ok E4405	ok E4405	ok E4405	ok E4405	ok E4405	ok E4405
+diagnostics/legacy_lambda.emel	-	check	ok E1405	ok E1405	ok E1405	ok E1405	ok E1405	ok E1405	ok E1405	ok E1405	ok E1405	ok E1405	ok E1405	ok E1405
+diagnostics/loop_as_value.emel	-	check	ok E3112	ok E3112	ok E3112	ok E3112	ok E3112	ok E3112	ok E3112	ok E3112	ok E3112	ok E3112	ok E3112	ok E3112
+diagnostics/loop_duplicate.emel	-	check	ok E3104	ok E3104	ok E3104	ok E3104	ok E3104	ok E3104	ok E3104	ok E3104	ok E3104	ok E3104	ok E3104	ok E3104
+diagnostics/loop_not_tail.emel	-	check	ok E3111	ok E3111	ok E3111	ok E3111	ok E3111	ok E3111	ok E3111	ok E3111	ok E3111	ok E3111	ok E3111	ok E3111
+diagnostics/main_value.emel	-	check	ok W3001	ok W3001	ok W3001	ok W3001	ok W3001	ok W3001	ok W3001	ok W3001	ok W3001	ok W3001	ok W3001	ok W3001
+diagnostics/min_as_literal.emel	-	check	ok E3004	ok E3004	ok E3004	ok E3004	ok E3004	ok E3004	ok E3004	ok E3004	ok E3004	ok E3004	ok E3004	ok E3004
+diagnostics/missing_fraction.emel	-	check	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102
+diagnostics/missing_trait_method.emel	-	check	ok E3301	ok E3301	ok E3301	ok E3301	ok E3301	ok E3301	ok E3301	ok E3301	ok E3301	ok E3301	ok E3301	ok E3301
+diagnostics/mixed_arithmetic.emel	-	check	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001
+diagnostics/negate_unsigned.emel	-	check	ok E3003	ok E3003	ok E3003	ok E3003	ok E3003	ok E3003	ok E3003	ok E3003	ok E3003	ok E3003	ok E3003	ok E3003
+diagnostics/no_external.emel	-	check	ok E1204	ok E1204	ok E1204	ok E1204	ok E1204	ok E1204	ok E1204	ok E1204	ok E1204	ok E1204	ok E1204	ok E1204
+diagnostics/nonexistent_member.emel	-	check	ok E2102	ok E2102	ok E2102	ok E2102	ok E2102	ok E2102	ok E2102	ok E2102	ok E2102	ok E2102	ok E2102	ok E2102
+diagnostics/operation_uses.emel	-	check	ok E1211	ok E1211	ok E1211	ok E1211	ok E1211	ok E1211	ok E1211	ok E1211	ok E1211	ok E1211	ok E1211	ok E1211
+diagnostics/ordinary_failure.emel	-	check	ok E3202	ok E3202	ok E3202	ok E3202	ok E3202	ok E3202	ok E3202	ok E3202	ok E3202	ok E3202	ok E3202	ok E3202
+diagnostics/pattern_fields.emel	-	check	ok E3105	ok E3105	ok E3105	ok E3105	ok E3105	ok E3105	ok E3105	ok E3105	ok E3105	ok E3105	ok E3105	ok E3105
+diagnostics/pattern_interpolation.emel	-	check	ok E1105,E3001	ok E1105,E3001	ok E1105,E3001	ok E1105,E3001	ok E1105,E3001	ok E1105,E3001	ok E1105,E3001	ok E1105,E3001	ok E1105,E3001	ok E1105,E3001	ok E1105,E3001	ok E1105,E3001
+diagnostics/pattern_refutable.emel	-	check	ok E3108	ok E3108	ok E3108	ok E3108	ok E3108	ok E3108	ok E3108	ok E3108	ok E3108	ok E3108	ok E3108	ok E3108
+diagnostics/positional_after_named.emel	-	check	ok E1107,E3101	ok E1107,E3101	ok E1107,E3101	ok E1107,E3101	ok E1107,E3101	ok E1107,E3101	ok E1107,E3101	ok E1107,E3101	ok E1107,E3101	ok E1107,E3101	ok E1107,E3101	ok E1107,E3101
+diagnostics/recursive_type.emel	-	check	ok E3002	ok E3002	ok E3002	ok E3002	ok E3002	ok E3002	ok E3002	ok E3002	ok E3002	ok E3002	ok E3002	ok E3002
+diagnostics/redundant_branch.emel	-	check	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101	ok W3101
+diagnostics/repeat_effect.emel	-	check	ok E4012	ok E4012	ok E4012	ok E4012	ok E4012	ok E4012	ok E4012	ok E4012	ok E4012	ok E4012	ok E4012	ok E4012
+diagnostics/spread_order.emel	-	check	ok E1104	ok E1104	ok E1104	ok E1104	ok E1104	ok E1104	ok E1104	ok E1104	ok E1104	ok E1104	ok E1104	ok E1104
+diagnostics/string_unterminated.emel	-	check	ok E1001	ok E1001	ok E1001	ok E1001	ok E1001	ok E1001	ok E1001	ok E1001	ok E1001	ok E1001	ok E1001	ok E1001
+diagnostics/surrogate.emel	-	check	ok E1008	ok E1008	ok E1008	ok E1008	ok E1008	ok E1008	ok E1008	ok E1008	ok E1008	ok E1008	ok E1008	ok E1008
+diagnostics/tuple_single.emel	-	check	ok E1103	ok E1103	ok E1103	ok E1103	ok E1103	ok E1103	ok E1103	ok E1103	ok E1103	ok E1103	ok E1103	ok E1103
+diagnostics/tuple_type_single.emel	-	check	ok E1103	ok E1103	ok E1103	ok E1103	ok E1103	ok E1103	ok E1103	ok E1103	ok E1103	ok E1103	ok E1103	ok E1103
+diagnostics/two_statements.emel	-	check	ok E1109	ok E1109	ok E1109	ok E1109	ok E1109	ok E1109	ok E1109	ok E1109	ok E1109	ok E1109	ok E1109	ok E1109
+diagnostics/type_arity.emel	-	check	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101	ok E3101
+diagnostics/undeclared_failure.emel	-	check	ok E3201	ok E3201	ok E3201	ok E3201	ok E3201	ok E3201	ok E3201	ok E3201	ok E3201	ok E3201	ok E3201	ok E3201
+diagnostics/undefined.emel	-	check	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101	ok E2101
+diagnostics/unhandled_effect.emel	-	check	ok E4301	ok E4301	ok E4301	ok E4301	ok E4301	ok E4301	ok E4301	ok E4301	ok E4301	ok E4301	ok E4301	ok E4301
+diagnostics/unknown_field.emel	-	check	ok E3106	ok E3106	ok E3106	ok E3106	ok E3106	ok E3106	ok E3106	ok E3106	ok E3106	ok E3106	ok E3106	ok E3106
+diagnostics/unknown_receiver.emel	-	check	ok E3005	ok E3005	ok E3005	ok E3005	ok E3005	ok E3005	ok E3005	ok E3005	ok E3005	ok E3005	ok E3005	ok E3005
+diagnostics/unsigned_overflow.emel	-	check	ok E3004	ok E3004	ok E3004	ok E3004	ok E3004	ok E3004	ok E3004	ok E3004	ok E3004	ok E3004	ok E3004	ok E3004
+diagnostics/untyped_argument.emel	-	check	ok E3006	ok E3006	ok E3006	ok E3006	ok E3006	ok E3006	ok E3006	ok E3006	ok E3006	ok E3006	ok E3006	ok E3006
+diagnostics/unused_derive.emel	-	check	ok W3301	ok W3301	ok W3301	ok W3301	ok W3301	ok W3301	ok W3301	ok W3301	ok W3301	ok W3301	ok W3301	ok W3301
+diagnostics/uppercase_prefix.emel	-	check	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102	ok E1004,E1102
+diagnostics/wrong_label.emel	-	check	ok E3103	ok E3103	ok E3103	ok E3103	ok E3103	ok E3103	ok E3103	ok E3103	ok E3103	ok E3103	ok E3103	ok E3103
+diagnostics/wrong_return.emel	-	check	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001	ok E3001
+language/array_before.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/array_before.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/array_before.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/array_before.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/array_guard.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/array_guard.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/array_guard.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/array_guard.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/bytes.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/bytes.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/bytes.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/bytes.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/calendar.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/calendar.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/calendar.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/calendar.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/calendar_roundtrip.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/calendar_roundtrip.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/calendar_roundtrip.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/calendar_roundtrip.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/collections.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/collections.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/collections.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/collections.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/duration_detail.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/duration_detail.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/duration_detail.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/duration_detail.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/duration_limits.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/duration_limits.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/duration_limits.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/duration_limits.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/duration_roundtrip.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/duration_roundtrip.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/duration_roundtrip.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/duration_roundtrip.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/dynamic_absence.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/dynamic_absence.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/dynamic_absence.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/dynamic_absence.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/dynamic_paths.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/dynamic_paths.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/dynamic_paths.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/dynamic_paths.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/ensure.emel	-	check	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/ensure.emel	-	js	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/ensure.emel	-	wasm	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/ensure.emel	-	native	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/evaluation_trace.emel	-	check	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/evaluation_trace.emel	-	js	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/evaluation_trace.emel	-	wasm	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/evaluation_trace.emel	-	native	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/failures.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/failures.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/failures.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/failures.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/float_display.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/float_display.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/float_display.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/float_display.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/float_literal.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/float_literal.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/float_literal.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/float_literal.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/float_match_nan.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/float_match_nan.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/float_match_nan.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/float_match_nan.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/float_round_near.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/float_round_near.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/float_round_near.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/float_round_near.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/functions.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/functions.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/functions.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/functions.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/generator_limit.emel	-	check	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/generator_limit.emel	-	js	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/generator_limit.emel	-	wasm	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/generator_limit.emel	-	native	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/generator_resume.emel	-	check	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/generator_resume.emel	-	js	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/generator_resume.emel	-	wasm	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/generator_resume.emel	-	native	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/handlers.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/handlers.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/handlers.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/handlers.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/instants_exact.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/instants_exact.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/instants_exact.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/instants_exact.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/instants_limit.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/instants_limit.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/instants_limit.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/instants_limit.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/integers.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/integers.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/integers.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/integers.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/json.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/json.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/json.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/json.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/json_scalar.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/json_scalar.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/json_scalar.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/json_scalar.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/logic.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/logic.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/logic.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/logic.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/loops.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/loops.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/loops.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/loops.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/maps.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/maps.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/maps.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/maps.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/markup.emelx	-	check	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/markup.emelx	-	js	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/markup.emelx	-	wasm	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/markup.emelx	-	native	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/numbers.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/numbers.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/numbers.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/numbers.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/options.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/options.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/options.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/options.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/patterns.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/patterns.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/patterns.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/patterns.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/phantom_array.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/phantom_array.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/phantom_array.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/phantom_array.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	fail(1)	fail(1)
+language/propagation.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/propagation.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/propagation.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/propagation.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/queue_cancel.emel	-	check	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/queue_cancel.emel	-	js	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/queue_cancel.emel	-	wasm	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/queue_cancel.emel	-	native	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/queue_state.emel	-	check	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/queue_state.emel	-	js	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/queue_state.emel	-	wasm	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/queue_state.emel	-	native	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/release_trace.emel	-	check	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/release_trace.emel	-	js	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/release_trace.emel	-	wasm	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/release_trace.emel	-	native	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/reset_typed.emel	-	check	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/reset_typed.emel	-	js	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/reset_typed.emel	-	wasm	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/reset_typed.emel	-	native	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/semaphore_lifetime.emel	-	check	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/semaphore_lifetime.emel	-	js	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/semaphore_lifetime.emel	-	wasm	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/semaphore_lifetime.emel	-	native	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/shifts.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/shifts.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/shifts.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/shifts.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/state.emel	-	check	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/state.emel	-	js	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/state.emel	-	wasm	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/state.emel	-	native	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/state_029.emel	-	check	ok	ok	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a
+language/state_029.emel	-	js	ok	ok	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a
+language/state_029.emel	-	wasm	ok	ok	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a
+language/state_029.emel	-	native	ok	ok	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a
+language/stream.emel	-	check	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/stream.emel	-	js	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/stream.emel	-	wasm	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/stream.emel	-	native	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/string_compare.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/string_compare.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/string_compare.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/string_compare.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/string_space.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/string_space.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/string_space.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/string_space.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/tasks.emel	-	check	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/tasks.emel	-	js	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/tasks.emel	-	wasm	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/tasks.emel	-	native	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/tasks_029.emel	-	check	ok	ok	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a
+language/tasks_029.emel	-	js	ok	ok	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a
+language/tasks_029.emel	-	wasm	ok	ok	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a
+language/tasks_029.emel	-	native	ok	ok	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a	n/a
+language/text.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/text.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/text.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/text.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/traits.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/traits.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/traits.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/traits.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/unicode.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/unicode.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/unicode.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/unicode.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/unsigned.emel	-	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/unsigned.emel	-	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/unsigned.emel	-	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+language/unsigned.emel	-	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/alias_independent.emel	1644	check	fail(1) E4107	fail(1) E4107	fail(1) E4107	fail(1) E4107	fail(1) E4107	fail(1) E4107	fail(1) E4107	fail(1) E4107	fail(1) E4107	fail(1) E4107	fail(1) E4107	fail(1) E4107
+regressions/alias_independent.emel	1644	js	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/alias_independent.emel	1644	wasm	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/alias_independent.emel	1644	native	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/alias_missing_type.emel	1650	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/alias_repeat.emel	1644	check	fail(1) E4107	fail(1) E4107	fail(1) E4107	fail(1) E4107	fail(1) E4107	fail(1) E4107	fail(1) E4107	fail(1) E4107	fail(1) E4107	fail(1) E4107	fail(1) E4107	fail(1) E4107
+regressions/alias_repeat.emel	1644	js	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/alias_repeat.emel	1644	wasm	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/alias_repeat.emel	1644	native	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/alias_untyped_used.emel	1650	check	fail(1) E4008,E4008	fail(1) E4008,E4008	fail(1) E4008,E4008	fail(1) E4008,E4008	fail(1) E4008,E4008	fail(1) E4008,E4008	fail(1) E4008,E4008	fail(1) E4008,E4008	fail(1) E4008,E4008	fail(1) E4008,E4008	fail(1) E4008,E4008	fail(1) E4008,E4008
+regressions/alias_wrong_count.emel	1650	check	fail(1) E3101,E3101	fail(1) E3101,E3101	fail(1) E3101,E3101	fail(1) E3101,E3101	fail(1) E3101,E3101	fail(1) E3101,E3101	fail(1) E3101,E3101	fail(1) E3101,E3101	fail(1) E3101,E3101	fail(1) E3101,E3101	fail(1) E3101,E3101	fail(1) E3101,E3101
+regressions/array_checked.emel	1666	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/array_checked.emel	1666	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/array_checked.emel	1666	wasm	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	ok	ok
+regressions/array_checked.emel	1666	native	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	ok	ok
+regressions/array_small.emel	1666	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/array_small.emel	1666	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/array_small.emel	1666	wasm	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	ok	ok
+regressions/array_small.emel	1666	native	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	ok	ok
+regressions/bad_constructor_pattern.emel	1670	check	fail(1) E2101,W3101,W3101	fail(1) E2101,W3101,W3101	fail(1) E2101,W3101,W3101	fail(1) E2101,W3101,W3101	fail(1) E2101,W3101,W3101	fail(1) E2101,W3101,W3101	fail(1) E2101,W3101,W3101	fail(1) E2101,W3101,W3101	fail(1) E2101,W3101,W3101	fail(1) E2101,W3101,W3101	fail(1) E2101,W3101,W3101	fail(1) E2101,W3101,W3101
+regressions/blank_display.emel	1647	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/blank_eq.emel	1647	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/blank_ord.emel	1647	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/catch_local.emel	1667	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/catch_op.emel	1667	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/column_long.emel	1673	check	n/a	n/a	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)
+regressions/column_mixed.emel	1673	check	n/a	n/a	fail(1) E3005,E4405	fail(1) E3005,E4405	fail(1) E3005,E4405	fail(1) E3005,E4405	fail(1) E3005,E4405	fail(1) E3005,E4405	fail(1) E3005,E4405	fail(1) E3005,E4405	fail(1) E3005,E4405	fail(1) E3005,E4405
+regressions/column_short.emel	1673	check	n/a	n/a	fail(1) E3005,E4405	fail(1) E3005,E4405	fail(1) E3005,E4405	fail(1) E3005,E4405	fail(1) E3005,E4405	fail(1) E3005,E4405	fail(1) E3005,E4405	fail(1) E3005,E4405	fail(1) E3005,E4405	fail(1) E3005,E4405
+regressions/const_fn.emel	1643	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/const_fn.emel	1643	js	ok	fail(101)	ok	fail(101)	ok	fail(101)	ok	fail(101)	ok	fail(101)	ok	fail(101)
+regressions/const_fn.emel	1643	wasm	ok	fail(101)	ok	fail(101)	ok	fail(101)	ok	fail(101)	ok	fail(101)	fail(1)	fail(101)
+regressions/const_fn.emel	1643	native	ok	fail(101)	ok	fail(101)	ok	fail(101)	ok	fail(101)	ok	fail(101)	fail(1)	fail(101)
+regressions/const_length.emel	1643	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/const_length.emel	1643	js	ok	fail(101)	ok	fail(101)	ok	fail(101)	ok	fail(101)	ok	fail(101)	ok	fail(101)
+regressions/const_length.emel	1643	wasm	ok	fail(101)	ok	fail(101)	ok	fail(101)	ok	fail(101)	ok	fail(101)	fail(1)	fail(101)
+regressions/const_length.emel	1643	native	ok	fail(101)	ok	fail(101)	ok	fail(101)	ok	fail(101)	ok	fail(101)	fail(1)	fail(101)
+regressions/const_loop.emel	1643	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/const_loop.emel	1643	js	ok	fail(101)	ok	fail(101)	ok	fail(101)	ok	fail(101)	ok	fail(101)	ok	fail(101)
+regressions/const_loop.emel	1643	wasm	ok	fail(101)	ok	fail(101)	ok	fail(101)	ok	fail(101)	ok	fail(101)	fail(1)	fail(101)
+regressions/const_loop.emel	1643	native	ok	fail(101)	ok	fail(101)	ok	fail(101)	ok	fail(101)	ok	fail(101)	fail(1)	fail(101)
+regressions/constant_callback.emel	1658	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/constant_callback.emel	1658	js	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/constant_callback.emel	1658	wasm	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/constant_callback.emel	1658	native	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/constant_direct.emel	1658	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/constant_direct.emel	1658	js	fail(1)	fail(101)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/constant_direct.emel	1658	wasm	fail(1)	fail(101)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/constant_direct.emel	1658	native	fail(1)	fail(101)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/demand_bool.emel	1679	check	n/a	n/a	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301
+regressions/demand_bool.emel	1679	js	n/a	n/a	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/demand_bool.emel	1679	wasm	n/a	n/a	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/demand_bool.emel	1679	native	n/a	n/a	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/demand_int.emel	1679	check	n/a	n/a	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301
+regressions/demand_int.emel	1679	js	n/a	n/a	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/demand_int.emel	1679	wasm	n/a	n/a	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/demand_int.emel	1679	native	n/a	n/a	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/demand_label.emel	1679	check	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/demand_label.emel	1679	js	n/a	n/a	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/demand_label.emel	1679	wasm	n/a	n/a	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/demand_label.emel	1679	native	n/a	n/a	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/demand_missing.emel	1679	check	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)
+regressions/demand_typed.emel	1679	check	n/a	n/a	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301
+regressions/demand_typed.emel	1679	js	n/a	n/a	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/demand_typed.emel	1679	wasm	n/a	n/a	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/demand_typed.emel	1679	native	n/a	n/a	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/demand_unit.emel	1679	check	n/a	n/a	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301
+regressions/demand_unit.emel	1679	js	n/a	n/a	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/demand_unit.emel	1679	wasm	n/a	n/a	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/demand_unit.emel	1679	native	n/a	n/a	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/direct.emel	1634	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/direct.emel	1634	js	ok	ok	ok	fail(101)	ok	fail(101)	ok	fail(101)	ok	fail(101)	ok	ok
+regressions/direct.emel	1634	wasm	ok	ok	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)	ok	ok
+regressions/direct.emel	1634	native	ok	ok	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)	ok	ok
+regressions/double_init_unresolved.emel	1657	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/double_release.emel	1657	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/eager_and.emel	1655	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/eager_and.emel	1655	js	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	ok	ok
+regressions/eager_and.emel	1655	wasm	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	ok	ok
+regressions/eager_and.emel	1655	native	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	ok	ok
+regressions/eager_any.emel	1655	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/eager_any.emel	1655	js	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	ok	ok
+regressions/eager_any.emel	1655	wasm	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	ok	ok
+regressions/eager_any.emel	1655	native	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	ok	ok
+regressions/eager_or.emel	1655	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/eager_or.emel	1655	js	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	ok	ok
+regressions/eager_or.emel	1655	wasm	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	ok	ok
+regressions/eager_or.emel	1655	native	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	ok	ok
+regressions/eager_side.emel	1655	check	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/eager_side.emel	1655	js	n/a	n/a	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	ok	ok
+regressions/eager_side.emel	1655	wasm	n/a	n/a	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	ok	ok
+regressions/eager_side.emel	1655	native	n/a	n/a	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	ok	ok
+regressions/enum_comment.emel	1652	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/enum_comment.emel	1652	fmt	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/eq_bad.emel	1645	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/eq_order.emel	1636	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/eq_order.emel	1636	js	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	ok	ok
+regressions/eq_order.emel	1636	wasm	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	ok	ok
+regressions/eq_order.emel	1636	native	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	ok	ok
+regressions/eq_order_ne.emel	1636	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/eq_order_ne.emel	1636	js	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	ok	ok
+regressions/eq_order_ne.emel	1636	wasm	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	ok	ok
+regressions/eq_order_ne.emel	1636	native	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	ok	ok
+regressions/err_combo_dup.emel	1681	check	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101
+regressions/err_opaque_dup.emel	1681	check	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101
+regressions/err_opaque_guard.emel	1681	check	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101
+regressions/err_typed_dup.emel	1681	check	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101	fail(0) W3101
+regressions/generic_const_length.emel	1643	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/generic_const_length.emel	1643	js	ok	fail(101)	ok	fail(101)	ok	fail(101)	ok	fail(101)	ok	fail(101)	ok	fail(101)
+regressions/generic_const_length.emel	1643	wasm	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)
+regressions/generic_const_length.emel	1643	native	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)
+regressions/host_wasm.emel	1659	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/host_wasm.emel	1659	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/host_wasm.emel	1659	wasm	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/host_wasm.emel	1659	native	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/implsig_type.emel	1675	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/init_bad.emel	1665	check	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)
+regressions/init_int.emel	1665	check	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)
+regressions/init_none.emel	1665	check	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)
+regressions/interrupt_arg.emel	1678	check	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/interrupt_arg.emel	1678	js	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	fail(1)	fail(1)
+regressions/interrupt_arg.emel	1678	wasm	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/interrupt_arg.emel	1678	native	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/interrupt_known.emel	1396	check	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/interrupt_known.emel	1396	js	n/a	n/a	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	ok	ok
+regressions/interrupt_known.emel	1396	wasm	n/a	n/a	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	ok	ok
+regressions/interrupt_known.emel	1396	native	n/a	n/a	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	ok	ok
+regressions/interrupt_plus.emel	1678	check	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/interrupt_plus.emel	1678	js	n/a	n/a	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/interrupt_plus.emel	1678	wasm	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/interrupt_plus.emel	1678	native	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/interrupt_send.emel	1678	check	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/interrupt_send.emel	1678	js	n/a	n/a	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/interrupt_send.emel	1678	wasm	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/interrupt_send.emel	1678	native	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/lambda_empty.emel	1653	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/lambda_empty.emel	1653	fmt	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/lambda_old.emel	1653	check	ok E1405	ok E1405	ok E1405	ok E1405	ok E1405	ok E1405	ok E1405	ok E1405	ok E1405	ok E1405	ok E1405	ok E1405
+regressions/lambda_old.emel	1653	fmt	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/late_float_mul.emel	1680	check	fail(1) E3001,E3001	fail(1) E3001,E3001	fail(1) E3001,E3001	fail(1) E3001,E3001	fail(1) E3001,E3001	fail(1) E3001,E3001	fail(1) E3001,E3001	fail(1) E3001,E3001	fail(1) E3001,E3001	fail(1) E3001,E3001	fail(1) E3001,E3001	fail(1) E3001,E3001
+regressions/late_float_mul.emel	1680	js	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/late_float_mul.emel	1680	wasm	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/late_float_mul.emel	1680	native	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/late_float_unary.emel	1680	check	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001
+regressions/late_float_unary.emel	1680	js	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/late_float_unary.emel	1680	wasm	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/late_float_unary.emel	1680	native	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/late_i64_mul.emel	1680	check	fail(1) E3001,E3001	fail(1) E3001,E3001	fail(1) E3001,E3001	fail(1) E3001,E3001	fail(1) E3001,E3001	fail(1) E3001,E3001	fail(1) E3001,E3001	fail(1) E3001,E3001	fail(1) E3001,E3001	fail(1) E3001,E3001	fail(1) E3001,E3001	fail(1) E3001,E3001
+regressions/late_i64_mul.emel	1680	js	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/late_i64_mul.emel	1680	wasm	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/late_i64_mul.emel	1680	native	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/late_i64_unary.emel	1680	check	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001
+regressions/late_i64_unary.emel	1680	js	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/late_i64_unary.emel	1680	wasm	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/late_i64_unary.emel	1680	native	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/logical.emel	1635	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/logical_empty.emel	1635	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/logical_guard.emel	1635	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/logical_or.emel	1635	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/logical_redundant.emel	1635	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/loop_cap.emel	1639	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/loop_cap.emel	1639	js	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/loop_cap.emel	1639	wasm	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/loop_cap.emel	1639	native	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/member_excess.emel	1651	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/member_observable.emel	1651	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/missing_ord.emel	1645	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/missing_show.emel	1645	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/number_exponent.emel	1407	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/number_exponent.emel	1407	js	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/number_exponent.emel	1407	wasm	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/number_exponent.emel	1407	native	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/number_input.emel	1448	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/number_input.emel	1448	js	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/number_input.emel	1448	wasm	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/number_input.emel	1448	native	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/number_state_early.emel	1405	check	n/a	n/a	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301	fail(1) E4301
+regressions/number_state_early.emel	1405	js	n/a	n/a	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/number_state_early.emel	1405	wasm	n/a	n/a	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/number_state_early.emel	1405	native	n/a	n/a	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/opsig_every.emel	1675	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/opsig_fails_decl.emel	1675	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/opsig_return.emel	1675	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/opsig_type.emel	1675	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/opsig_uses.emel	1675	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/pair_value.emel	1637	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/pair_value.emel	1637	js	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	ok	ok
+regressions/pair_value.emel	1637	wasm	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	ok	ok
+regressions/pair_value.emel	1637	native	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	fail(101)	ok	ok
+regressions/pattern_block.emel	1642	check	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005
+regressions/pattern_block.emel	1642	js	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/pattern_block.emel	1642	wasm	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/pattern_block.emel	1642	native	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/pattern_loop.emel	1642	check	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005
+regressions/pattern_loop.emel	1642	js	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/pattern_loop.emel	1642	wasm	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/pattern_loop.emel	1642	native	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/pause_effect.emel	1678	check	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/pause_effect.emel	1678	js	n/a	n/a	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/pause_effect.emel	1678	wasm	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/pause_effect.emel	1678	native	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/phantom_dbg_route.emel	1660	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/phantom_dbg_route.emel	1660	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/phantom_dbg_route.emel	1660	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/phantom_dbg_route.emel	1660	native	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/phantom_fold_int.emel	1660	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/phantom_fold_int.emel	1660	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/phantom_fold_int.emel	1660	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/phantom_fold_int.emel	1660	native	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/phantom_nested.emel	1660	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/phantom_nested.emel	1660	js	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/phantom_nested.emel	1660	wasm	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/phantom_nested.emel	1660	native	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/plain_loop.emel	1642	check	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005	fail(1) E3005
+regressions/plain_loop.emel	1642	js	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/plain_loop.emel	1642	wasm	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/plain_loop.emel	1642	native	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/qualify_bad.emel	1676	check	ok E3110	ok E3110	ok E3110	ok E3110	ok E3110	ok E3110	ok E3110	ok E3110	ok E3110	ok E3110	ok E3110	ok E3110
+regressions/qualify_bad.emel	1676	suggest	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/retained_eq.emel	1645	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/row_fail.emel	1488	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/row_pure.emel	1488	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/row_pure_var.emel	1488	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/scope_alias.emel	1650	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/self_by.emel	1669	check	n/a	n/a	fail(1) E3106	fail(1) E3106	fail(1) E3106	fail(1) E3106	fail(1) E3106	fail(1) E3106	fail(1) E3106	fail(1) E3106	fail(1) E3106	fail(1) E3106
+regressions/self_by.emel	1669	js	n/a	n/a	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/self_by.emel	1669	wasm	n/a	n/a	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/self_by.emel	1669	native	n/a	n/a	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/self_cap.emel	1640	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/self_cap.emel	1640	js	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)
+regressions/self_cap.emel	1640	wasm	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)
+regressions/self_cap.emel	1640	native	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)
+regressions/self_cap_used.emel	1640	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/self_cap_used.emel	1640	js	ok	fail(101)	ok	fail(101)	ok	fail(101)	ok	fail(101)	ok	fail(101)	ok	fail(101)
+regressions/self_cap_used.emel	1640	wasm	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)
+regressions/self_cap_used.emel	1640	native	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)
+regressions/self_local.emel	1639	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/self_local.emel	1639	js	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/self_local.emel	1639	wasm	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/self_local.emel	1639	native	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/self_op.emel	1669	check	fail(1) E3106	fail(1) E3106	fail(1) E3106	fail(1) E3106	fail(1) E3106	fail(1) E3106	fail(1) E3106	fail(1) E3106	fail(1) E3106	fail(1) E3106	fail(1) E3106	fail(1) E3106
+regressions/self_op.emel	1669	js	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/self_op.emel	1669	wasm	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/self_op.emel	1669	native	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/shape_text.emel	1656	check	fail(1) E3103,E3103	fail(1) E3103,E3103	fail(1) E3103,E3103	fail(1) E3103,E3103	fail(1) E3103,E3103	fail(1) E3103,E3103	fail(1) E3103,E3103	fail(1) E3103,E3103	fail(1) E3103,E3103	fail(1) E3103,E3103	fail(1) E3103,E3103	fail(1) E3103,E3103
+regressions/shape_text.emel	1656	js	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/shape_text.emel	1656	wasm	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/shape_text.emel	1656	native	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/simple_rec.emel	1646	check	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001
+regressions/simple_rec.emel	1646	js	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/simple_rec.emel	1646	wasm	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/simple_rec.emel	1646	native	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/simple_rec_non_tail.emel	1646	check	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001	fail(1) E3001
+regressions/simple_rec_non_tail.emel	1646	js	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/simple_rec_non_tail.emel	1646	wasm	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/simple_rec_non_tail.emel	1646	native	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked	blocked
+regressions/subject.emel	1634	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/subject.emel	1634	js	ok	ok	ok	fail(101)	ok	fail(101)	ok	fail(101)	ok	fail(101)	ok	ok
+regressions/subject.emel	1634	wasm	ok	ok	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)	ok	ok
+regressions/subject.emel	1634	native	ok	ok	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)	fail(1)	fail(101)	ok	ok
+regressions/unbound_fn.emel	1645	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/unbound_show.emel	1645	check	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/unknown_arm.emel	1670	check	fail(1) E2101,W3101,W3101	fail(1) E2101,W3101,W3101	fail(1) E2101,W3101,W3101	fail(1) E2101,W3101,W3101	fail(1) E2101,W3101,W3101	fail(1) E2101,W3101,W3101	fail(1) E2101,W3101,W3101	fail(1) E2101,W3101,W3101	fail(1) E2101,W3101,W3101	fail(1) E2101,W3101,W3101	fail(1) E2101,W3101,W3101	fail(1) E2101,W3101,W3101
+regressions/unknown_reversed.emel	1670	check	fail(1) E2101,W3101	fail(1) E2101,W3101	fail(1) E2101,W3101	fail(1) E2101,W3101	fail(1) E2101,W3101	fail(1) E2101,W3101	fail(1) E2101,W3101	fail(1) E2101,W3101	fail(1) E2101,W3101	fail(1) E2101,W3101	fail(1) E2101,W3101	fail(1) E2101,W3101
+regressions/unresolved_json.emel	1649	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/unresolved_json.emel	1649	js	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/unresolved_json.emel	1649	wasm	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/unresolved_json.emel	1649	native	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/unresolved_named.emel	1649	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/unresolved_named.emel	1649	js	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/unresolved_named.emel	1649	wasm	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/unresolved_named.emel	1649	native	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/unresolved_pass.emel	1649	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/unresolved_pass.emel	1649	js	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/unresolved_pass.emel	1649	wasm	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/unresolved_pass.emel	1649	native	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/uses_comment.emel	1652	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/uses_comment.emel	1652	fmt	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/uses_empty.emel	1668	check	fail(1) W3002	fail(1) W3002	fail(1) W3002	fail(1) W3002	fail(1) W3002	fail(1) W3002	fail(1) W3002	fail(1) W3002	fail(1) W3002	fail(1) W3002	fail(1) W3002	fail(1) W3002
+regressions/uses_only.emel	1668	check	fail(1) W3002	fail(1) W3002	fail(1) W3002	fail(1) W3002	fail(1) W3002	fail(1) W3002	fail(1) W3002	fail(1) W3002	fail(1) W3002	fail(1) W3002	fail(1) W3002	fail(1) W3002
+regressions/uses_trait.emel	1668	check	fail(1) W3002	fail(1) W3002	fail(1) W3002	fail(1) W3002	fail(1) W3002	fail(1) W3002	fail(1) W3002	fail(1) W3002	fail(1) W3002	fail(1) W3002	fail(1) W3002	fail(1) W3002
+regressions/wait_lambda.emel	1674	check	n/a	n/a	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/wait_live.emel	1674	check	n/a	n/a	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/wait_live_ok.emel	1674	check	n/a	n/a	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/wait_live_ok.emel	1674	js	n/a	n/a	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/wait_live_ok.emel	1674	wasm	n/a	n/a	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/wait_live_ok.emel	1674	native	n/a	n/a	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)	fail(1)
+regressions/wait_local.emel	1674	check	n/a	n/a	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/wait_nested.emel	1674	check	n/a	n/a	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/wrap_guard.emel	1671	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/wrap_guard.emel	1671	fmt	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/wrap_pipeline.emel	1671	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/wrap_pipeline.emel	1671	fmt	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)
+regressions/wrap_with_named.emel	1671	check	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok	ok
+regressions/wrap_with_named.emel	1671	fmt	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)	fail(0)

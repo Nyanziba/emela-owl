@@ -1,0 +1,6 @@
+fn choose[E](value: Option[Int], reason: E) -> Int {
+  value.or_fail(reason) escape { _ -> 5 }
+}
+
+@test
+fn invalid() { assert choose(None, 7) == 5 }

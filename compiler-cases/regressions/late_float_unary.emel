@@ -1,0 +1,7 @@
+fn display() -> String fails Option.Missing {
+  f = |v| "#{-v!}"
+  f(Some(1.25))
+}
+
+@test
+fn example() { assert display() == "-1.25" }

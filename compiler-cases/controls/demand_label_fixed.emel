@@ -1,0 +1,21 @@
+import Std.State.{State}
+
+effect Reset { fn clear() -> () }
+
+fn empty() -> () uses { State[List[String]] } {
+  xs <- State[List[String]]
+  xs.set([])
+}
+
+handler Clear: Reset { fn clear() { empty() } }
+
+fn exercise() {
+  with State(["example"]), Clear {
+    c <- Reset
+    c.clear()
+    "ok"
+  }
+}
+
+@test
+fn reset() { assert exercise() == "ok" }

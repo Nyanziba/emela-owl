@@ -1,0 +1,13 @@
+effect Reading { fn read() -> Int }
+
+handler Gauge(n: Int): Reading {
+  init(x: Option[Int]) {
+    n = x.map(|v| v + 2).or_fail()
+    Self(n:)
+  }
+  fn read() { self.n }
+}
+
+fn main() {
+  with Gauge(Some(1)) { () }
+}
