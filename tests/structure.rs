@@ -66,7 +66,10 @@ fn right(x: Int) {
   x + 1
 }
 fn takes_lambda(f: fn(Int) -> Int) { f(3) }
-fn unsupported() { takes_lambda(|x| x + 3) }
+fn unsupported() {
+  fn local(x: Int) { x * 7 }
+  local(5)
+}
 "#;
     let report = stdin(src, &["--only", "EL103"], 0);
     assert!(ids(&report).is_empty(), "{report}");
@@ -122,4 +125,123 @@ fn a_method_wrapper_can_point_at_its_definition_in_another_file() {
         report["diagnostics"][0]["related"][0]["location"]["path"],
         "src/model.emel"
     );
+}
+
+#[test]
+fn matches_preserve_patterns_guards_and_scoped_bindings() {
+    let src = r#"
+fn one(v: Option[Int]) {
+  v match {
+    Some(n) if n > 3 -> n * 7
+    Some(_) -> 0
+    None -> 1
+  }
+}
+fn twin(z: Option[Int]) {
+  z match {
+    Some(k) if k > 3 -> k * 7
+    Some(_) -> 0
+    None -> 1
+  }
+}
+fn changed_guard(z: Option[Int]) {
+  z match {
+    Some(k) if k < 3 -> k * 7
+    Some(_) -> 0
+    None -> 1
+  }
+}
+fn changed_pattern(z: Option[Int]) {
+  z match {
+    Some(k) if k > 3 -> k * 7
+    None -> 0
+    Some(_) -> 1
+  }
+}
+fn pair(p: (Int, Int)) {
+  (x, y) = p
+  (x + 1) * y
+}
+fn other(p: (Int, Int)) {
+  (first, second) = p
+  (first + 1) * second
+}
+fn reversed(p: (Int, Int)) {
+  (first, second) = p
+  (second + 1) * first
+}
+fn head(xs: List[Int]) {
+  xs match {
+    [n, ..] -> n * 7 + 3
+    [] -> 0
+  }
+}
+fn start(ys: List[Int]) {
+  ys match {
+    [v, ..] -> v * 7 + 3
+    [] -> 0
+  }
+}
+"#;
+    assert_duplicates(src, &["twin", "other", "start"]);
+}
+
+fn assert_duplicates(src: &str, names: &[&str]) {
+    let report = stdin(src, &["--only", "EL103"], 0);
+    assert_eq!(report["skipped"]["EL103"], 0, "{report}");
+    let found: Vec<_> = report["diagnostics"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|d| {
+            let span = &d["location"];
+            let start = span["start"]["byte"].as_u64().unwrap() as usize;
+            let end = span["end"]["byte"].as_u64().unwrap() as usize;
+            &src[start..end]
+        })
+        .collect();
+    assert_eq!(found, names);
+}
+
+#[test]
+fn comparison_keeps_closure_captures_pipe_order_interpolation_and_recovery() {
+    let src = r#"
+fn apply(f: fn(Int) -> Int) { f(7) }
+fn capture(n: Int) { apply(|x| (x - n) * 5) }
+fn closure(v: Int) { apply(|k| (k - v) * 5) }
+fn changed(v: Int) { apply(|k| (v - k) * 5) }
+fn scale(x: Int, y: Int) { x * y }
+fn send(n: Int) { (n + 1) |> scale(3) |> scale(4) }
+fn repeat(m: Int) { (m + 1) |> scale(3) |> scale(4) }
+fn reorder(n: Int) { (n + 1) |> scale(4) |> scale(3) }
+fn label(n: Int) { "total #{(n + 1) * 3 - 4}." }
+fn name(k: Int) { "total #{(k + 1) * 3 - 4}." }
+fn suffix(k: Int) { "total #{(k + 1) * 3 - 4}!" }
+error Bad(value: Int)
+fn read(n: Int) -> Int fails Bad { if n > 3 { n } else { fail Bad(n) } }
+fn recover(v: Int) { read(v) escape { Bad(k) -> k - 1 } }
+fn fallback(x: Int) { read(x) escape { Bad(n) -> n - 1 } }
+fn changed_handler(v: Int) { read(v) escape { Bad(k) -> v - 1 } }
+"#;
+    assert_duplicates(src, &["closure", "repeat", "name", "fallback"]);
+}
+
+#[test]
+fn a_matching_test_helper_may_be_an_independent_oracle() {
+    let temp = project(&[
+        (
+            "src/lib.emel",
+            "pub fn price(x: Int) -> Int { (x + 1) * 2 - 7 }",
+        ),
+        (
+            "test/checks.emel",
+            "fn expected(n: Int) { (n + 1) * 2 - 7 }",
+        ),
+    ]);
+    let report = path(temp.path(), &["--only", "EL103"], 0);
+    assert_eq!(ids(&report), ["EL103"]);
+    let finding = &report["diagnostics"][0];
+    assert!(finding["hint"].as_str().unwrap().contains("independent"));
+    assert_eq!(finding["location"]["path"], "test/checks.emel");
+    assert_eq!(finding["related"][0]["location"]["path"], "src/lib.emel");
 }

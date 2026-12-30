@@ -114,6 +114,11 @@ impl Finding {
         self
     }
 
+    pub fn hint(mut self, hint: &str) -> Self {
+        self.hint = hint.to_owned();
+        self
+    }
+
     pub fn error(id: &'static str, message: impl Into<String>, hint: impl Into<String>) -> Self {
         Self {
             id,

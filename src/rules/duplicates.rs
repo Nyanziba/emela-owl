@@ -2,12 +2,13 @@
 //! and bound locals are replaced by slots. Anything we cannot compare reliably
 //! is skipped, with a count in the report. HashMap checks full keys on collision.
 use std::collections::HashMap;
-use std::mem::{Discriminant, discriminant};
+use std::hash::Hash;
 
 use emela_resolve::hir::{
-    BinaryOp, DefId, ExprId, ExprKind, Literal, LocalId, PatKind, Res, Span, Stmt, UnaryOp,
+    Arg, BinaryOp, DefId, ExprId, ExprKind, Literal, LocalId, LocalKind, PatId, PatKind, Res, Span,
+    Stmt, StrPart, UnaryOp,
 };
-use emela_types::{Row, Ty, TyParam};
+use emela_types::{ParamKind, Row, Ty, TyParam};
 
 use super::Context;
 use super::functions::Function;
@@ -29,15 +30,27 @@ struct Key<'a> {
 #[derive(PartialEq, Eq, Hash)]
 enum Part<'a> {
     Type(&'a Ty),
-    Instantiation(&'a [Ty], &'a [Row]),
+    TypeArgument(&'a Ty),
+    SetArgument(&'a Row),
     Int(&'a str),
     Float(&'a str),
     String(&'a str),
     Unit,
     Local(usize),
     Definition(DefId),
-    Unary(Discriminant<UnaryOp>),
-    Binary(Discriminant<BinaryOp>),
+    Unary(UnaryOp),
+    Binary(BinaryOp),
+    Interpolated(usize),
+    Interpolation,
+    Lambda(usize),
+    Match(usize),
+    Escape(usize),
+    Guard(bool),
+    Pattern(&'a Ty),
+    Constructor(DefId, Option<usize>, bool),
+    Let,
+    Pipe(bool),
+    Receiver(usize),
     If(bool),
     Tuple(usize),
     List(usize, bool),
@@ -67,10 +80,25 @@ pub(super) fn run(ctx: &Context<'_>, functions: &[Function<'_>], report: &mut Re
         if previous == f.def {
             continue;
         }
-        report.push(EL103,||Finding::lint(EL103,ctx.place(f.at))
-            .message(format!("Functions `{}` and `{}` have matching typed bodies after local renaming ({work} operations).",
-                ctx.hir.defs[f.def].name,ctx.hir.defs[previous].name))
-            .related("first_definition",ctx.place(span)));
+        report.push(EL103, || {
+            let name = &ctx.hir.defs[f.def].name;
+            let original = &ctx.hir.defs[previous].name;
+            let other = if name == original {
+                "the earlier definition".to_owned()
+            } else {
+                format!("`{original}`")
+            };
+            let finding = Finding::lint(EL103, ctx.place(f.at))
+                .message(format!(
+                    "`{name}` matches {other} after local renaming ({work} operations, same types)."
+                ))
+                .related("first_definition", ctx.place(span));
+            if ctx.analysis.modules.is_test(f.at.module) || ctx.analysis.modules.is_test(span.module) {
+                finding.hint("A test may compute its expected value independently. Keep that calculation independent of the implementation under test. Share only intentionally common test utilities.")
+            } else {
+                finding
+            }
+        });
     }
     report.skipped.insert(EL103, skipped);
 }
@@ -86,72 +114,269 @@ fn comparable(ty: &Ty) -> bool {
     valid
 }
 
-fn normalize<'a>(ctx: &'a Context<'_>, f: &Function<'a>) -> Option<(Key<'a>, usize)> {
+fn normalize<'a>(ctx: &'a Context<'a>, f: &Function<'a>) -> Option<(Key<'a>, usize)> {
     if f.synthetic || !comparable(&f.signature.ty) {
         return None;
     }
-    let mut slots: HashMap<LocalId, usize> = f
-        .item
-        .sig
-        .params
-        .iter()
-        .enumerate()
-        .map(|(i, p)| (p.local, i))
-        .collect();
-    let mut body = Vec::new();
-    let mut work = 0;
+    let mut encoder = Encoder {
+        ctx,
+        slots: f
+            .item
+            .sig
+            .params
+            .iter()
+            .enumerate()
+            .map(|(i, p)| (p.local, i))
+            .collect(),
+        body: Vec::new(),
+        work: 0,
+    };
     let mut pending = vec![f.body];
     while let Some(id) = pending.pop() {
-        let ty = ctx.types.exprs.get(id)?;
-        if !comparable(ty)
-            || ctx.types.members.get(id).is_some()
-            || ctx.types.narrowings.get(id).is_some()
+        encoder.expression(id, &mut pending)?;
+    }
+    Some((
+        Key {
+            ty: &f.signature.ty,
+            params: &f.signature.params,
+            suspend: f.item.sig.is_suspend,
+            body: encoder.body,
+        },
+        encoder.work,
+    ))
+}
+
+// HIR LocalIds are distinct even for shadowed bindings in different arms.
+// Register all the binders of a construct before visiting its child expressions.
+struct Encoder<'a> {
+    ctx: &'a Context<'a>,
+    slots: HashMap<LocalId, usize>,
+    body: Vec<Part<'a>>,
+    work: usize,
+}
+
+impl<'a> Encoder<'a> {
+    fn bind(&mut self, local: LocalId) -> Option<()> {
+        let ty = self.ctx.types.locals.get(local)?;
+        if !comparable(ty) || self.slots.insert(local, self.slots.len()).is_some() {
+            return None;
+        }
+        self.body.push(Part::Bind(ty));
+        Some(())
+    }
+
+    fn literal(&mut self, value: &'a Literal) {
+        self.body.push(match value {
+            Literal::Int(s) => Part::Int(s),
+            Literal::Float(s) => Part::Float(s),
+            Literal::String(s) => Part::String(s),
+        });
+    }
+
+    fn pattern(&mut self, root: PatId) -> Option<()> {
+        let ctx = self.ctx;
+        let mut pending = vec![root];
+        while let Some(id) = pending.pop() {
+            let pat = &ctx.hir.pats[id].kind;
+            // The wildcard of an escape arm can cover several error types.
+            if matches!(pat, PatKind::Wild) {
+                self.body.push(Part::Discard);
+                continue;
+            }
+            let ty = ctx.types.pats.get(id)?;
+            if !comparable(ty) {
+                return None;
+            }
+            self.body.push(Part::Pattern(ty));
+            match pat {
+                PatKind::Bind(local) => self.bind(*local)?,
+                PatKind::Lit(lit) => self.literal(lit),
+                PatKind::Unit => self.body.push(Part::Unit),
+                PatKind::Const(Res::Def(def)) => self.body.push(Part::Definition(*def)),
+                PatKind::Tuple(elems) => {
+                    self.body.push(Part::Tuple(elems.len()));
+                    pending.extend(elems.iter().rev());
+                }
+                PatKind::List { elems, rest } => {
+                    self.body.push(Part::List(elems.len(), rest.is_some()));
+                    if let Some(rest) = rest {
+                        match rest.binding {
+                            Some(v) => self.bind(v)?,
+                            None => self.body.push(Part::Discard),
+                        }
+                    }
+                    pending.extend(elems.iter().rev());
+                }
+                PatKind::Ctor {
+                    res: Res::Def(def),
+                    args,
+                    rest,
+                } => {
+                    self.body
+                        .push(Part::Constructor(*def, args.as_ref().map(Vec::len), *rest));
+                    if let Some(args) = args {
+                        let fields = positions(ctx.types.pat_fields.get(id)?);
+                        for arg in args {
+                            self.body.push(Part::Argument(
+                                arg.label.as_ref().map(|l| l.name.as_str()),
+                                *fields.get(&arg.pat)?,
+                            ));
+                        }
+                        pending.extend(args.iter().rev().map(|a| a.pat));
+                    }
+                }
+                _ => return None,
+            }
+        }
+        Some(())
+    }
+
+    fn metadata(&mut self, id: ExprId) -> Option<()> {
+        let types = self.ctx.types;
+        let ty = types.exprs.get(id)?;
+        if !comparable(ty) || types.members.get(id).is_some() || types.narrowings.get(id).is_some()
         {
             return None;
         }
-        body.push(Part::Type(ty));
-        let args = ctx
-            .types
+        self.body.push(Part::Type(ty));
+        // Emela allocates an unused inference variable at each set parameter
+        // position. The actual argument there is a row (fails or uses).
+        let args = types
             .type_args
             .get(id)
             .map(Vec::as_slice)
             .unwrap_or_default();
-        let rows = ctx
-            .types
+        let rows = types
             .type_rows
             .get(id)
             .map(Vec::as_slice)
             .unwrap_or_default();
         if !args.is_empty() || !rows.is_empty() {
-            if !args.iter().all(comparable) || rows.iter().any(|r| r.vars().next().is_some()) {
+            let def = match self.ctx.kind(id) {
+                ExprKind::Path(Res::Def(def)) => *def,
+                ExprKind::Field { .. } => *types.methods.get(id)?,
+                _ => return None,
+            };
+            let params = &types.sigs.get(def)?.scheme.params;
+            if args.len() != params.len() || rows.len() != params.len() {
                 return None;
             }
-            body.push(Part::Instantiation(args, rows));
+            for ((param, ty), row) in params.iter().zip(args).zip(rows) {
+                self.body.push(match param.kind {
+                    ParamKind::Type if comparable(ty) && row.is_empty() => Part::TypeArgument(ty),
+                    ParamKind::Set if row.vars().next().is_none() => Part::SetArgument(row),
+                    _ => return None,
+                });
+            }
         }
+        Some(())
+    }
+
+    // The compiler stores argument slots on the pipe itself. Its right-hand
+    // call is syntax, not an independently checked or evaluated expression.
+    fn call(
+        &mut self,
+        id: ExprId,
+        callee: ExprId,
+        args: &'a [Arg],
+        input: Option<ExprId>,
+    ) -> Option<()> {
+        let ctx = self.ctx;
+        let formals = positions(ctx.types.calls.get(id)?);
+        let method = ctx.types.methods.get(callee).is_some();
+        if formals.len() != args.len() + usize::from(method) + usize::from(input.is_some()) {
+            return None;
+        }
+        self.body.push(Part::Call(args.len()));
+        if let Some(input) = input {
+            self.body.push(Part::Argument(None, *formals.get(&input)?));
+        }
+        if method {
+            let ExprKind::Field { base, .. } = ctx.kind(callee) else {
+                return None;
+            };
+            self.body.push(Part::Receiver(*formals.get(base)?));
+        }
+        for arg in args {
+            self.body.push(Part::Argument(
+                arg.label.as_ref().map(|l| l.name.as_str()),
+                *formals.get(&arg.value)?,
+            ));
+        }
+        self.work += 1;
+        Some(())
+    }
+
+    fn expression(&mut self, id: ExprId, pending: &mut Vec<ExprId>) -> Option<()> {
+        self.metadata(id)?;
+        let ctx = self.ctx;
         match ctx.kind(id) {
-            ExprKind::Lit(Literal::Int(s)) => body.push(Part::Int(s)),
-            ExprKind::Lit(Literal::Float(s)) => body.push(Part::Float(s)),
-            ExprKind::Lit(Literal::String(s)) => body.push(Part::String(s)),
-            ExprKind::Unit => body.push(Part::Unit),
-            ExprKind::Path(Res::Def(d)) => body.push(Part::Definition(*d)),
-            ExprKind::Path(Res::Local(v)) => body.push(Part::Local(*slots.get(v)?)),
+            ExprKind::Lit(lit) => self.literal(lit),
+            ExprKind::Unit => self.body.push(Part::Unit),
+            ExprKind::Path(Res::Def(d)) => self.body.push(Part::Definition(*d)),
+            ExprKind::Path(Res::Local(v)) => self.body.push(Part::Local(*self.slots.get(v)?)),
+            ExprKind::Interpolated(parts) => {
+                self.body.push(Part::Interpolated(parts.len()));
+                for part in parts {
+                    self.body.push(match part {
+                        StrPart::Text(text) => Part::String(text),
+                        StrPart::Interp(_) => Part::Interpolation,
+                    });
+                }
+            }
+            ExprKind::Lambda { params, .. } => {
+                self.body.push(Part::Lambda(params.len()));
+                for p in params {
+                    if ctx.hir.locals[p.local].kind != LocalKind::LambdaParam {
+                        return None;
+                    }
+                    self.bind(p.local)?;
+                }
+            }
             ExprKind::Unary { op, .. } => {
-                body.push(Part::Unary(discriminant(op)));
-                work += 1;
+                self.body.push(Part::Unary(*op));
+                self.work += 1;
             }
             ExprKind::Binary {
-                op: BinaryOp::Pipe, ..
-            } => return None,
+                op: BinaryOp::Pipe,
+                lhs,
+                rhs,
+            } => {
+                let (callee, args, explicit) = match ctx.kind(*rhs) {
+                    ExprKind::Call { callee, args } => (*callee, args.as_slice(), true),
+                    _ => (*rhs, &[][..], false),
+                };
+                self.body.push(Part::Pipe(explicit));
+                self.call(id, callee, args, Some(*lhs))?;
+                pending.extend(args.iter().rev().map(|a| a.value));
+                pending.extend([callee, *lhs]);
+                return Some(());
+            }
             ExprKind::Binary { op, .. } => {
-                body.push(Part::Binary(discriminant(op)));
-                work += 1;
+                self.body.push(Part::Binary(*op));
+                self.work += 1;
             }
             ExprKind::If { else_branch, .. } => {
-                body.push(Part::If(else_branch.is_some()));
-                work += 1;
+                self.body.push(Part::If(else_branch.is_some()));
+                self.work += 1;
             }
-            ExprKind::Tuple(xs) => body.push(Part::Tuple(xs.len())),
-            ExprKind::List { elems, rest } => body.push(Part::List(elems.len(), rest.is_some())),
+            ExprKind::Match { arms, .. } | ExprKind::Escape { arms, .. } => {
+                self.body
+                    .push(if matches!(ctx.kind(id), ExprKind::Match { .. }) {
+                        Part::Match(arms.len())
+                    } else {
+                        Part::Escape(arms.len())
+                    });
+                for arm in arms {
+                    self.body.push(Part::Guard(arm.guard.is_some()));
+                    self.pattern(arm.pat)?;
+                }
+                self.work += 1;
+            }
+            ExprKind::Tuple(xs) => self.body.push(Part::Tuple(xs.len())),
+            ExprKind::List { elems, rest } => {
+                self.body.push(Part::List(elems.len(), rest.is_some()))
+            }
             ExprKind::Field { name, .. } => {
                 let method = ctx.types.methods.get(id).copied();
                 let op = ctx.types.ops.get(id).copied();
@@ -159,67 +384,39 @@ fn normalize<'a>(ctx: &'a Context<'_>, f: &Function<'a>) -> Option<(Key<'a>, usi
                 if method.is_none() && op.is_none() && field.is_none() {
                     return None;
                 }
-                body.push(Part::Field(&name.name, field, method, op));
+                self.body.push(Part::Field(&name.name, field, method, op));
             }
-            ExprKind::Call { callee, args } => {
-                // Retain the mapping to formals as well as original evaluation order.
-                let values = ctx.types.calls.get(id)?;
-                let positions: HashMap<ExprId, usize> = values
-                    .iter()
-                    .enumerate()
-                    .filter_map(|(i, v)| v.map(|v| (v, i)))
-                    .collect();
-                if positions.len()
-                    != args.len() + usize::from(ctx.types.methods.get(*callee).is_some())
-                {
-                    return None;
-                }
-                body.push(Part::Call(args.len()));
-                for arg in args {
-                    body.push(Part::Argument(
-                        arg.label.as_ref().map(|l| l.name.as_str()),
-                        *positions.get(&arg.value)?,
-                    ));
-                }
-                work += 1;
-            }
+            ExprKind::Call { callee, args } => self.call(id, *callee, args, None)?,
             ExprKind::Block(block) => {
-                body.push(Part::Block(block.stmts.len(), block.tail.is_some()));
+                self.body
+                    .push(Part::Block(block.stmts.len(), block.tail.is_some()));
                 for s in &block.stmts {
                     match s {
                         Stmt::Let { pat, .. } => {
-                            match ctx.hir.pats[*pat].kind {
-                                PatKind::Bind(v) => {
-                                    let ty = ctx.types.locals.get(v)?;
-                                    if !comparable(ty) {
-                                        return None;
-                                    }
-                                    slots.insert(v, slots.len());
-                                    body.push(Part::Bind(ty));
-                                }
-                                PatKind::Wild => body.push(Part::Discard),
-                                _ => return None,
-                            }
-                            work += 1;
+                            self.body.push(Part::Let);
+                            self.pattern(*pat)?;
+                            self.work += 1;
                         }
-                        Stmt::Expr(_) => body.push(Part::Statement),
+                        Stmt::Expr(_) => self.body.push(Part::Statement),
                         Stmt::LocalFn(_) => return None,
                     }
                 }
             }
-            ExprKind::Assert(_) => body.push(Part::Assert),
-            ExprKind::Fail(_) => body.push(Part::Fail),
+            ExprKind::Assert(_) => self.body.push(Part::Assert),
+            ExprKind::Fail(_) => self.body.push(Part::Fail),
             _ => return None,
         }
         pending.extend(ctx.hir.child_exprs(id).into_iter().rev());
+        Some(())
     }
-    Some((
-        Key {
-            ty: &f.signature.ty,
-            params: &f.signature.params,
-            suspend: f.item.sig.is_suspend,
-            body,
-        },
-        work,
-    ))
+}
+
+// Map a written argument (or field pattern) back to its formal slot. Keep
+// source order in the key, since evaluating the arguments may have effects.
+fn positions<T: Copy + Hash + Eq>(values: &[Option<T>]) -> HashMap<T, usize> {
+    values
+        .iter()
+        .enumerate()
+        .filter_map(|(i, v)| v.map(|v| (v, i)))
+        .collect()
 }
