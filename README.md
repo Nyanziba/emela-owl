@@ -2,12 +2,35 @@
 
 AI が書いた変更をレビューに出す前に、**何を検証できていないか、どこに仮実装や重複が残ったか**を調べる Emela 用の独立 CLI です。Emela 本体の構文解析・名前解決・型検査を使います。実行時に AI やネットワークは不要です。対象コードを実行せず、作者を推定しません。ソースを変更する CLI 操作は `--fix` だけです。
 
-**0.4.0 で55ルールを追加し、全105ルールになりました。** [新しい検査の例と反例](docs/RULES-0.4.md)と[0.3 の検査一覧](docs/RULES-0.3.md)を用意しています。既定の警告は従来どおり6種類です。追加の指摘はすべて「要確認」で、`--deny-review` のときだけ終了値1の対象になります。
+**0.5.0 では公開 API の変更と検査除外を確認する7種類を追加し、全112ルールになりました。** 既定の警告は6種類、任意の要確認は106種類です。`--official` で公式の警告も同時に読めます。[新しい検査の例と反例](docs/RULES-0.5.md) ・ [0.4 の検査一覧](docs/RULES-0.4.md) ・ [0.3 の検査一覧](docs/RULES-0.3.md)
+
+## インストール
+
+macOS と Linux の arm64、x86_64 で、両方の解析器をまとめてインストールできます。実行には `sh`、`curl`、`tar`、`sha256sum` または `shasum` が必要です。
+
+```sh
+curl -qfsSL --proto '=https' --proto-redir '=https' https://github.com/Nyanziba/emela-lint/releases/latest/download/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
+emela-lint --version
+emela-lint-0.29 --version
+```
+
+| コマンド | 組み込んだ Emela | `--official` の処理 |
+|---|---|---|
+| `emela-lint` | 0.30.0-dev | 公式 `lint` の警告を含める |
+| `emela-lint-0.29` | 0.29.3 | この版で利用できる公式 `check` の警告を含める |
+
+プロジェクトのルートで `emela-lint --official --review .` を実行します。コミット前の公開 API 変更を見るには `--diff HEAD`、検査除外を調べるには `--audit-suppressions` を加えます。
+
+既定の導入先は `$HOME/.local/bin` です。シェル設定は変更しません。上のコマンドは GitHub Release から取得したスクリプトを実行します。事前に内容を確認する場合や CI で版を固定する場合は、[v0.5.0 の配布物](https://github.com/Nyanziba/emela-lint/releases/tag/v0.5.0)と[導入、更新、削除の手順](docs/INSTALL.md)を参照してください。アーカイブの SHA-256 は版ごとのスクリプトに固定しています。
 
 ## 使う場面から探す
 
 | やりたいこと | 使い方 |
 |---|---|
+| 公式の警告と EL を同時に読む | `emela-lint --official --review --json .` |
+| API を使っていた以前のコードを再検査する | `emela-lint --diff HEAD --only EL516,EL517,EL518 .` |
+| 検査を除外した根拠と期限を調べる | [検査除外の監査](docs/RULES-0.5.md#検査除外の監査) |
 | コミット前の変更で増えた指摘を調べる | `emela-lint --review --diff HEAD --new-only .` |
 | 検出理由と直し方を調べる | `emela-lint --explain EL601` |
 | 修正案を確認してから適用する | [`--fix-dry-run` と `--fix`](docs/TOOLING.md#修正案を確認してから適用する) |
@@ -17,9 +40,9 @@ AI が書いた変更をレビューに出す前に、**何を検証できてい
 
 ## まず試す
 
-macOS arm64 用アーカイブを展開したディレクトリで実行します。`dist/emela-lint-0.29` は Emela 0.29.3 向け、`dist/emela-lint` は 0.30.0 開発版向けです。ソースから作る場合は[ビルド手順](#ソースからビルドする)を使ってください。
+以下のサンプルは OS 別の配布アーカイブを展開したディレクトリで実行します。curl で導入済みなら、リポジトリを取得し、コマンドの `./dist/` を省略して実行できます。`dist/emela-lint-0.29` は Emela 0.29.3 向け、`dist/emela-lint` は 0.30.0 開発版向けです。ソースから作る場合は[ビルド手順](#ソースからビルドする)を使ってください。
 
-VS Code から使う場合は、コマンドパレットの **Extensions: Install from VSIX...** で `dist/emela-lint-0.4.0-darwin-arm64.vsix` を選びます。解析器を同梱しています。初期値は 0.30.0-dev です。0.29.3 を使う場合はユーザー設定の `emelaLint.frontend` を `0.29.3` にしてください。外部 CLI を使う場合は汎用版の `dist/emela-lint-0.4.0-universal.vsix` を選びます。[設定と使い方](editors/vscode/README.md)に詳しい手順があります。
+VS Code から使う場合は、コマンドパレットの **Extensions: Install from VSIX...** で `dist/emela-lint-0.5.0-darwin-arm64.vsix` を選びます。解析器を同梱しています。初期値は 0.30.0-dev です。0.29.3 を使う場合はユーザー設定の `emelaLint.frontend` を `0.29.3` にしてください。外部 CLI を使う場合は汎用版の `dist/emela-lint-0.5.0-universal.vsix` を選びます。[設定と使い方](editors/vscode/README.md)に詳しい手順があります。
 
 ```sh
 ./dist/emela-lint-0.29 --review examples/before
@@ -28,7 +51,7 @@ VS Code から使う場合は、コマンドパレットの **Extensions: Instal
 
 1つ目は警告 6 件と要確認 4 件を出し、終了値は 1 です。2つ目は指摘 0 件、終了値 0 です。どちらも公式の `emela test` では 4 件のテストが成功します。
 
-[修正前のテスト](examples/before/test/checkout.emel)の `Lib.quote(1, False) == 141` は、実際には `140 == 141` です。False を返して正常に終了するので、この間違いでテストは落ちません。EL004 はこの比較の位置と、検証する方法を示します。[修正後のテスト](examples/after/test/checkout.emel)は料金の仕様から求めた期待値を `assert` で確かめます。[今回の検証結果](docs/VERIFICATION-0.4.md)と[前版の検証結果](docs/VERIFICATION-0.3.md)も参照してください。
+[修正前のテスト](examples/before/test/checkout.emel)の `Lib.quote(1, False) == 141` は、実際には `140 == 141` です。False を返して正常に終了するので、この間違いでテストは落ちません。EL004 はこの比較の位置と、検証する方法を示します。[修正後のテスト](examples/after/test/checkout.emel)は料金の仕様から求めた期待値を `assert` で確かめます。[今回の検証結果](docs/VERIFICATION-0.5.md)と[前版の検証結果](docs/VERIFICATION-0.4.md)も参照してください。
 
 ## AI が書いたテストで何を検証できるか
 
@@ -63,7 +86,7 @@ fn detached() {
 
 ## 検査の境界を試す
 
-[検査用コード集](cases/README.md)は全105ルールに、指摘すべき例とよく似た正常例を用意しています。構文名から例を探すには [Emela 0.29.3](cases/v029/SYNTAX.md) と [0.30.0-dev](cases/next/SYNTAX.md) の索引を使えます。
+[検査用コード集](cases/README.md)は全112ルールに、指摘すべき例とよく似た正常例を用意しています。構文名から例を探すには [Emela 0.29.3](cases/v029/SYNTAX.md) と [0.30.0-dev](cases/next/SYNTAX.md) の索引を使えます。
 
 ```sh
 ./dist/emela-lint-0.29 --review cases/review/findings
@@ -111,6 +134,11 @@ printf '@test\nfn check_price() { 1 == 2 }\n' | ./dist/emela-lint-0.29 --json -
 
 ## 何が見つかるか
 
+| 0.5.0 の追加分 | 確認する内容 | 代表的な例 |
+|---|---|---|
+| EL516〜518 | [公開 API の互換性](docs/RULES-0.5.md#公開-api-の互換性) | 公開名の消失、引数ラベルや推論結果の変更、以前の利用側を重ねたときの公式エラー |
+| EL701〜704 | [検査除外の監査](docs/RULES-0.5.md#検査除外の監査) | 理由や期限の欠落、期限切れ、上限超過、使われなくなった例外 |
+
 | 0.4.0 の追加分 | 確認する内容 | 代表的な例 |
 |---|---|---|
 | EL601〜607 | テスト | 結果を使わない検証、本体の式を複写した期待値、到達しない検証 |
@@ -152,26 +180,29 @@ EL103 は、演算、呼び出し、分岐、束縛の合計が 3 個以上の�
 
 ## AI と CI の扱い
 
-以下は規約ファイルを指定しない Pome での件数です。規約が必要な6件は、[必要な設定](docs/TOOLING.md#プロジェクト規約を指定する)を加えると有効になります。全105件には Git 比較と規約の両方が必要です。
+以下は規約ファイルを指定しない Pome での件数です。規約が必要な6件は、[必要な設定](docs/TOOLING.md#プロジェクト規約を指定する)を加えると有効になります。全112件を使うには `--review --diff main --config emela-lint.toml --audit-suppressions` と6種類の設定が必要です。公式の警告はこの件数に含みません。
 
 | 指定 | 検査するルール | 終了値 1 にする指摘 |
 |---|---|---|
 | 指定なし | EL0xx | EL0xx |
 | `--review` または `--ai-review` | 静的検査85種類 | EL0xx |
-| `--diff main` | 既定6種類と差分14種類 | EL0xx |
-| `--review --diff main` | 静的検査85種類と差分14種類 | EL0xx |
+| `--diff main` | 既定6種類と差分17種類 | EL0xx |
+| `--review --diff main` | 静的検査85種類と差分17種類 | EL0xx |
+| `--review --diff main --audit-suppressions` | 静的検査85種類、差分17種類、監査4種類 | EL0xx |
 | `--deny-review` | 静的検査85種類 | 全て |
-| `--deny-review --diff main` | 静的検査85種類と差分14種類 | 全て |
+| `--deny-review --diff main` | 静的検査85種類と差分17種類 | 全て |
 | `--only EL103,EL104` | 指定した 2 件 | なし |
 | `--only EL103,EL104 --deny-review` | 指定した 2 件 | 両方 |
 
 `--complexity` は各関数の分岐数と最大の深さを追加します。計測を頼むだけでは検査対象や終了条件は変わりません。`--ignore EL002,EL103` は呼び出し側が選んだ例外を除外し、除外数を残します。`--only` とは併用できません。`--limit 20` は指摘の表示件数を絞り、集計と終了値を保ちます。
 
-**0.3.0 からの移行**　JSON は版2です。旧版の [版1のスキーマ](docs/report-v1.schema.json)も保存しています。新しい `unavailable_rules` は必要な入力がない検査を示します。既に `--deny-review` を使っている CI は、追加ルールも失敗条件になるため、最初に `--review` で影響を確認してください。`--new-only` を使うと既存の指摘を失敗条件から外せます。
+**0.4.0 からの移行**　[JSON 第3版](docs/report.schema.json)では公式処理を `official`、旧利用側の検証状況を `api_replay`、検査除外の内訳を `audit` に記録します。[第2版](docs/report-v2.schema.json)と[第1版](docs/report-v1.schema.json)も残しています。保存基準は第1版のままです。`[[exception]]` を追加する前に、CI やエディタも更新してください。0.4 ではその設定を読めません。`--deny-review` を使う CI では、新しい要確認で停止する場合があります。まず `--review` で影響を確認してください。従来の EL507 を個別に読む場合は `--only EL507 --diff main` を使えます。
+
+**公式警告の終了条件**　`--official` は公式警告を表示し、`--deny-official` は表示に加えて終了値1の対象にします。`--deny-review` は独自の要確認にだけ作用します。`--new-only` でも公式警告は表示されます。
 
 **0.2.0 からの移行**　既に `--deny-review` を使う CI は、新しい候補でも停止します。従来の範囲を維持するには `--deny-review --only EL001,EL002,EL003,EL004,EL005,EL006,EL101,EL102,EL103,EL104,EL105,EL106` を使えます。新しい検査を段階的に試す場合は、別途 `--review` で一覧を確認してから、必要に応じて `--ignore` を使ってください。
 
-**0** は失敗条件なし、**1** は失敗条件に該当、**2** は検査未完了です。引数・入力・依存・コンパイル・比較基準のエラーは2です。現在のコードがコンパイルできないときは独自検査を実行しません。基準側だけが壊れている場合は、現在側の指摘を残し、基準のエラーを明示します。公式の警告は件数を返し、独自の失敗条件から除きます。
+**0** は失敗条件なし、**1** は失敗条件に該当、**2** は検査未完了です。引数・入力・依存・コンパイル・比較基準のエラーは2です。現在のコードがコンパイルできないときは独自検査を実行しません。基準側だけが壊れている場合は、現在側の指摘を残し、基準のエラーを明示します。公式警告の件数は `compiler_warnings` で確認できます。
 
 ### Git 比較の基準
 
@@ -179,7 +210,7 @@ EL103 は、演算、呼び出し、分岐、束縛の合計が 3 個以上の�
 
 Git が必要なのは `--diff` を指定したときだけです。チェックアウトや自動取得はしません。比較元の履歴がない浅いクローン、基準の Pome がない場合、標準入力との併用は終了値2です。リポジトリ外のローカル置換と依存キャッシュは現在のものを使い、参照時に `baseline.external_dependencies` が `true` になります。
 
-`--review` 単独では人向けに差分未実施と表示し、JSON の `active_rules` から差分規則を除きます。`--only` に EL5xx を1件でも含めるときは `--diff` も必要です。`baseline.commit` が実際に比較したコミットです。`related` の `baseline_` で始まる役割はその時点の位置です。ファイルごと削除された場合、現在側の `location` は `null` です。
+`--review` 単独では人向けに差分未実施と表示し、JSON の `active_rules` から差分規則を除きます。`--only` に EL5xx を1件でも含めるときは `--diff` も必要です。`baseline.commit` が実際に比較したコミットです。`baseline.is_head` が `true` の場合は未コミット分だけを比較しています。`related` の `baseline_` で始まる役割はその時点の位置です。ファイルごと削除された場合、現在側の `location` は `null` です。
 
 CI で JSON を保存しても終了値を保つ例です。`EMELA_LINT` にはビルド済みのバイナリのパスを設定し、検査対象のルートで実行します。
 
@@ -194,7 +225,7 @@ exit "$status"
 
 1. AI は最初に `complete` と `exit_code` を読みます。`complete: false`、JSON が読めない状態、実行失敗を成功として扱わないでください。
 2. `diagnostics` の `id`、`message`、`hint`、`location` と `related` を確認します。`blocking` が今回の失敗条件です。パスは通常 Pome のルートまたは単一ファイルの親からの相対パスです。行と列は 1 始まりで列は Unicode スカラー値、バイト位置は UTF-8 で 0 始まりです。終端を含みません。位置や範囲が不明なら `null` です。
-3. `summary.total` は除外後・表示制限前の件数です。`summary.omitted` があれば表示制限を外して残りも確認します。`ignored` は規則ごとの除外数、`skipped.EL103` は比較を見送った関数数です。`complete: true` でも対応外の構文は残り得ます。
+3. `summary.total` は除外後・表示制限前の件数です。`summary.omitted` があれば表示制限を外して残りも確認します。`ignored` は規則ごとの除外数、`skipped.EL103` は比較を見送った関数数、`skipped.EL518` は判定できない利用側ファイル数です。`complete: true` でも対応外の構文は残り得ます。
 4. 修正時は期待値の根拠を仕様に戻って確認します。テストの削除、結果に合わせた期待値の変更、検査設定の緩和で指摘を消さないでください。修正後は同じ条件で再検査し、`emela check`、利用できる版では `emela lint`、`emela test` も実行します。
 
 ## ソースからビルドする
@@ -214,6 +245,6 @@ cp target/release/emela-lint dist/emela-lint
 
 ## 限界と設計資料
 
-検査できるのはコードに表れている事実です。テストの期待値が仕様に合うか、仕様が漏れていないか、著者が AI かどうかは判定できません。EL005 は離れた分岐や `match` の腕を比較しません。EL006 はテスト内の直接の検証とその前の式、`if` の条件、`match` の対象と各腕のガードを調べます。別の関数やラムダは追跡しません。EL103 は部分的に似た処理を拾いません。`with`、効果の別名、`for`、`ensure`、マークアップ、未解決の型など、安全に照合できない関数を見送ります。構文索引の網羅範囲と、各ルールが判定できる範囲は異なります。コードの自動修正は行いません。
+検査できるのはコードに表れている事実です。テストの期待値が仕様に合うか、仕様が漏れていないか、著者が AI かどうかは判定できません。EL005 は離れた分岐や `match` の腕を比較しません。EL006 はテスト内の直接の検証とその前の式、`if` の条件、`match` の対象と各腕のガードを調べます。別の関数やラムダは追跡しません。EL103 は部分的に似た処理を拾いません。`with`、効果の別名、`for`、`ensure`、マークアップ、未解決の型など、安全に照合できない関数を見送ります。構文索引の網羅範囲と、各ルールが判定できる範囲は異なります。書き込みは `--fix` を指定したときの限定的な修正だけです。EL518 は同じ Pome 内で解決できた以前の参照を使い、変更のあった利用側は1回8ファイルまで再検査します。外部利用者や実行結果の互換性は保証しません。
 
-[4 言語での実測](docs/SURVEY.md) ・ [初版の設計](docs/DESIGN.md) ・ [0.3 の設計とレビュー](docs/REVIEW-0.3.md) ・ [0.4 の設計と Claude レビュー](docs/REVIEW-0.4.md) ・ [0.4 の検証手順と結果](docs/VERIFICATION-0.4.md)
+[0.5 の設計と Claude レビュー](docs/REVIEW-0.5.md) ・ [0.5 の検証手順と結果](docs/VERIFICATION-0.5.md) ・ [4 言語での実測](docs/SURVEY.md) ・ [初版の設計](docs/DESIGN.md) ・ [0.3 の設計とレビュー](docs/REVIEW-0.3.md) ・ [0.4 の設計と Claude レビュー](docs/REVIEW-0.4.md) ・ [0.4 の検証手順と結果](docs/VERIFICATION-0.4.md)

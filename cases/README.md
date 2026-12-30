@@ -1,12 +1,12 @@
 # Emela の検査用コード集
 
-全105ルールで「指摘する例」と「よく似ていても指摘しない例」を比較できます。102ファイルのうち、13ファイルは構文の見本、56ファイルは指摘と誤検知の検証用、33ファイルはコンパイラが拒否する入力です。`.emel` と `.emelx` を数えています。
+全112ルールで「指摘する例」と「よく似ていても指摘しない例」を比較できます。111ファイルのうち、13ファイルは構文の見本、65ファイルは指摘と誤検知の検証用、33ファイルはコンパイラが拒否する入力です。`.emel` と `.emelx` を数えています。
 
 構文から探す場合は **[0.29.3 の索引](v029/SYNTAX.md)** または **[0.30.0-dev の索引](next/SYNTAX.md)** を開いてください。各 `SyntaxKind` から実際のコード行へ移動できます。
 
 ## 最初に試す
 
-展開した `cases` の親ディレクトリで実行します。検査用コードだけの ZIP を使う場合は、`LINT` に手元の emela-lint 0.4.0 のパスを設定してください。`--review` は要確認を表示し、既定の警告だけで終了値を決めます。`--deny-review` は要確認でも失敗します。
+展開した `cases` の親ディレクトリで実行します。検査用コードだけの ZIP を使う場合は、`LINT` に手元の emela-lint 0.5.0 のパスを設定してください。`--review` は要確認を表示し、既定の警告だけで終了値を決めます。`--deny-review` は要確認でも失敗します。
 
 ```sh
 LINT=./dist/emela-lint-0.29
@@ -26,6 +26,33 @@ LINT=./dist/emela-lint-0.29
 | `wrong_type.emel` | E3001。未完了を示す `complete` が `false` になり、同じファイルの `todo()` には独自の指摘を出さない | 2 |
 
 `common/findings` の 23 個のテストは、両版の `emela test` で全て通ります。[検証を返すだけの例](common/findings/test/incomplete.emel#L45)では `|| assert False` を呼んでいません。[実行する例](common/near_miss/src/assertions.emel#L52)では `verify()` が検証を実行します。この違いは EL105 で確認できます。
+
+## 0.5 の公式連携と監査を試す
+
+```sh
+"$LINT" --official --review cases/integration/official
+"$LINT" --official --review cases/integration/clean
+"$LINT" --ignore EL001 --config cases/integration/audit/expired.toml cases/integration/audit
+"$LINT" --ignore EL001 --config cases/integration/audit/approved.toml cases/integration/audit
+```
+
+最初の例は EL601 を出し、開発版では公式 W3003 も表示します。2番目は0件です。続く例は `todo()` 2件を除外します。期限切れの設定で EL701〜704、適切な理由と期限を付けた設定で0件を確認できます。
+
+### 以前の利用側を検査する
+
+```sh
+work=$(mktemp -d)
+cp -R cases/integration/api/base/. "$work/"
+git init -q "$work"
+git -C "$work" add Pome.toml Pome.lock src
+git -C "$work" -c user.name=Example -c user.email=test@example.invalid -c commit.gpgSign=false commit -qm base
+cp cases/integration/api/changed/src/*.emel "$work/src/"
+"$LINT" --diff HEAD --only EL516,EL517,EL518 "$work"
+cp cases/integration/api/kept/src/*.emel "$work/src/"
+"$LINT" --diff HEAD --only EL516,EL517,EL518 "$work"
+```
+
+[元の利用側](integration/api/base/src/lib.emel)は `Api.quote(grams: 6)` と書かれています。[変更後](integration/api/changed/src/lib.emel)は `weight:` に直しているため通常の型検査は通ります。最初の差分では非公開化の EL516、引数名変更の EL517、以前の呼び出し位置で E3103 が出る EL518 を確認できます。次の差分は0件です。
 
 ## 0.4 の新しい検査を試す
 

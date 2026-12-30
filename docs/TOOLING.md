@@ -1,6 +1,6 @@
 # Emela Lint を編集と CI に使う
 
-例は対象 Pome のルートで、手元の版に合う `emela-lint` が PATH にあるものとします。配布物の `dist/emela-lint` は 0.30.0-dev、`dist/emela-lint-0.29` は 0.29.3 です。どちらも単独で動作します。
+例は対象 Pome のルートで、手元の版に合う `emela-lint` が PATH にあるものとします。配布物の `dist/emela-lint` は 0.30.0-dev、`dist/emela-lint-0.29` は 0.29.3 です。どちらも単独で動作します。[curl でのインストールと更新](INSTALL.md)に対応しています。
 
 ## 最初の検査
 
@@ -15,13 +15,25 @@ emela-lint --list-rules --json
 
 AI に修正させる場合は、最初に `complete`、`exit_code`、`active_rules`、`unavailable_rules`、`skipped` を読みます。`ignored` は `--ignore` で除外した指摘の件数です。検査できなかった入力を成功と扱うと、壊れた変更まで通してしまいます。
 
-Pome 全体を `--review` で検査すると、設定なしで85種類、さらに `--diff HEAD` を指定すると99種類が対象になります。下の規約例にある6種類の設定も指定すると、全105種類が対象になります。`unavailable_rules` は必要な入力が欠けた規則があるときだけ出力されます。
+Pome 全体を `--review` で検査すると、設定なしで85種類、さらに `--diff HEAD` を指定すると102種類が対象になります。下の規約例にある6種類の設定を指定すると108種類、`--audit-suppressions` を加えると全112種類が対象です。`unavailable_rules` は必要な入力が欠けた規則があるときだけ出力されます。
 
 | 終了値 | 意味 | 確認すること |
 |---|---|---|
 | 0 | 失敗条件に当たる指摘なし | `review` も読み、意図を確認 |
 | 1 | 失敗条件に当たる指摘あり | `blocking`、位置、根拠、修正のヒント |
 | 2 | 検査や操作が未完了 | 入力、版、型、依存、比較元、設定、書き込みエラー |
+
+## 公式の警告と除外の扱い
+
+```sh
+emela-lint --review --official --json .
+emela-lint --review --deny-official --diff main .
+emela-lint --deny-review --audit-suppressions --diff main --config emela-lint.toml .
+```
+
+`--official` は開発版で公式 lint、0.29.3 で公式 check の警告を `source = "emela"` として表示します。公式警告で失敗するのは `--deny-official` を指定したときです。独自の要確認の扱いは `--deny-review` で指定します。通常の EL の絞り込みや保存基準で公式警告は隠れません。
+
+`--audit-suppressions` は `--ignore` と `--baseline FILE --new-only` による実際の除外を数えます。`--config` で `[[exception]]` を読み込んでも監査が有効になります。例外自体は指摘を除外しません。監査の EL701〜704 は基準や `--ignore` で除外できず、監査中は EL515 も除外できません。[例外の設定と CI での検証](RULES-0.5.md#検査除外の監査)を参照してください。
 
 ## 基準ファイルと比較する
 
@@ -40,7 +52,7 @@ emela-lint --deny-review --baseline emela-lint-baseline.json --new-only .
 - `comparison` の `new`、`existing`、`resolved` は新規、継続、解消の件数です。`unassessed` は一部の関数を比較できなかった規則で、解消を確認できない件数です。`suppressed` は `--new-only` による抑制数です。`diagnostics[].status` には `new` または `existing` を返します。
 - 比較と基準保存は `--limit` より先です。`summary` は抑制後・表示制限前の集計です。`summary.omitted` は表示制限だけで隠れた件数です。
 - 型検査に失敗した場合は以前の基準を更新しません。異なる解析器の版、不正な形式、重複キー、0件の記録は終了値2です。基準ファイル以外の既存データを上書きしません。
-- Git 比較の指摘、コンパイラと CLI のエラーは基準で除外できません。`--diff` と `--baseline FILE --new-only` を併用した場合は、静的検査を FILE と比較し、変更の検査を Git の共通祖先と比較します。追跡中の FILE が受け入れる既存件数を増やした場合も EL515 の確認対象です。
+- Git 比較の指摘、コンパイラと CLI のエラーは基準で除外できません。`--diff` と `--baseline FILE --new-only` を併用した場合は、静的検査を FILE と比較し、変更の検査を Git の共通祖先と比較します。リポジトリ内で FILE が受け入れる既存件数の増加は、新規に追加したファイルも含めて EL515 の確認対象です。
 
 ## Git と比較する
 
@@ -53,6 +65,8 @@ emela-lint --only EL508,EL509,EL510,EL511,EL512 --diff main .
 保存済みの基準を指定しない `--new-only --diff REF` は、HEAD と REF の共通祖先でも同じ静的検査を実行します。指定した設定を両側で使います。追加行だけを抜き出す方法では見つからない既存箇所の新しい問題も比較できます。ローカルで参照できる履歴が必要です。取得やチェックアウトは行いません。
 
 テストがどの関数を直接・間接に呼ぶかを調べ、変更した分岐まで届きそうなテストが変わったかを確認します。入力が全ての分岐を実際に通過したかまでは分かりません。指摘を見たら、追加した入力条件で `emela test` を実行してください。
+
+[公開 API の互換性検査](RULES-0.5.md#公開-api-の互換性)は、EL516 で削除や公開範囲の縮小、EL517 で署名変更の理由、EL518 で以前の利用側に出た公式エラーを示します。`api_replay.unassessed` は判定できなかったファイル数です。対象 Pome で変更のあった利用側は相対パス順に最大8ファイルまで再検査します。`baseline.is_head` が真なら、比較しているのは未コミットの変更だけです。
 
 ## プロジェクト規約を指定する
 
@@ -87,7 +101,7 @@ emela-lint --review --config emela-lint.toml --diff HEAD --json .
 | EL658 | `forbid_calls` | 完全なモジュール名で指定した関数の呼び出し |
 | EL513 | `max_added_dependencies` | 新規の直接依存が上限を超える。未設定の上限は2 |
 | EL514 | `allowed_paths` | プロジェクト内で対象外のファイルを変更 |
-| EL515 | 変更前の TOML と現在の TOML | 上限の緩和、禁止事項や設定の削除、許可範囲の拡大など |
+| EL515 | 変更前の TOML と現在の TOML | 上限の緩和、禁止事項や設定の削除、例外の追加・期限延長、保存基準の拡大など |
 
 ファイル名はプロジェクトルートからの相対パスです。ディレクトリは末尾に `/` を付けます。ワイルドカードや `..` は使えません。EL514 は追跡対象の削除、移動前後、無視されていない未追跡ファイルも確認します。Git の外部 diff やフィルタの実行を避けるため、ファイルと Git オブジェクトを直接比較します。
 
@@ -137,23 +151,24 @@ emela-lint --review --diff main --new-only --sarif . > emela-lint.sarif || statu
 exit "$status"
 ```
 
-出力は SARIF 2.1.0 です。`warning` は既定の警告、`note` は要確認、`error` は検査自体の失敗を表します。`--deny-review` でも重要度は維持し、`properties.blocking` と終了値で失敗条件を示します。`invocations[].executionSuccessful` は検査が完了したかを表します。
+出力は SARIF 2.1.0 です。`warning` は既定の警告と有効にした公式警告、`note` は要確認、`error` は検査自体の失敗を表します。`--deny-review` でも重要度は維持し、`properties.blocking` と終了値で失敗条件を示します。`invocations[].executionSuccessful` は検査が完了したかを表します。
 
-パスは通常プロジェクト相対です。リポジトリ直下が Pome でない場合は、取り込み側のソースルートと一致させます。位置は1始まりの Unicode コードポイントです。過去の箇所は `properties.historicalLocations` に入れます。削除されたソースや位置を特定できないエラーには現在の行の注釈が付きません。外部へのアップロードは CLI の機能に含みません。[GitHub の SARIF 対応範囲](https://docs.github.com/en/code-security/code-scanning/integrating-with-code-scanning/sarif-support-for-code-scanning)を参照してください。
+`runs[0].properties` の `official`、`audit`、`apiReplay` で公式処理と除外、再検査の状況を確認できます。パスは通常プロジェクト相対です。リポジトリ直下が Pome でない場合は、取り込み側のソースルートと一致させます。位置は1始まりの Unicode コードポイントです。過去の箇所は `properties.historicalLocations` に入れます。削除されたソースや位置を特定できないエラーには現在の行の注釈が付きません。外部へのアップロードは CLI の機能に含みません。[GitHub の SARIF 対応範囲](https://docs.github.com/en/code-security/code-scanning/integrating-with-code-scanning/sarif-support-for-code-scanning)を参照してください。
 
 ## 編集中の変更を確認する
 
 ```sh
 emela-lint --watch --review .
-emela-lint --watch --review --json-lines --config emela-lint.toml .
-emela-lint --lsp --review
+emela-lint --watch --review --official --audit-suppressions --json-lines --config emela-lint.toml .
+emela-lint --lsp --review --official
 ```
 
 `--watch` は開始時に1回検査し、その後はソース、テスト、Pome 設定・ロックファイル、ローカル置換のソース、明示した規約・基準ファイルの内容を定期的に確認します。Pome の外で単一ファイルを指定したときは、import 先になり得る同じディレクトリの `.emel` と `.emelx` の変更も監視します。型エラーや設定エラーは次の編集で再検査します。`--json-lines` は1回分の結果を1行ずつ返します。終了は Ctrl-C です。監視と Git 比較は別に実行します。`--watch` で `--new-only` を使うには `--baseline FILE` を指定してください。
 
-汎用エディタは [LSP 3.17](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/) の標準入出力で `emela-lint` を起動し、引数を `["--lsp", "--review"]` に設定します。`.emel`、`.emelx`、`Pome.toml`、`Pome.lock` のローカルファイルに対応します。CLI の JSON と異なり、LSP の位置は0始まりで UTF-16 の単位です。
+汎用エディタは [LSP 3.17](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/) の標準入出力で `emela-lint` を起動し、引数を `["--lsp", "--review"]` に設定します。公式警告も必要なら `"--official"` を加えます。`.emel`、`.emelx`、`Pome.toml`、`Pome.lock` のローカルファイルに対応します。CLI の JSON と異なり、LSP の位置は0始まりで UTF-16 の単位です。
 
 - 未保存の内容はメモリ上で重ねて再検査します。文書を閉じると該当ファイルの診断を消去します。全体・差分の同期と `workspace/didChangeWatchedFiles` に対応します。
-- 既定ではコンパイラの診断を含めます。公式サーバーを併用する場合は初期化時に `initializationOptions.compilerDiagnostics` を `false` にすると、型検査待ちの状態だけを知らせます。
+- 既定ではコンパイラの診断を含めます。公式サーバーを併用する場合は初期化時に `initializationOptions.compilerDiagnostics` を `false` にすると、個別のコンパイラエラーを隠します。明示した公式警告は残ります。
+- 初期化時の `capabilities.experimental.emelaOfficial` は `off`、`check`、`lint` のいずれかです。`emelaSuppressionAudit` は `false` です。LSP は Git 比較や除外の監査を実行しません。除外の監査は CLI または `--watch` で実行します。監視中は UTC の日付が変わったときも期限を判定し直します。
 - バージョン付きの編集とコードアクションに対応するクライアントには、再検査を通った1件の編集を `quickfix` として返せます。LSP サーバーは書き込みません。
 - [VS Code 拡張のインストールと設定](../editors/vscode/README.md)では実行ファイルの選択、信頼済みワークスペース、公式拡張との併用について説明しています。

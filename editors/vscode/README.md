@@ -4,7 +4,7 @@ Emela のテストや実装に残った仮実装、重複、条件の矛盾、�
 
 ## インストール
 
-1. 信頼できる配布元の VSIX を用意します。macOS の Apple Silicon 用には Emela 0.29.3 と 0.30.0-dev の解析器を同梱しています。汎用版では対象のマシンに CLI を用意し、ユーザー設定の `emelaLint.serverPath` に絶対パスを指定します。
+1. [GitHub Release](https://github.com/Nyanziba/emela-lint/releases/latest) から `darwin-arm64.vsix` または `universal.vsix` で終わるファイルを選びます。macOS の Apple Silicon 用には Emela 0.29.3 と 0.30.0-dev の解析器を同梱しています。汎用版では[導入手順](https://github.com/Nyanziba/emela-lint/blob/main/docs/INSTALL.md)に従って対象マシンに CLI を用意します。PATH から見つからない場合は、ユーザー設定の `emelaLint.serverPath` に絶対パスを指定します。
 2. コマンドパレットで **Extensions: Install from VSIX...** を選び、VSIX を開きます。VS Code 1.85 以降が対象です。
 3. 信頼済みのワークスペースで `.emel` または `.emelx` を開きます。Pome では先にプロジェクトが必要とする依存を準備してください。開いているファイルの未保存の内容も検査します。
 4. **問題** パネルで `emela-lint` を確認します。ステータスバーに解析器の版が出ます。クリックすると出力を開けます。
@@ -28,7 +28,10 @@ fn ready(active: Bool) { if active { True } else { False } }
 | `emelaLint.frontend` | `0.30.0-dev` | `0.29.3` に切り替え可能。ユーザー設定で指定 |
 | `emelaLint.serverPath` | 空 | ユーザー指定の実行ファイルを優先。空の場合は同梱版、次に PATH の `emela-lint` または `emela-lint-0.29` を検索 |
 | `emelaLint.configPath` | 空 | TOML の絶対パス。全フォルダーに同じ設定を適用。ユーザー設定で指定 |
+| `emelaLint.official` | `false` | 開発版で公式 lint、0.29.3 で公式 check の警告を表示 |
 | `emelaLint.compilerDiagnostics` | `auto` | 公式拡張を検出するとコンパイラの個別エラーの重複を避けます。`show` と `hide` でも選択可能 |
+
+公式警告の診断元は `emela`、独自の診断元は `emela-lint` です。公式拡張でも同じ警告を表示している場合は `emelaLint.official` を無効のままにしてください。`compilerDiagnostics` は個別エラーの表示だけを制御します。Git 比較と検査除外の監査は CLI で実行します。
 
 実行ファイルと規約ファイルのパスはリポジトリ内の設定から読みません。`serverPath` を指定した場合はその実行ファイルが使う版で固定されます。リポジトリごとに方針が異なる場合はウィンドウを分けるか、CLI の `--config` で指定してください。
 
