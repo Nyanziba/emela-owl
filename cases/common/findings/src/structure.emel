@@ -1,0 +1,55 @@
+type Cart(items: Int, total: Int)
+
+fn add(cart: Cart, n: Int) {
+  Cart(items: cart.items + 1, total: cart.total + n * 3, ..cart)
+}
+
+fn extra(c: Cart, value: Int) { # expect EL103
+  Cart(items: c.items + 1, total: c.total + value * 3, ..c)
+}
+
+fn amount(n: Int) { (n + 7) * 4 - 2 }
+
+fn copied(k: Int) { (k + 7) * 4 - 2 } # expect EL103
+
+fn delegated(x: Int) { amount(x) } # expect EL104
+
+fn forwarded(y: Int) { y |> amount } # expect EL104
+
+fn sum(n: Int) -> Int {
+  loop go(i: n, acc: 0) -> Int {
+    if i <= 0 { acc } else { go(i - 1, acc + i) }
+  }
+}
+
+fn duplicate_sum(x: Int) -> Int { # expect EL103
+  loop next(k: x, total: 0) -> Int {
+    if k <= 0 { total } else { next(k - 1, total + k) }
+  }
+}
+
+fn scaled(n: Int) {
+  fn weight(i: Int) { i * 3 + n }
+  weight(n + 2)
+}
+
+fn scaled_again(k: Int) { # expect EL103
+  fn transform(x: Int) { x * 3 + k }
+  transform(k + 2)
+}
+
+fn read(maybe: Option[Int]) { (maybe! + 5) * 3 - 8 }
+
+fn read_again(possible: Option[Int]) { (possible! + 5) * 3 - 8 } # expect EL103
+
+fn restore(v: Option[Int]) { (read(v)? |> Option.or(0)) + 4 }
+
+fn retry(x: Option[Int]) { (read(x)? |> Option.or(0)) + 4 } # expect EL103
+
+fn apply(f: fn((Int, Int)) -> Int) { f((4, 8)) }
+
+fn total(base: Int) { apply(|(x, y)| (x + base) * y) }
+
+fn total_again(m: Int) { apply(|(a, b)| (a + m) * b) } # expect EL103
+
+fn reversed(m: Int) { apply(|(a, b)| (b + m) * a) } # Exchanging the operands changes the formula.

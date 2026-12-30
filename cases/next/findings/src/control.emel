@@ -1,0 +1,13 @@
+import Std.Seq
+
+fn digit(n: Int) -> Int {
+  ensure n >= 0 instead { todo() } # expect EL001
+  n % 10
+}
+
+fn walk(items: List[Int]) {
+  for item <- Seq.from_list(items) {
+    assert item == item # expect EL002
+    if item == 0 { break }
+  }
+}

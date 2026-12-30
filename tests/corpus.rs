@@ -2,11 +2,12 @@
 //! No parser snapshots are shared between the two pinned compiler revisions.
 mod common;
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
+use std::fmt::Write;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use common::{ids, path};
+use common::{cmd, ids, path};
 #[cfg(not(feature = "emela-0-29"))]
 use emela_syntax as syntax;
 #[cfg(feature = "emela-0-29")]
@@ -54,9 +55,10 @@ fn parse(file: &Path, source: &str) -> syntax::Parse {
     }
     #[cfg(not(feature = "emela-0-29"))]
     {
-        // Only the next/valid Pome enables ensure. Markup depends on the suffix.
+        // The two next Pomes enable ensure. Markup depends on the suffix.
         let features = syntax::SyntaxFeatures {
-            ensure: file.starts_with(cases().join("next/valid")),
+            ensure: file.starts_with(cases().join("next"))
+                && !file.starts_with(cases().join("next/invalid")),
             ..Default::default()
         };
         syntax::parse_with(source, features.in_file(file))
@@ -154,4 +156,194 @@ fn invalid_files_fail_individually_and_cover_error_recovery() {
     for kind in [AS_KW, RESERVED_KW, ERROR_TOKEN, ERROR] {
         assert!(seen.contains(&kind), "missing invalid case: {kind:?}");
     }
+}
+
+type Marker = (String, u32, String);
+
+// Read real comment tokens so that strings and markup with "# expect" do not
+// accidentally become annotations. Duplicate markers on one line are significant.
+fn markers(root: &Path, prefix: &str) -> Vec<Marker> {
+    let mut markers = vec![];
+    for file in sources(root) {
+        let text = fs::read_to_string(&file).unwrap();
+        let lines = line_index::LineIndex::new(&text);
+        let tree = parse(&file, &text).syntax();
+        let name = file
+            .strip_prefix(root)
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .replace('\\', "/");
+        for token in tree
+            .descendants_with_tokens()
+            .filter_map(|t| t.into_token())
+        {
+            if token.kind() == COMMENT
+                && let Some(ids) = token.text().strip_prefix(prefix)
+            {
+                let line = lines.line_col(token.text_range().start()).line + 1;
+                for id in ids.split_whitespace() {
+                    markers.push((name.clone(), line, id.to_owned()));
+                }
+            }
+        }
+    }
+    markers.sort();
+    markers
+}
+
+fn catalogue() -> BTreeSet<String> {
+    let output = cmd().args(["--list-rules", "--json"]).output().unwrap();
+    assert!(output.status.success());
+    let value: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    value["rules"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| r["id"].as_str().unwrap().to_owned())
+        .collect()
+}
+
+#[test]
+fn every_rule_has_a_close_counterexample() {
+    let root = cases().join("common/near_miss");
+    let report = path(&root, &["--deny-review"], 0);
+    assert!(ids(&report).is_empty(), "{report}");
+    assert_eq!(report["files"], sources(&root).len());
+    assert_eq!(
+        report["skipped"]["EL103"], 0,
+        "counterexamples must be compared"
+    );
+    let cases = markers(&root, "# keep ");
+    let rules = cases.iter().map(|(_, _, id)| id.clone()).collect();
+    assert_eq!(catalogue(), rules);
+    println!(
+        "{} counterexamples across {} rules",
+        cases.len(),
+        rules.len()
+    );
+}
+
+#[test]
+fn detects_only_marked_findings_including_version_specific_syntax() {
+    let mut covered = BTreeSet::new();
+    for root in roots("findings") {
+        let expected = markers(&root, "# expect ");
+        let report = path(&root, &["--review"], 1);
+        assert_eq!(report["files"], sources(&root).len());
+        if root == cases().join("common/findings") {
+            assert_eq!(
+                report["skipped"]["EL103"], 0,
+                "all common examples must be compared"
+            );
+        }
+        let mut actual = Vec::new();
+        for d in report["diagnostics"].as_array().unwrap() {
+            let at = &d["location"];
+            let id = d["id"].as_str().unwrap().to_owned();
+            assert_eq!(d["source"], "emela-lint");
+            assert_eq!(d["blocking"], id.starts_with("EL0"));
+            assert_eq!(
+                d["level"],
+                if id.starts_with("EL0") {
+                    "warning"
+                } else {
+                    "review"
+                }
+            );
+            assert!(at["end"]["byte"].as_u64().unwrap() > at["start"]["byte"].as_u64().unwrap());
+            covered.insert(id.clone());
+            actual.push((
+                at["path"].as_str().unwrap().to_owned(),
+                at["start"]["line"].as_u64().unwrap() as u32,
+                id,
+            ));
+        }
+        actual.sort();
+        println!("{root:?}: {} findings", actual.len());
+        let mut delta = BTreeMap::<Marker, i32>::new();
+        for marker in actual {
+            *delta.entry(marker).or_default() += 1;
+        }
+        for marker in expected {
+            *delta.entry(marker).or_default() -= 1;
+        }
+        delta.retain(|_, count| *count != 0);
+        assert!(
+            delta.is_empty(),
+            "{root:?}: extra (+) or missing (-) findings: {delta:?}"
+        );
+    }
+    assert_eq!(covered, catalogue());
+}
+
+// The index is a navigation aid. Derive its links from the same parser as
+// the coverage checks, and verify them without writing in ordinary test runs.
+#[test]
+fn syntax_index_links_to_the_actual_examples() {
+    let mut entries = BTreeMap::new();
+    let valid = roots("valid")
+        .flat_map(|root| sources(&root))
+        .chain([cases().join("common/legacy.emel")]);
+    let invalid = roots("invalid").flat_map(|root| sources(&root));
+    for (file, broken) in valid.map(|p| (p, false)).chain(invalid.map(|p| (p, true))) {
+        let text = fs::read_to_string(&file).unwrap();
+        let lines = line_index::LineIndex::new(&text);
+        let rel = file
+            .strip_prefix(cases())
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .replace('\\', "/");
+        for elem in parse(&file, &text).syntax().descendants_with_tokens() {
+            let kind = elem.kind();
+            if broken != matches!(kind, AS_KW | RESERVED_KW | ERROR_TOKEN | ERROR) {
+                continue;
+            }
+            entries.entry(kind).or_insert_with(|| {
+                let line = lines.line_col(elem.text_range().start()).line + 1;
+                format!("[{rel} L{line}](../{rel}#L{line})")
+            });
+        }
+    }
+    let version = if cfg!(feature = "emela-0-29") {
+        "0.29.3"
+    } else {
+        "0.30.0-dev"
+    };
+    let mut page = format!(
+        "# Emela {version} の構文索引\n\n[検査例の使い方](../README.md)に戻る\n\n各行のリンクは、この種類が実際に現れるコードを開きます。通常の構文は型検査を通った例から選びました。`EOF` と `__LAST` は構文木に出現しないため除外しています。\n"
+    );
+    for (i, title) in ["構文ノード", "トークン", "不正入力と構文回復"]
+        .iter()
+        .enumerate()
+    {
+        let mut rows = Vec::new();
+        for (&kind, link) in &entries {
+            let group = match kind {
+                AS_KW | RESERVED_KW | ERROR_TOKEN | ERROR => 2,
+                _ if kind < ROOT => 1,
+                _ => 0,
+            };
+            if group == i {
+                rows.push(format!("| `{kind:?}` | {link} |"));
+            }
+        }
+        rows.sort();
+        writeln!(
+            page,
+            "\n## {title}（{} 種類）\n\n| SyntaxKind | 該当箇所 |\n|---|---|\n{}",
+            rows.len(),
+            rows.join("\n")
+        )
+        .unwrap();
+    }
+    let dest = cases().join(VERSION_CASES).join("SYNTAX.md");
+    if std::env::var("EMELA_LINT_UPDATE_INDEX").as_deref() == Ok("1") {
+        fs::write(&dest, &page).unwrap();
+    }
+    assert!(
+        fs::read_to_string(&dest).as_deref().ok() == Some(page.as_str()),
+        "{dest:?} is stale. Rerun with EMELA_LINT_UPDATE_INDEX=1"
+    );
 }

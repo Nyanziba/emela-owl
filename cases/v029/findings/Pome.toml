@@ -1,0 +1,7 @@
+[pome]
+name = "github.com/example/emela-cases"
+version = "0.1.0"
+emela = "0.29.3"
+
+[experimental]
+unsigned-int = true

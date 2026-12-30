@@ -1,0 +1,23 @@
+fn quote() -> Int { todo() } # expect EL001
+
+fn deferred() -> fn() -> Int {
+  || todo() # expect EL001
+}
+
+fn local() -> String {
+  fn work() -> String { todo() } # expect EL001
+  work()
+}
+
+fn direct() -> Int { panic("  NOT YET IMPLEMENTED ") } # expect EL102
+
+fn piped() -> Int { "Todo" |> panic } # expect EL102
+
+fn piped_call() -> Int { "unimplemented" |> panic() } # expect EL102
+
+fn result(v: Option[Int]) -> Int {
+  v match {
+    Some(n) -> n
+    None    -> todo() # expect EL001
+  }
+}

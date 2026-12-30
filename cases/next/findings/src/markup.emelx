@@ -1,0 +1,13 @@
+fn badge(value: fn() -> String) -> String { value() }
+
+fn page() -> String {
+  <badge value={todo()} /> # expect EL001
+}
+
+fn placeholder() -> String {
+  <badge value={"TODO" |> panic} /> # expect EL102
+}
+
+fn duplicate(flag: Bool) -> String {
+  if flag { <badge value="open" /> } else { <badge value="open" /> } # expect EL005
+}

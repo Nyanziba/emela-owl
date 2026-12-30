@@ -1,0 +1,60 @@
+const SIZE = 9
+
+fn validate() { assert False }
+
+@test
+fn empty() {} # expect EL003
+
+@test
+fn only_unit() { () } # expect EL003
+
+@test
+fn constant() { assert True } # expect EL002
+
+@test
+fn same_variable() {
+  actual = "ok"
+  assert actual == actual # expect EL002
+}
+
+@test
+fn signed_values() { assert -10 == -0xA } # expect EL002
+
+@test
+fn identical_constants() { assert SIZE == SIZE } # expect EL002
+
+@test
+fn negated_false() { assert !False } # expect EL002
+
+@test
+fn same_integer_order() {
+  n = SIZE
+  assert n <= n # expect EL002
+}
+
+@test
+fn ignores_false() { False } # expect EL004
+
+@test
+fn returns_comparison() { 2 + 2 == 5 } # expect EL004
+
+@test
+fn function_not_called() { validate } # expect EL105
+
+@test
+fn returns_thunk() { || assert False } # expect EL105
+
+@test
+fn number_only() { 42 } # expect EL105
+
+@test
+fn creates_local_check() { # expect EL105
+  fn verify() { assert False }
+  ()
+}
+
+@test
+fn builds_data_without_a_check() { # expect EL105
+  examples = [1, 2, 3]
+  (examples, || assert False)
+}

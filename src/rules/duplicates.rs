@@ -43,6 +43,8 @@ enum Part<'a> {
     Interpolated(usize),
     Interpolation,
     Lambda(usize),
+    PatternParameter,
+    LocalFunction(LocalKind, usize),
     Match(usize),
     Escape(usize),
     Guard(bool),
@@ -55,7 +57,9 @@ enum Part<'a> {
     Tuple(usize),
     List(usize, bool),
     Field(&'a str, Option<usize>, Option<DefId>, Option<DefId>),
+    Update,
     Call(usize),
+    NamedLocalArgument(usize),
     Argument(Option<&'a str>, usize),
     Block(usize, bool),
     Statement,
@@ -63,6 +67,8 @@ enum Part<'a> {
     Discard,
     Assert,
     Fail,
+    Divert,
+    Rejoin(Option<DefId>),
 }
 
 pub(super) fn run(ctx: &Context<'_>, functions: &[Function<'_>], report: &mut Report) {
@@ -297,11 +303,16 @@ impl<'a> Encoder<'a> {
             };
             self.body.push(Part::Receiver(*formals.get(base)?));
         }
+        // Loop initializers use parameter names as labels. Local parameter
+        // names may change, but the resolved slot and evaluation order must not.
+        let local = matches!(ctx.kind(callee), ExprKind::Path(Res::Local(v))
+            if matches!(ctx.hir.locals[*v].kind, LocalKind::Loop | LocalKind::LocalFn));
         for arg in args {
-            self.body.push(Part::Argument(
-                arg.label.as_ref().map(|l| l.name.as_str()),
-                *formals.get(&arg.value)?,
-            ));
+            let slot = *formals.get(&arg.value)?;
+            self.body.push(match &arg.label {
+                Some(_) if local => Part::NamedLocalArgument(slot),
+                label => Part::Argument(label.as_ref().map(|l| l.name.as_str()), slot),
+            });
         }
         self.work += 1;
         Some(())
@@ -327,8 +338,12 @@ impl<'a> Encoder<'a> {
             ExprKind::Lambda { params, .. } => {
                 self.body.push(Part::Lambda(params.len()));
                 for p in params {
-                    if ctx.hir.locals[p.local].kind != LocalKind::LambdaParam {
-                        return None;
+                    // Destructuring parameters start with an implicit let
+                    // in the body. The ordinary pattern encoder checks it.
+                    match ctx.hir.locals[p.local].kind {
+                        LocalKind::LambdaParam => {}
+                        LocalKind::PatParam => self.body.push(Part::PatternParameter),
+                        _ => return None,
                     }
                     self.bind(p.local)?;
                 }
@@ -387,6 +402,22 @@ impl<'a> Encoder<'a> {
                 self.body.push(Part::Field(&name.name, field, method, op));
             }
             ExprKind::Call { callee, args } => self.call(id, *callee, args, None)?,
+            ExprKind::Update { ctor, fields, .. } => {
+                self.body.push(Part::Update);
+                self.call(id, *ctor, fields, None)?;
+            }
+            ExprKind::Divert(_) => {
+                self.body.push(Part::Divert);
+                self.work += 1;
+            }
+            ExprKind::Rejoin { error, .. } => {
+                self.body.push(Part::Rejoin(match error {
+                    Some((Res::Def(def), _)) => Some(*def),
+                    Some(_) => return None,
+                    None => None,
+                }));
+                self.work += 1;
+            }
             ExprKind::Block(block) => {
                 self.body
                     .push(Part::Block(block.stmts.len(), block.tail.is_some()));
@@ -398,7 +429,22 @@ impl<'a> Encoder<'a> {
                             self.work += 1;
                         }
                         Stmt::Expr(_) => self.body.push(Part::Statement),
-                        Stmt::LocalFn(_) => return None,
+                        Stmt::LocalFn(f) => {
+                            let kind = ctx.hir.locals[f.local].kind;
+                            if !matches!(kind, LocalKind::Loop | LocalKind::LocalFn)
+                                || f.sig.is_suspend
+                                || !f.sig.type_params.is_empty()
+                            {
+                                return None;
+                            }
+                            self.body
+                                .push(Part::LocalFunction(kind, f.sig.params.len()));
+                            self.bind(f.local)?;
+                            for param in &f.sig.params {
+                                self.bind(param.local)?;
+                            }
+                            // child_exprs includes the function body exactly once.
+                        }
                     }
                 }
             }

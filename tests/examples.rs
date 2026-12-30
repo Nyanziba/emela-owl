@@ -3,7 +3,7 @@ use common::*;
 use std::path::Path;
 
 #[test]
-fn checkout_demo_exercises_every_rule_once_and_the_corrected_code_is_clean() {
+fn checkout_demo_exercises_ten_rules_and_the_corrected_code_is_clean() {
     let examples = Path::new(env!("CARGO_MANIFEST_DIR")).join("examples");
     let before = path(&examples.join("before"), &["--review"], 1);
     let mut actual = ids(&before);

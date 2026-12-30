@@ -136,7 +136,7 @@ fn plain_text_help_and_catalogue() {
     let out = cmd().args(["--list-rules", "--json"]).output().unwrap();
     assert!(out.status.success());
     let catalogue: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
-    assert_eq!(catalogue["rules"].as_array().unwrap().len(), 10);
+    assert_eq!(catalogue["rules"].as_array().unwrap().len(), 12);
     let help = cmd().arg("--help").output().unwrap();
     assert!(help.status.success());
     assert!(

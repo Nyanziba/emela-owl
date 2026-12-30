@@ -88,4 +88,12 @@ catalogue! {
     EL104, Review, "forwarding-wrapper",
     "This private function only forwards its parameters in order to another project function.",
     "Check whether the name or boundary adds a contract. If it does not, consider calling the delegate directly.";
+
+    EL105, Review, "inert-test-body",
+    "This test only declares or builds values. It performs no check or call.",
+    "Run the operation and check an observable outcome. Call any validation helper you meant to execute.";
+
+    EL106, Review, "identical-match-results",
+    "All unguarded match arms return the same simple value.",
+    "Check the intended result for each pattern. Preserve evaluation of the matched expression if it can fail or have effects.";
 }

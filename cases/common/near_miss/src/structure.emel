@@ -1,0 +1,46 @@
+type Pair(first: Int, last: Int, label: String)
+
+fn revise(p: Pair, n: Int) { Pair(first: (n + 3) * 2 - 1, ..p) }
+
+fn revise_last(p: Pair, n: Int) { Pair(last: (n + 3) * 2 - 1, ..p) } # keep EL103
+
+fn shifted(n: Int) {
+  fn local(k: Int) { k * 3 + n }
+  local(n + 2)
+}
+
+fn different_capture(n: Int) { # keep EL103
+  fn local(k: Int) { k * 3 + k }
+  local(n + 2)
+}
+
+fn left(n: Int, m: Int) { (n + 1) * 2 - m }
+
+fn right(n: Int, m: Int) { (m + 1) * 2 - n } # keep EL103
+
+pub fn boundary(a: Int, b: Int) -> Int { left(a, b) } # keep EL104
+
+fn swapped(a: Int, b: Int) { left(b, a) } # keep EL104
+
+fn adjusted(a: Int, b: Int) { left(a, b + 1) } # keep EL104
+
+fn callback(a: Int, b: Int) { left(a, b) } # keep EL104
+
+fn run(f: fn(Int, Int) -> Int) { f(2, 4) }
+
+@test
+fn passes_a_named_function() {
+  assert run(callback) == 2
+}
+
+fn countdown(n: Int) {
+  loop go(k: n, acc: 0) -> Int {
+    if k <= 0 { acc } else { go(k - 1, acc + k) }
+  }
+}
+
+fn odd_initial_value(n: Int) { # keep EL103
+  loop go(k: n, acc: 1) -> Int {
+    if k <= 0 { acc } else { go(k - 1, acc + k) }
+  }
+}

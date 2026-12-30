@@ -1,0 +1,74 @@
+const MAX = 5
+const MIN = 3
+
+fn sample() { 4 }
+
+fn guard[A: Eq](value: A) {
+  assert value == value # keep EL002
+}
+
+fn maybe_nan(x: Float) {
+  assert x <= x # keep EL002
+  assert x == x # keep EL002
+}
+
+fn shadow() {
+  fn todo() { MAX }
+  fn panic(message: String) { message }
+  assert todo() == 5 # keep EL001
+  assert panic("TODO") == "TODO" # keep EL102
+  assert ("unimplemented" |> panic) == "unimplemented" # keep EL102
+}
+
+fn message() -> String {
+  "todo() and assert True are text" # keep EL001 EL002
+}
+
+fn invariant() -> Int {
+  panic("not implemented for negative values") # keep EL102
+}
+
+fn classify(n: Int) {
+  n match {
+    0 -> assert True # keep EL002
+    _ -> assert n > 0
+  }
+}
+
+@test
+fn external_check() {
+  shadow() # keep EL003 EL105
+}
+
+@test
+fn compare_with_a_limit() {
+  assert MIN < MAX # keep EL002
+  assert sample() == sample() # keep EL002
+  assert !(sample() == 0)
+  True # keep EL004
+}
+
+@test
+fn callback_invoked() {
+  verify = || assert sample() == 4
+  verify() # keep EL105
+}
+
+@test
+fn verifies_before_returning_an_integer() {
+  assert sample() == 4
+  12 # keep EL105
+}
+
+@test
+fn invokes_the_local_function() {
+  fn verify() { assert sample() == 4 }
+  verify() # keep EL105
+}
+
+const CAPACITY = 5
+
+@test
+fn independent_limits_must_agree() {
+  assert CAPACITY == MAX # keep EL002
+}

@@ -1,0 +1,84 @@
+# Emela の検査用コード集
+
+全 12 ルールで「指摘する例」と「よく似ていても指摘しない例」を比較できます。58 ファイルのうち、13 ファイルは構文の見本、12 ファイルは指摘と誤検知の検証用、33 ファイルはコンパイラが拒否する入力です。`.emel` と `.emelx` を数えています。
+
+構文から探す場合は **[0.29.3 の索引](v029/SYNTAX.md)** または **[0.30.0-dev の索引](next/SYNTAX.md)** を開いてください。各 `SyntaxKind` から実際のコード行へ移動できます。
+
+## 最初に試す
+
+展開した `cases` の親ディレクトリで実行します。検査用コードだけの ZIP を使う場合は、`LINT` に手元の emela-lint 0.2.0 のパスを設定してください。`--review` は要確認を表示し、既定の警告だけで終了値を決めます。`--deny-review` は要確認でも失敗します。
+
+```sh
+LINT=./dist/emela-lint-0.29
+"$LINT" --deny-review cases/common/valid
+"$LINT" --deny-review cases/common/near_miss
+"$LINT" --only EL105,EL106 cases/common/findings
+"$LINT" --review --json cases/common/findings
+"$LINT" --json cases/common/invalid/wrong_type.emel
+```
+
+| 対象 | 確かめられること | 終了値 |
+|---|---|---:|
+| `valid` | 型検査が通り、独自の指摘も公式の警告も 0 件 | 0 |
+| `near_miss` | 44 個の `# keep` のルール指定を含むプロジェクト全体で独自の指摘 0 件 | 0 |
+| `findings` を EL105、EL106 に限定 | 関数を返すだけのテストなど 5 件と、全腕が同じ結果の `match` 4 件 | 0 |
+| `findings` を全ルールで検査 | 既定の警告 25 件と要確認 24 件。合計 49 件 | 1 |
+| `wrong_type.emel` | E3001。未完了を示す `complete` が `false` になり、同じファイルの `todo()` には独自の指摘を出さない | 2 |
+
+`common/findings` の 23 個のテストは、両版の `emela test` で全て通ります。[検証を返すだけの例](common/findings/test/incomplete.emel#L45)では `|| assert False` を呼んでいません。[実行する例](common/near_miss/src/assertions.emel#L52)では `verify()` が検証を実行します。この違いは EL105 で確認できます。
+
+## 指摘と反例を見比べる
+
+同じ ID の二つのリンクを開くと、判定が変わる箇所を確認できます。件数は `common` 内の指定数です。同じ行に同じ ID が 2 つあれば 2 件です。
+
+| ID | 指摘する例 | 指摘しない例 | 指摘 / 反例 |
+|---|---|---|---:|
+| EL001 | [Prelude の todo](common/findings/src/stubs.emel#L1) | [同じ名前の局所関数](common/near_miss/src/assertions.emel#L18) | 6 / 3 |
+| EL002 | [定数と自分自身を比較](common/findings/test/incomplete.emel#L24) | [NaN を取り得る Float](common/near_miss/src/assertions.emel#L10) | 6 / 8 |
+| EL003 | [空のテスト](common/findings/test/incomplete.emel#L6) | [検証をヘルパーに委譲](common/near_miss/src/assertions.emel#L40) | 2 / 1 |
+| EL004 | [False を返すだけ](common/findings/test/incomplete.emel#L36) | [検証後に Bool を返す](common/near_miss/src/assertions.emel#L48) | 2 / 1 |
+| EL005 | [コメントだけが違う分岐](common/findings/src/branches.emel#L4) | [文字列の中の空白が違う](common/near_miss/src/branches.emel#L2) | 2 / 2 |
+| EL006 | [読み取り失敗で検証を飛ばす](common/findings/src/recovery.emel#L19) | [期待する失敗を名前で処理](common/near_miss/src/recovery.emel#L28) | 7 / 3 |
+| EL101 | [エラーを全て破棄](common/findings/src/recovery.emel#L9) | [後始末での失敗処理](common/near_miss/src/recovery.emel#L19) | 3 / 5 |
+| EL102 | [パイプで渡す仮実装メッセージ](common/findings/src/stubs.emel#L14) | [適用条件を説明するメッセージ](common/near_miss/src/assertions.emel#L28) | 3 / 3 |
+| EL103 | [変数を改名したレコード更新](common/findings/src/structure.emel#L7) | [更新先のフィールドが違う](common/near_miss/src/structure.emel#L5) | 7 / 4 |
+| EL104 | [引数をそのまま転送](common/findings/src/structure.emel#L15) | [公開 API の境界](common/near_miss/src/structure.emel#L21) | 2 / 4 |
+| EL105 | [検証処理を呼ばずに返す](common/findings/test/incomplete.emel#L45) | [検証処理を呼び出す](common/near_miss/src/assertions.emel#L54) | 5 / 4 |
+| EL106 | [全ての状態で同じ金額](common/findings/src/branches.emel#L25) | [腕ごとに別の変数を束縛](common/near_miss/src/branches.emel#L15) | 4 / 6 |
+
+## 構文と版の違い
+
+| 読みたい内容 | 例 |
+|---|---|
+| 演算子、関数型、局所関数、名前付き引数、パイプ、ラムダ、`loop` | [calculation.emel](common/valid/src/calculation.emel) |
+| 列挙、パターン、ガード、リスト、タプル、数値表記、複数行文字列と補間 | [values.emel](common/valid/src/values.emel) |
+| 不透明型、型引数、制約、トレイト、実装、レコード更新 | [parcel.emel](common/valid/src/parcel.emel) |
+| 効果、別名、ハンドラ、初期化と後始末、レイヤー、`with` | [effects.emel](common/valid/src/effects.emel) |
+| `fail`、`escape`、実験的な `!`・`?`・`?T?` | [recovery.emel](common/valid/src/recovery.emel) |
+| インポート、公開 API、`@entry`、`@export` と外部テスト | [lib.emel](common/valid/src/lib.emel)、[adapter.emel](common/valid/src/adapter.emel)、[public.emel](common/valid/test/public.emel) |
+| 0.29.3 の `UInt` と `resume` | [v029/valid](v029/valid/src/lib.emel)、[指摘 2 件](v029/findings/src/old.emel) |
+| 開発版の `pure fn`、`by`、`ensure`、`for`、`break`、ハンドラ、マークアップ | [lib.emel](next/valid/src/lib.emel)、[operation.emel](next/valid/src/operation.emel)、[page.emelx](next/valid/src/page.emelx)、[指摘 5 件](next/findings/src) |
+
+`common` と、使う版に合うディレクトリを選びます。各プロジェクトの `Pome.toml` が実験機能を有効にします。`invalid` は不正な入力を **1 ファイルずつ** 試すためのディレクトリです。[共通 24 件](common/invalid)、[安定版専用 3 件](v029/invalid)、[開発版専用 6 件](next/invalid) を用意しています。
+
+```sh
+./dist/emela-lint-0.29 --review cases/v029/findings
+./dist/emela-lint --review cases/next/findings
+./dist/emela-lint --experimental-markup --json cases/next/invalid/markup_close.emelx
+```
+
+[旧構文の例](common/legacy.emel)の W4401 と、[失敗しない式への escape](common/near_miss/src/recovery.emel#L12) の W3201 は意図した公式警告です。構文の網羅は、固定した 2 版で構文木に現れるノード・トークンの種類について測っています。型や演算の組み合わせ、全ての実行経路、各ルールの検知率はこの数に含めません。
+
+## 例を追加して検証する
+
+ソース一式のルートで次のコマンドを実行します。テストは CLI の JSON と終了値を読み、実際の構文木を走査します。
+
+```sh
+cargo test --release --locked --test corpus --test variants -- --nocapture
+cargo test --release --locked --no-default-features --features emela-0-29 --test corpus --test variants -- --nocapture
+```
+
+- `valid` には型検査が通る例を置きます。通常の構文はこのグループと `legacy.emel` から数えます。索引の行番号が動いた場合は、上記コマンドの前に `EMELA_LINT_UPDATE_INDEX=1` を付けて各版の索引を更新し、差分を確認します。
+- `findings` には指摘範囲の先頭行に `# expect EL001` のように書きます。ファイル名、行、ID、重複数を照合します。表記が文字列やマークアップの本文に現れてもコメント扱いしません。
+- `near_miss` には残したい行に `# keep EL103` のように書きます。全ルールの反例が揃っていることとプロジェクト全体の独自の指摘が 0 件であることを確認します。`# keep` は警告を抑制する指示ではありません。
+- `invalid` では先頭行を `# error E3001` のようにします。指定したエラーが含まれること、独自診断が混入しないこと、終了値が 2 であることを確かめます。

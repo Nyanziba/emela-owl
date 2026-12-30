@@ -1,0 +1,36 @@
+error Unavailable
+error Invalid
+
+fn load() -> Int fails Unavailable { fail Unavailable }
+
+fn close() -> () fails Invalid { fail Invalid }
+
+fn fallback() { load() escape { _ -> -1 } } # keep EL101
+
+fn forward() { close() escape { _ -> fail Invalid } } # keep EL101
+
+fn no_failure() { { assert False } escape { _ -> () } } # keep EL006 EL101
+
+effect Queue {
+  fn size() -> Int
+}
+
+handler Empty: Queue {
+  release { close() escape { _ -> () } } # keep EL101
+  fn size() { 0 }
+}
+
+@test
+fn expected_failure() {
+  {
+    assert load() > 0
+  } escape {
+    Unavailable -> () # keep EL006 EL101
+  }
+}
+
+@test
+fn handles_the_error_before_the_check() {
+  value = load() escape { _ -> 42 }
+  assert value == 42 # keep EL006
+}

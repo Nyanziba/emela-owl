@@ -2,7 +2,8 @@
 use std::collections::HashSet;
 
 use emela_resolve::hir::{
-    Arm, BinaryOp, ExprId, ExprKind, Item, Literal, PatKind, Res, Stmt, UnaryOp, int_literal_value,
+    Arm, BinaryOp, DefKind, ExprId, ExprKind, Item, Literal, PatKind, Res, Stmt, UnaryOp,
+    int_literal_value,
 };
 use emela_syntax::SyntaxKind::HANDLER_RELEASE;
 use emela_types::{Prim, Ty};
@@ -12,9 +13,11 @@ use crate::report::{Finding, Report};
 use crate::rule::Rule::*;
 
 pub(super) fn run(ctx: &Context<'_>, report: &mut Report) {
-    if ![EL001, EL002, EL003, EL004, EL006, EL101, EL102]
-        .into_iter()
-        .any(|r| report.selected(r))
+    if ![
+        EL001, EL002, EL003, EL004, EL006, EL101, EL102, EL105, EL106,
+    ]
+    .into_iter()
+    .any(|r| report.selected(r))
     {
         return;
     }
@@ -39,34 +42,33 @@ pub(super) fn run(ctx: &Context<'_>, report: &mut Report) {
         }
         match &expr.kind {
             ExprKind::Call { .. } if ctx.is_todo(id) => ctx.emit(report, EL001, expr.span),
-            ExprKind::Call { callee, args }
-                if ctx.refers_to(*callee, ctx.panic) && args.len() == 1 =>
-            {
-                if let ExprKind::Lit(Literal::String(message)) = ctx.kind(args[0].value)
-                    && matches!(
-                        message.trim().to_ascii_lowercase().as_str(),
-                        "todo" | "not implemented" | "not yet implemented" | "unimplemented"
-                    )
-                {
-                    ctx.emit(report, EL102, expr.span);
-                }
+            ExprKind::Call { .. }
+            | ExprKind::Binary {
+                op: BinaryOp::Pipe, ..
+            } if report.selected(EL102) && placeholder_panic(ctx, id) => {
+                ctx.emit(report, EL102, expr.span);
             }
-            ExprKind::Assert(condition) => {
-                if ctx.refers_to(*condition, ctx.yes) && !markers.contains(&id) {
+            ExprKind::Assert(condition) if report.selected(EL002) => {
+                let trivial = ctx.refers_to(*condition, ctx.yes)
+                    || matches!(ctx.kind(*condition), ExprKind::Unary { op: UnaryOp::Not, operand }
+                        if ctx.refers_to(*operand, ctx.no));
+                if trivial && !markers.contains(&id) {
                     ctx.emit(report, EL002, expr.span);
-                } else if let ExprKind::Binary {
-                    op: BinaryOp::Eq,
-                    lhs,
-                    rhs,
-                } = ctx.kind(*condition)
+                } else if let ExprKind::Binary { op, lhs, rhs } = ctx.kind(*condition)
+                    && (matches!(op, BinaryOp::Eq)
+                        || (matches!(op, BinaryOp::Le | BinaryOp::Ge)
+                            && matches!(ctx.types.exprs.get(*lhs), Some(Ty::Prim(p)) if p.is_integer())))
                     && same_primitive(ctx, *lhs, *rhs)
                 {
                     report.push(EL002, || {
                         Finding::lint(EL002, ctx.place(expr.span))
-                            .message("Both sides of this equality are the same integer, string or Bool value.".into())
+                            .message("Comparing this value to itself always succeeds for this type and operator.".into())
                             .related("same_value", ctx.place(ctx.expr_span(*rhs)))
                     });
                 }
+            }
+            ExprKind::Match { arms, .. } if report.selected(EL106) => {
+                identical_results(ctx, report, id, arms);
             }
             ExprKind::Escape { expr: target, arms }
                 if report.selected(EL006) || report.selected(EL101) =>
@@ -76,6 +78,31 @@ pub(super) fn run(ctx: &Context<'_>, report: &mut Report) {
             _ => {}
         }
     }
+}
+
+// A pipe stores its effective argument on the binary expression, not the
+// syntactic call on the right. Limit this check to a single literal argument.
+fn placeholder_panic(ctx: &Context<'_>, id: ExprId) -> bool {
+    let (callee, message) = match ctx.kind(id) {
+        ExprKind::Call { callee, args } if args.len() == 1 => (*callee, args[0].value),
+        ExprKind::Binary {
+            op: BinaryOp::Pipe,
+            lhs,
+            rhs,
+        } => {
+            let callee = match ctx.kind(*rhs) {
+                ExprKind::Call { callee, args } if args.is_empty() => *callee,
+                _ => *rhs,
+            };
+            (callee, *lhs)
+        }
+        _ => return false,
+    };
+    ctx.refers_to(callee, ctx.panic)
+        && matches!(ctx.kind(message), ExprKind::Lit(Literal::String(text)) if matches!(
+            text.trim().to_ascii_lowercase().as_str(),
+            "todo" | "not implemented" | "not yet implemented" | "unimplemented"
+        ))
 }
 
 fn integer(ctx: &Context<'_>, id: ExprId) -> Option<i128> {
@@ -96,17 +123,48 @@ fn same_primitive(ctx: &Context<'_>, left: ExprId, right: ExprId) -> bool {
     let Some(Ty::Prim(ty)) = ctx.types.exprs.get(left) else {
         return false;
     };
+    if ctx.types.exprs.get(left) != ctx.types.exprs.get(right) {
+        return false;
+    }
     if !ty.is_integer() && !matches!(ty, Prim::Bool | Prim::String) {
         return false;
     }
     match (ctx.kind(left), ctx.kind(right)) {
         (ExprKind::Path(Res::Local(a)), ExprKind::Path(Res::Local(b))) => a == b,
         (ExprKind::Path(Res::Def(a)), ExprKind::Path(Res::Def(b))) => {
-            a == b && (Some(*a) == ctx.yes || Some(*a) == ctx.no)
+            a == b
+                && (Some(*a) == ctx.yes
+                    || Some(*a) == ctx.no
+                    || ctx.hir.defs[*a].kind == DefKind::Const)
         }
         _ if ty.is_integer() => integer(ctx, left).is_some_and(|a| Some(a) == integer(ctx, right)),
         (ExprKind::Lit(Literal::String(a)), ExprKind::Lit(Literal::String(b))) => a == b,
         _ => false,
+    }
+}
+
+// A repeated spelling in different patterns can name different locals. Compare
+// resolved IDs and built-in values, excluding guards and computed expressions.
+fn identical_results(ctx: &Context<'_>, report: &mut Report, id: ExprId, arms: &[Arm]) {
+    if arms.len() < 2 || arms.iter().any(|arm| arm.guard.is_some()) {
+        return;
+    }
+    let span = ctx.expr_span(id);
+    let node = ctx.trees[&span.module].covering_element(span.range);
+    if node.kind() != emela_syntax::SyntaxKind::MATCH_EXPR {
+        return;
+    }
+    let result = |arm: &Arm| ctx.sole_expr(arm.body).unwrap_or(arm.body);
+    let first = result(&arms[0]);
+    if arms[1..]
+        .iter()
+        .all(|arm| same_primitive(ctx, first, result(arm)))
+    {
+        report.push(EL106, || {
+            Finding::lint(EL106, ctx.place(span))
+                .related("first_result", ctx.place(ctx.expr_span(first)))
+                .related("same_result", ctx.place(ctx.expr_span(result(&arms[1]))))
+        });
     }
 }
 
@@ -171,33 +229,100 @@ fn tests(ctx: &Context<'_>, report: &mut Report) -> HashSet<ExprId> {
                 _ => body,
             };
             ctx.emit(report, EL004, ctx.expr_span(at));
+        } else if !asserted && report.selected(EL105) && inert_test(ctx, body) {
+            report.push(EL105, || {
+                let finding = Finding::lint(EL105, ctx.place(ctx.expr_span(body)));
+                if let Some(value) = ctx.sole_expr(body)
+                    && matches!(ctx.types.exprs.get(value), Some(Ty::Fn(_)))
+                {
+                    finding
+                        .message(
+                            "This test returns a function. The test runner never calls it.".into(),
+                        )
+                        .related("uninvoked_function", ctx.place(ctx.expr_span(value)))
+                } else {
+                    finding
+                }
+            });
         }
     }
     escapes
+}
+
+// This is a whitelist of values that require no user code to evaluate. A
+// call (even one returning a function), interpolation, control flow, or an
+// operation outside this list can perform the entire test on its own.
+fn inert_test(ctx: &Context<'_>, body: ExprId) -> bool {
+    let mut pending = vec![body];
+    while let Some(id) = pending.pop() {
+        match ctx.kind(id) {
+            ExprKind::Unit | ExprKind::Lit(_) | ExprKind::Lambda { .. } => {}
+            ExprKind::Path(Res::Local(_)) => {}
+            ExprKind::Path(Res::Def(def))
+                if matches!(
+                    ctx.hir.defs[*def].kind,
+                    DefKind::Fn | DefKind::Const | DefKind::Ctor
+                ) => {}
+            ExprKind::Block(block) => {
+                for stmt in &block.stmts {
+                    match stmt {
+                        Stmt::Expr(value) | Stmt::Let { value, .. } => pending.push(*value),
+                        Stmt::LocalFn(_) => {}
+                    }
+                }
+                pending.extend(block.tail);
+            }
+            ExprKind::Tuple(_) | ExprKind::List { .. } => pending.extend(ctx.hir.child_exprs(id)),
+            _ => return false,
+        }
+    }
+    true
 }
 
 fn fallible(ctx: &Context<'_>, id: ExprId) -> bool {
     ctx.types.errors.get(id).is_some_and(|e| !e.is_empty())
 }
 
-/// An assertion can be bypassed by a failure *before* it or in its condition.
-/// An error after the last assertion does not establish this. Avoid inferring
-/// evaluation order through other control flow or a nested failure handler.
+/// Track preceding failures within each straight-line sequence. Analyze
+/// branches separately: a failure on the left cannot skip a check on the right.
+/// Only the assertion's ordinary operand failures can be handled by escape.
 fn exposed_assertion(ctx: &Context<'_>, target: ExprId) -> Option<ExprId> {
-    let mut work = vec![target];
-    let mut may_fail = false;
-    while let Some(id) = work.pop() {
+    let mut pending = vec![(target, false)];
+    while let Some((id, mut may_fail)) = pending.pop() {
         match ctx.kind(id) {
             ExprKind::Block(b) => {
-                work.extend(b.tail);
-                for s in b.stmts.iter().rev() {
+                let start = pending.len();
+                for s in &b.stmts {
                     if let Stmt::Let { value, .. } | Stmt::Expr(value) = s {
-                        work.push(*value);
+                        pending.push((*value, may_fail));
+                        may_fail |= fallible(ctx, *value);
                     }
+                }
+                if let Some(tail) = b.tail {
+                    pending.push((tail, may_fail));
+                }
+                pending[start..].reverse();
+            }
+            ExprKind::If {
+                cond,
+                then_branch,
+                else_branch,
+            } => {
+                may_fail |= fallible(ctx, *cond);
+                if let Some(other) = else_branch {
+                    pending.push((*other, may_fail));
+                }
+                pending.push((*then_branch, may_fail));
+            }
+            ExprKind::Match { scrutinee, arms } => {
+                may_fail |= fallible(ctx, *scrutinee);
+                for arm in arms.iter().rev() {
+                    let guard_fails = arm.guard.is_some_and(|guard| fallible(ctx, guard));
+                    pending.push((arm.body, may_fail || guard_fails));
                 }
             }
             ExprKind::Assert(_) if may_fail || fallible(ctx, id) => return Some(id),
-            _ => may_fail |= fallible(ctx, id),
+            _ => {}
         }
     }
     None

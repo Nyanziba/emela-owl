@@ -255,3 +255,27 @@ fn explicit_branch_selection_does_not_require_the_todo_rule() {
     let branches = stdin(src, &["--only", "EL005"], 1);
     assert_eq!(ids(&branches), ["EL005"]);
 }
+
+// The dev compiler's optimizer currently rejects this after typechecking.
+// A static checker must neither run the optimizer nor report a clean test.
+#[test]
+fn a_failing_match_subject_can_bypass_all_assertions() {
+    let source = r#"
+error Missing
+
+fn open() -> Int fails Missing { fail Missing }
+
+@test
+fn failure_in_the_subject() {
+  {
+    open() match {
+      0 -> assert 2 < 3
+      _ -> assert 4 < 5
+    }
+  } escape { _ -> () }
+}
+"#;
+    let report = stdin(source, &["--review"], 1);
+    assert_eq!(ids(&report), ["EL006"]);
+    assert_eq!(report["diagnostics"][0]["related"][0]["role"], "assertion");
+}

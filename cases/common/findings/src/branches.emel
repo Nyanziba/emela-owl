@@ -1,0 +1,51 @@
+fn choose(fast: Bool, base: Int) {
+  if fast {
+    base + 20
+  } else { # expect EL005
+    # The rush fee was copied into both branches.
+    base + 20
+  }
+}
+
+fn unfinished(b: Bool) -> Int {
+  if b { todo() } else { todo() } # expect EL001 EL001
+}
+
+fn nested(a: Bool, b: Bool) {
+  if a { 0 } else if b { 1 } else { 1 } # expect EL005
+}
+
+enum Status {
+  Draft
+  Open
+  Closed
+}
+
+fn rate(status: Status) -> Int {
+  status match { # expect EL106
+    Draft  -> 12
+    Open   -> 12
+    Closed -> 12
+  }
+}
+
+fn fallback(flag: Bool, n: Int) -> Int {
+  flag match { # expect EL106
+    True  -> n
+    False -> { n }
+  }
+}
+
+fn repeated_text(n: Int) {
+  n match { # expect EL106
+    0 -> "unknown"
+    _ -> "unknown"
+  }
+}
+
+fn equivalent_values(n: Int) {
+  n match { # expect EL106
+    0 -> -0xA
+    _ -> -10
+  }
+}

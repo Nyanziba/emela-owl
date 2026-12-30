@@ -1,0 +1,62 @@
+fn whitespace(plain: Bool) {
+  if plain { "ab" } else { "a b" } # keep EL005
+}
+
+fn different_inputs(a: Bool, x: Int, y: Int) {
+  if a { x - y } else { y - x } # keep EL005
+}
+
+enum Measurement {
+  Raw(Int)
+  Adjusted(Int)
+}
+
+fn read(input: Measurement) {
+  input match { # keep EL106
+    Raw(n)      -> n
+    Adjusted(n) -> n
+  }
+}
+
+fn uses_guard(n: Int) {
+  n match { # keep EL106
+    v where v > 0 -> 1
+    _             -> 1
+  }
+}
+
+fn observes_calls(on: Bool, next: fn() -> Int) {
+  on match { # keep EL106
+    True  -> next()
+    False -> next()
+  }
+}
+
+fn special(n: Int) {
+  n match { # keep EL106
+    0 -> 2
+    1 -> 2
+    _ -> 3
+  }
+}
+
+fn identical_return_after_work(flag: Bool, f: fn() -> Int) {
+  flag match { # keep EL106
+    True -> {
+      _ = f()
+      1
+    }
+    False -> 1
+  }
+}
+
+fn keeps_the_empty_cases(flag: Bool) {
+  flag match { # keep EL106
+    True  -> ()
+    False -> ()
+  }
+}
+
+fn a_sample_annotation() {
+  "# expect EL001" # keep EL001
+}

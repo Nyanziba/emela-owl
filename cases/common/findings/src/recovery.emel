@@ -1,0 +1,83 @@
+error Missing
+
+fn open() -> Int fails Missing { fail Missing }
+
+fn close() -> () fails Missing { fail Missing }
+
+fn swallow() {
+  close() escape {
+    _ -> () # expect EL101
+  }
+}
+
+fn silent() {
+  close() escape { _ -> {} } # expect EL101
+}
+
+@test
+fn skips_check_during_read() {
+  { assert open() == 7 } escape { _ -> () } # expect EL006
+}
+
+@test
+fn skips_check_after_read() {
+  {
+    value = open()
+    assert value > 0
+  } escape {
+    _ -> () # expect EL006
+  }
+}
+
+@test
+fn failure_in_branch() {
+  {
+    if True {
+      assert open() > 0
+    }
+  } escape { _ -> () } # expect EL006
+}
+
+@test
+fn error_inside_match() {
+  {
+    Some(7) match {
+      Some(n) -> assert open() == n
+      None    -> ()
+    }
+  } escape { _ -> () } # expect EL006
+}
+
+@test
+fn failure_on_a_separate_path() {
+  {
+    if True { close() } else { assert 2 < 3 }
+  } escape { _ -> () } # expect EL101
+}
+
+@test
+fn failure_in_the_condition() {
+  {
+    if open() == 0 { assert False }
+  } escape { _ -> () } # expect EL006
+}
+
+@test
+fn failure_in_the_subject() {
+  {
+    Some(open()) match {
+      Some(value) -> assert value > 0
+      None        -> assert False
+    }
+  } escape { _ -> () } # expect EL006
+}
+
+@test
+fn failure_in_the_guard() {
+  {
+    7 match {
+      n where open() > n -> assert False
+      _                  -> ()
+    }
+  } escape { _ -> () } # expect EL006
+}

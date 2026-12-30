@@ -66,10 +66,9 @@ fn right(x: Int) {
   x + 1
 }
 fn takes_lambda(f: fn(Int) -> Int) { f(3) }
-fn unsupported() {
-  fn local(x: Int) { x * 7 }
-  local(5)
-}
+effect Clock { fn now() -> Int }
+handler Fixed: Clock { fn now() { 0 } }
+fn unsupported() { with Fixed { 2 } }
 "#;
     let report = stdin(src, &["--only", "EL103"], 0);
     assert!(ids(&report).is_empty(), "{report}");
@@ -266,4 +265,27 @@ fn b(n: Int) -> Int { a(n) }
     );
     assert_eq!(ids(&report), ["EL104"]);
     assert_eq!(location(&report, 0)["start"]["line"], 9);
+}
+
+#[test]
+fn local_names_can_change_but_argument_slots_and_evaluation_order_matter() {
+    let source = r#"
+fn first(n: Int) {
+  fn apply(x: Int, y: Int) { (x - y) * 7 + n }
+  apply(x: n, y: 3)
+}
+fn twin(m: Int) {
+  fn calculate(a: Int, b: Int) { (a - b) * 7 + m }
+  calculate(a: m, b: 3)
+}
+fn swapped(m: Int) {
+  fn calculate(a: Int, b: Int) { (a - b) * 7 + m }
+  calculate(b: m, a: 3)
+}
+fn pass(n: Int) {
+  fn apply(x: Int, y: Int) { (x - y) * 7 + n }
+  apply(y: 3, x: n)
+}
+"#;
+    assert_duplicates(source, &["twin"]);
 }

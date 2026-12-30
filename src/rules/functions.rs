@@ -61,7 +61,7 @@ pub(super) fn run(ctx: &Context<'_>, report: &mut Report) {
             }
             // Some syntax creates implicit calls or bindings, or disappears in the HIR.
             let synthetic = decl.syntax().descendants().any(|n| match n.kind() {
-                SyntaxKind::LOOP_EXPR | SyntaxKind::EFFECT_ALIAS => true,
+                SyntaxKind::EFFECT_ALIAS => true,
                 #[cfg(not(feature = "emela-0-29"))]
                 SyntaxKind::FOR_EXPR
                 | SyntaxKind::ENSURE_STMT

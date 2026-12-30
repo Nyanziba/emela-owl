@@ -1,0 +1,11 @@
+effect Tick {
+  suspend fn advance(n: Int) -> Int
+}
+
+handler Stalled: Tick {
+  suspend fn advance(n, resume) { resume(todo()) } # expect EL001
+}
+
+fn check_unsigned(n: UInt) {
+  assert n == n # expect EL002
+}
