@@ -149,7 +149,7 @@ fn propose(before: &Report, changes: &mut Changes) -> Result<Sources, String> {
     Ok(updates)
 }
 
-fn verify(before: &Report, after: &Report, updates: &Sources) -> Result<(), String> {
+pub(crate) fn verify(before: &Report, after: &Report, updates: &Sources) -> Result<(), String> {
     if !before.complete
         || !after.complete
         || before.inputs.base != after.inputs.base

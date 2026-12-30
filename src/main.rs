@@ -22,6 +22,7 @@ mod config;
 mod fix;
 mod frontend;
 mod git;
+mod lsp;
 mod output;
 mod report;
 mod rule;
@@ -134,6 +135,9 @@ struct Args {
     /// Stream one complete JSON document per --watch inspection
     #[arg(long, requires = "watch")]
     json_lines: bool,
+    /// Serve Emela lint diagnostics on standard input/output using LSP
+    #[arg(long,conflicts_with_all=["path","json","sarif","watch","json_lines","baseline","write_baseline","new_only","fix","fix_dry_run","list_rules","explain","limit","diff","complexity"])]
+    lsp: bool,
     /// Read explicit project policy from a TOML file
     #[arg(long, value_name = "FILE", conflicts_with = "list_rules")]
     config: Option<PathBuf>,
@@ -261,6 +265,9 @@ fn invoke(out: &mut impl Write) -> io::Result<u8> {
         catalogue(out, args.json, args.explain)?;
         return Ok(0);
     }
+    if args.lsp {
+        return lsp::run(out, &args, &experimental);
+    }
     if args.watch {
         return watch::run(out, &args, &experimental);
     }
@@ -334,7 +341,7 @@ fn main() -> ExitCode {
         .name("emela-lint".into())
         .stack_size(64 * 1024 * 1024)
         .spawn(|| {
-            let mut out = io::BufWriter::new(io::stdout().lock());
+            let mut out = io::BufWriter::new(io::stdout());
             let code = invoke(&mut out)?;
             out.flush()?;
             Ok::<_, io::Error>(code)
