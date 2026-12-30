@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the fixtures with the matching official compiler and demonstrate EL601.
+"""Check the fixtures, a test mutation and all automatic edits with the official compiler.
 
 Only the bundled fixtures and generated examples are compiled and executed.
 The linter itself does not execute target code.
@@ -74,11 +74,44 @@ def mutation(emela, lint, work):
             print(f"n * {factor}, direct={direct}, {marker}, lint={ids}")
 
 
+def simplifications(emela, lint, work):
+    source = work / "simplify.emel"
+    original = (CASES.parent / "examples" / source.name).read_bytes()
+    source.write_bytes(original)
+    run(emela, "fmt", "--check", source)
+
+    def verify_test(output_dir):
+        result = run(emela, "test", "--out-dir", work / output_dir, source)
+        if "test result: ok. 1 passed" not in result:
+            raise SystemExit(f"Expected the checkout test to run\n{result}")
+
+    verify_test("unmodified")
+    preview = json.loads(run(lint, "--fix-dry-run", "--json", source))
+    expected = ["EL207", "EL619", "EL619", "EL309", "EL619"]
+    if source.read_bytes() != original or [d["id"] for d in preview["diagnostics"]] != expected:
+        raise SystemExit("Unexpected preview or byte changes during dry run")
+    applied = json.loads(run(lint, "--fix", "--deny-review", "--json", source))
+    changes = applied["fixes"]
+    if not changes["applied"] or changes["changes"] != len(expected):
+        raise SystemExit("Expected all five simplifications to be applied")
+    if changes["patch"] != preview["fixes"]["patch"]:
+        raise SystemExit("Applied edits differ from the preview")
+    if source.read_bytes().partition(b"@test")[2] != original.partition(b"@test")[2]:
+        raise SystemExit("The tests were changed")
+    verify_test("simplified")
+    second = json.loads(run(lint, "--fix-dry-run", "--json", source))
+    if second["fixes"]["changes"] != 0 or second["diagnostics"]:
+        raise SystemExit("A second pass should be clean")
+    print("Five edits matched the preview. Tests passed before and after. No edits remain.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--emela", required=True, type=Path, help="path to the official Emela CLI")
     parser.add_argument("--lint", required=True, type=Path, help="path to emela-lint")
-    parser.add_argument("--mutation-only", action="store_true")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--mutation-only", action="store_true", help="only demonstrate EL601")
+    group.add_argument("--fix-only", action="store_true", help="only edit and test a temporary copy")
     args = parser.parse_args()
     compiler, lint = args.emela.resolve(), args.lint.resolve()
     version = run(lint, "--version").strip()
@@ -92,9 +125,12 @@ def main():
     print(official, version, flush=True)
     with tempfile.TemporaryDirectory(prefix="emela-lint-") as directory:
         work = Path(directory)
-        if not args.mutation_only:
+        if not (args.mutation_only or args.fix_only):
             fixtures(compiler, "v029" if fingerprint[1] == "0.29.3" else "next", work)
-        mutation(compiler, lint, work)
+        if not args.fix_only:
+            mutation(compiler, lint, work)
+        if not args.mutation_only:
+            simplifications(compiler, lint, work)
 
 
 if __name__ == "__main__":

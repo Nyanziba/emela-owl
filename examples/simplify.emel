@@ -1,0 +1,29 @@
+# 送料を3加え、発送条件と割引の有無を確認する例です。📦
+pub fn add_shipping(price: Int) -> Int {
+  total = price + 3
+  total
+}
+
+fn ready(packed: Bool) { if packed { True } else { False } }
+
+fn can_ship(paid: Bool) { !(!paid) }
+
+fn discount(amount: Option[Int]) -> Option[Int] {
+  amount.map(|n| n)
+}
+
+fn bulk(items: Int) -> Bool { if items > 3 { True } else { False } }
+
+@test
+fn checkout() {
+  assert add_shipping(8) == 11
+  assert add_shipping(0) == 3
+  assert ready(True)
+  assert !ready(False)
+  assert can_ship(True)
+  assert !can_ship(False)
+  assert discount(Some(9)) == Some(9)
+  assert discount(None) == None
+  assert bulk(4)
+  assert !bulk(3)
+}

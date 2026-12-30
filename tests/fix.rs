@@ -2,37 +2,23 @@ mod common;
 use common::*;
 use std::fs;
 
-const BEFORE: &str = r#"# 日本語🙂
-pub fn increment(n: Int) -> Int {
-  result = n + 3
-  result
+const BEFORE: &str = include_str!("../examples/simplify.emel");
+
+const FIXED_FUNCTIONS: &str = r#"# 送料を3加え、発送条件と割引の有無を確認する例です。📦
+pub fn add_shipping(price: Int) -> Int {
+  price + 3
 }
 
-fn ready(b: Bool) { if b { True } else { False } }
+fn ready(packed: Bool) { packed }
 
-fn twice(b: Bool) { !(!b) }
+fn can_ship(paid: Bool) { paid }
 
-fn same(v: Option[Int]) -> Option[Int] {
-  v.map(|n| n)
+fn discount(amount: Option[Int]) -> Option[Int] {
+  amount
 }
 
-fn check(n: Int) -> Bool { if n > 3 { True } else { False } }
-"#;
+fn bulk(items: Int) -> Bool { (items > 3) }
 
-const AFTER: &str = r#"# 日本語🙂
-pub fn increment(n: Int) -> Int {
-  n + 3
-}
-
-fn ready(b: Bool) { b }
-
-fn twice(b: Bool) { b }
-
-fn same(v: Option[Int]) -> Option[Int] {
-  v
-}
-
-fn check(n: Int) -> Bool { (n > 3) }
 "#;
 
 #[test]
@@ -70,7 +56,11 @@ fn preview_then_apply_crlf_permissions_and_idempotence() {
     assert_eq!(result["fixes"]["patch"], changes["patch"]);
     assert_eq!(
         fs::read_to_string(&file).unwrap(),
-        AFTER.replace('\n', "\r\n")
+        format!(
+            "{FIXED_FUNCTIONS}@test{}",
+            BEFORE.split_once("@test").unwrap().1
+        )
+        .replace('\n', "\r\n")
     );
     #[cfg(unix)]
     {

@@ -101,6 +101,18 @@ emela-lint --fix --only EL207,EL309,EL619 src/lib.emel
 emela-lint --review --diff HEAD --new-only .
 ```
 
+同梱の[送料と割引の例](../examples/simplify.emel)を試す場合は、配布物を展開したディレクトリで次を実行します。入力は一時ディレクトリにコピーします。
+
+```sh
+work=$(mktemp -d)
+cp examples/simplify.emel "$work/"
+./dist/emela-lint-0.29 --fix-dry-run "$work/simplify.emel"
+./dist/emela-lint-0.29 --fix "$work/simplify.emel"
+./dist/emela-lint-0.29 --fix-dry-run "$work/simplify.emel"
+```
+
+最初のプレビューは5か所です。適用後のプレビューは0か所です。公式テストが通ることも含めて確かめるには[検証用スクリプト](VERIFICATION-0.4.md#再実行する)の `--fix-only` を使います。
+
 両方の修正コマンドは `--review` を含みます。`--fix-dry-run` はディスクに変更を加えず、変更前の診断と終了値を返します。`--fix` は適用した後の診断と終了値を返します。対象は引数のファイルまたはディレクトリに含まれるプロジェクトの `.emel` です。依存先やテストモジュール、`@test`、検証を含む関数、編集範囲にコメントがある行、合成された式などは除外します。
 
 | 対象 | 許可する例 | 見送る例 |

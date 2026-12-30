@@ -99,4 +99,4 @@ python3 scripts/check-cases.py --emela "$EMELA_029" --lint ./dist/emela-lint-0.2
 python3 scripts/check-cases.py --emela "$EMELA_NEXT" --lint ./dist/emela-lint
 ```
 
-計算式を壊す実験だけなら `--mutation-only` を付けます。入力は一時ディレクトリに生成します。エディタのテストには [VS Code 拡張の手順](../editors/vscode/README.md#ソースからの検証)を使います。
+計算式を壊す実験だけなら `--mutation-only`、修正前後の確認だけなら `--fix-only` を付けます。[送料と割引の例](../examples/simplify.emel)は、一時ディレクトリにコピーして3種類・計5か所を修正しました。両版で変更前後の10個の `assert` が通り、テスト部分はバイト単位で同一、2回目の修正候補は0件でした。エディタのテストには [VS Code 拡張の手順](../editors/vscode/README.md#ソースからの検証)を使います。
