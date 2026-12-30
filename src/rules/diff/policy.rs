@@ -63,6 +63,20 @@ pub(crate) fn compare(git: &Revision, before: &Report, report: &mut Report) {
         }
     }
     if report.selected(EL515) {
+        if report
+            .inputs
+            .suppression_path
+            .iter()
+            .chain(report.inputs.config_path.iter())
+            .any(|p| p.is_symlink())
+        {
+            report.fail(Finding::error(
+                "GIT003",
+                "Cannot compare a linked policy or saved baseline.",
+                "Specify the regular file used for this inspection.",
+            ));
+            return;
+        }
         if let Some(path) = report
             .inputs
             .suppression_path
@@ -108,7 +122,8 @@ pub(crate) fn compare(git: &Revision, before: &Report, report: &mut Report) {
 }
 fn relaxed(a: &Config, b: &Config) -> bool {
     let raised = |a: Option<usize>, b: Option<usize>| a.is_some_and(|x| b.is_none_or(|y| y > x));
-    (a.review && !b.review)
+    crate::audit::relaxed(&a.exception, &b.exception)
+        || (a.review && !b.review)
         || a.deny_imports.iter().any(|x| !b.deny_imports.contains(x))
         || a.forbid_calls.iter().any(|x| !b.forbid_calls.contains(x))
         || raised(a.max_coupling, b.max_coupling)
@@ -119,57 +134,81 @@ fn relaxed(a: &Config, b: &Config) -> bool {
             && (b.allowed_paths.is_empty() || b.allowed_paths.iter().any(|v| !a.permits(v))))
 }
 
-fn read_pair(git: &Revision, path: &Path) -> Result<Option<(String, Option<String>)>, String> {
-    if !git.is_file(path) {
-        return Ok(None);
-    }
-    let prev = git.read_to_string(path).map_err(|e| e.to_string())?;
+fn previous(git: &Revision, path: &Path) -> Result<Option<String>, String> {
     if path.is_symlink() {
         return Err("Cannot compare a linked configuration file.".into());
     }
-    let current = match std::fs::read_to_string(path) {
-        Ok(text) if text == prev => return Ok(None),
-        Ok(text) => Some(text),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
-        Err(e) => return Err(e.to_string()),
-    };
-    Ok(Some((prev, current)))
+    git.is_file(path)
+        .then(|| git.read_to_string(path))
+        .transpose()
+        .map_err(|e| e.to_string())
 }
+
+fn location(path: &Path, report: &Report) -> Place {
+    Place::at_path(
+        path.strip_prefix(&report.inputs.base)
+            .unwrap_or(path)
+            .to_string_lossy()
+            .into_owned(),
+    )
+}
+
 fn settings(git: &Revision, path: &Path, report: &mut Report) -> Result<(), String> {
-    if let Some((before, now)) = read_pair(git, path)? {
-        let a = Config::parse(&before)?;
-        let current = now.as_deref().map(Config::parse).transpose()?;
-        if current.as_ref().is_none_or(|b| relaxed(&a, b)) {
-            let at = Place::at_path(
-                path.strip_prefix(&report.inputs.base)
-                    .unwrap_or(path)
-                    .to_string_lossy()
-                    .into_owned(),
-            );
-            report.push(EL515, || Finding::removed(EL515, &at, current.is_some()));
+    let before = previous(git, path)?;
+    if let Some(ledger) = &mut report.inputs.ledger {
+        ledger.policy_compared = true;
+    }
+    // Use the exact policy parsed at startup when explicitly selected.
+    // A conventional policy found on disk is for comparison only.
+    let current = if report.inputs.config_path.is_some() {
+        Some(report.inputs.policy.clone())
+    } else {
+        let text = match std::fs::read_to_string(path) {
+            Ok(text) => Some(text),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
+            Err(e) => return Err(e.to_string()),
+        };
+        if text == before {
+            return Ok(());
         }
+        text.as_deref().map(Config::parse).transpose()?
+    };
+    let old = before
+        .as_deref()
+        .map(Config::parse)
+        .transpose()?
+        .unwrap_or_default();
+    if current.as_ref().is_none_or(|new| relaxed(&old, new)) {
+        let at = location(path, report);
+        report.push(EL515, || {
+            if before.is_none() {
+                Finding::lint(EL515, at).message(
+                    "A newly added policy expands suppression allowances or relaxes the default limits.".to_owned(),
+                )
+            } else {
+                Finding::removed(EL515, &at, current.is_some())
+            }
+        });
     }
     Ok(())
 }
 
 fn suppression(git: &Revision, path: &Path, report: &mut Report) -> Result<(), String> {
-    if let Some((before, Some(after))) = read_pair(git, path)? {
-        let extra = crate::baseline::widened(&before, &after)?;
-        if extra != 0 {
-            let at = Place::at_path(
-                path.strip_prefix(&report.inputs.base)
-                    .unwrap_or(path)
-                    .to_string_lossy()
-                    .into_owned(),
-            );
-            report.push(EL515, || {
-                Finding::lint(EL515, at.clone())
-                    .message(format!(
-                        "The selected baseline now accepts {extra} additional occurrence(s) with --new-only."
-                    ))
-                    .related("baseline_suppressions", at)
-            });
-        }
+    let before = previous(git, path)?;
+    let after = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
+    let extra = crate::baseline::widened(before.as_deref(), &after)?;
+    report.inputs.compared_baseline = Some(after.into_bytes());
+    if let Some(ledger) = &mut report.inputs.ledger {
+        ledger.baseline_compared = true;
+    }
+    if extra != 0 {
+        let at = location(path, report);
+        report.push(EL515, || {
+            let f = Finding::lint(EL515, at.clone()).message(format!(
+                "The selected baseline now accepts {extra} additional occurrence(s) with --new-only."
+            ));
+            if before.is_some() { f.related("baseline_suppressions", at) } else { f }
+        });
     }
     Ok(())
 }

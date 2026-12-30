@@ -69,7 +69,7 @@ fn decode(bytes: &[u8]) -> Result<Counts, String> {
             || !fingerprint
                 .bytes()
                 .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-            || id.requires_diff()
+            || !id.can_baseline()
             || counts.insert((id, fingerprint), count).is_some()
         {
             return Err("invalid or repeated baseline entry".into());
@@ -80,8 +80,11 @@ fn decode(bytes: &[u8]) -> Result<Counts, String> {
 
 // Compare just the counts for an explicitly selected, versioned suppression
 // file. A static baseline must never silence this change-review finding.
-pub(crate) fn widened(before: &str, after: &str) -> Result<usize, String> {
-    let old = decode(before.as_bytes())?;
+pub(crate) fn widened(before: Option<&str>, after: &str) -> Result<usize, String> {
+    let old = before
+        .map(|s| decode(s.as_bytes()))
+        .transpose()?
+        .unwrap_or_default();
     let new = decode(after.as_bytes())?;
     Ok(new
         .into_iter()
@@ -90,11 +93,11 @@ pub(crate) fn widened(before: &str, after: &str) -> Result<usize, String> {
 }
 
 fn selected(report: &Report, id: Rule) -> bool {
-    report.selected(id) && !report.ignored.contains_key(&id) && !id.requires_diff()
+    report.selected(id) && !report.ignored.contains_key(&id) && id.can_baseline()
 }
 fn key(d: &Finding) -> Option<(Rule, String)> {
     let rule = d.id.parse::<Rule>().ok()?;
-    (d.source == "emela-lint" && !rule.requires_diff()).then_some((rule, d.fingerprint.clone()?))
+    (d.source == "emela-lint" && rule.can_baseline()).then_some((rule, d.fingerprint.clone()?))
 }
 
 pub fn counts(report: &Report) -> Counts {
@@ -121,6 +124,12 @@ fn compare(source: String, mut previous: Counts, report: &mut Report, new_only: 
             d.status = Some(Status::Existing);
             stats.existing += 1;
             if new_only {
+                if let Some(ledger) = &mut report.inputs.ledger {
+                    ledger.observe(
+                        d,
+                        (!report.inputs.compare_git).then_some(crate::audit::Via::Baseline),
+                    );
+                }
                 stats.suppressed += 1;
                 return false;
             }
@@ -211,7 +220,13 @@ pub fn process(args: &Args, report: &mut Report) {
         report.fail(error(format!("{}: {e}", path.display())));
     }
     if let Some(path) = &args.baseline {
-        match fs::read(path)
+        // EL515 and suppression must agree even if a writer replaces the
+        // baseline between Git inspection and finalizing this report.
+        match report
+            .inputs
+            .compared_baseline
+            .take()
+            .map_or_else(|| fs::read(path), Ok)
             .map_err(|e| e.to_string())
             .and_then(|bytes| decode(&bytes))
         {

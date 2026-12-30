@@ -1,0 +1,16 @@
+# Run with --ignore EL001. Both calls still appear in the audit counts.
+[[exception]]
+via = "ignore"
+id = "EL001"
+path = "src/lib.emel"
+reason = "" # expect EL701
+expires = "2020-02-29" # expect EL702
+max_count = 1 # expect EL703
+
+[[exception]]
+via = "ignore"
+id = "EL002" # expect EL704
+path = "src/lib.emel"
+reason = "Temporary migration of generated assertions"
+expires = "2099-12-31"
+max_count = 1

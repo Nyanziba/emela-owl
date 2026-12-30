@@ -1,0 +1,3 @@
+pub fn pending() -> Int { todo() }
+
+pub fn another() -> Int { todo() }

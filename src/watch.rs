@@ -1,7 +1,7 @@
 //! Observe inputs, not generated files. Check the contents too: a save
 //! can replace a file at the same path, size and timestamp.
 use crate::{
-    Args, baseline, inspect,
+    Args, finalize, inspect,
     report::{Finding, Report},
 };
 use emela_driver::OsFs;
@@ -16,7 +16,7 @@ use std::{
 };
 
 #[derive(PartialEq, Eq, Default)]
-struct Snapshot(BTreeMap<PathBuf, Option<[u8; 32]>>);
+struct Snapshot(BTreeMap<PathBuf, Option<[u8; 32]>>, Option<String>);
 
 impl Snapshot {
     fn file(&mut self, path: &Path) -> Option<Vec<u8>> {
@@ -83,7 +83,11 @@ impl Snapshot {
     }
 
     fn read(args: &Args) -> Self {
-        let mut snapshot = Self::default();
+        // An exception can expire at UTC midnight even if no file is saved.
+        let mut snapshot = Self(
+            BTreeMap::new(),
+            (args.audit() || args.config.is_some()).then(crate::audit::today),
+        );
         for file in [&args.config, &args.baseline].into_iter().flatten() {
             snapshot.file(file);
         }
@@ -136,9 +140,9 @@ pub fn run(out: &mut impl Write, args: &Args, experimental: &[String]) -> io::Re
                     continue;
                 }
             }
-            let mut report = inspect(&mut args.clone(), experimental, &OsFs);
-            baseline::process(args, &mut report);
-            report.finish(args.limit.map(Into::into));
+            let mut request = args.clone();
+            let mut report = inspect(&mut request, experimental, &OsFs);
+            finalize(&request, &mut report);
             if !args.json_lines {
                 writeln!(out, "Checking local files (--watch)")?;
             }

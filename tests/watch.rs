@@ -173,3 +173,43 @@ fn watch_applies_the_official_gate_on_each_inspection() {
     fs::write(root.join("Pome.toml"), "").unwrap();
     assert!(ids(&watch.next(0)).is_empty());
 }
+
+#[test]
+fn watch_rechecks_audit_policy_and_keeps_full_counts() {
+    let tmp = project(&[
+        (
+            "src/lib.emel",
+            include_str!("../cases/integration/audit/src/lib.emel"),
+        ),
+        (
+            "policy.toml",
+            include_str!("../cases/integration/audit/approved.toml"),
+        ),
+    ]);
+    let file = tmp.path().join("policy.toml");
+    let watch = Watch::open(
+        tmp.path(),
+        &[
+            "--deny-review",
+            "--audit-suppressions",
+            "--ignore",
+            "EL001",
+            "--limit",
+            "1",
+            "--config",
+            file.to_str().unwrap(),
+        ],
+    );
+    let r = watch.next(0);
+    assert_eq!(r["audit"]["suppressed"], 2);
+    fs::write(
+        &file,
+        include_str!("../cases/integration/audit/expired.toml"),
+    )
+    .unwrap();
+    let r = watch.next(1);
+    assert_eq!(r["summary"]["blocking"], 4);
+    assert_eq!(r["summary"]["omitted"], 3);
+    fs::write(&file, "").unwrap();
+    assert_eq!(ids(&watch.next(1)), ["EL701"]);
+}

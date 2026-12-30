@@ -96,6 +96,13 @@ pub struct Finding {
 
 impl Finding {
     pub fn lint(rule: Rule, location: Place) -> Self {
+        Self {
+            location: Some(location),
+            ..Self::without_location(rule)
+        }
+    }
+
+    pub fn without_location(rule: Rule) -> Self {
         let d = rule.describe();
         Self {
             id: d.id,
@@ -104,7 +111,7 @@ impl Finding {
             blocking: d.level == Level::Warning,
             message: d.message.to_owned(),
             hint: d.hint.to_owned(),
-            location: Some(location),
+            location: None,
             related: Vec::new(),
             fingerprint: None,
             status: None,
@@ -212,6 +219,7 @@ pub struct Official {
 pub struct Baseline {
     pub reference: String,
     pub commit: String,
+    pub is_head: bool,
     pub external_dependencies: bool,
 }
 
@@ -234,11 +242,13 @@ pub(crate) struct Summary {
 
 #[derive(Default)]
 pub struct Inputs {
+    pub ledger: Option<crate::audit::Ledger>,
     pub base: PathBuf,
     pub single_file: bool,
     pub manifest: Option<String>,
     pub config_path: Option<PathBuf>,
     pub suppression_path: Option<PathBuf>,
+    pub compared_baseline: Option<Vec<u8>>,
     pub policy: crate::config::Config,
     pub explicitly_selected: bool,
     pub plan: Option<crate::fix::Plan>,
@@ -257,6 +267,8 @@ pub struct Report {
     pub files: usize,
     pub compiler_warnings: usize,
     pub official: Official,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub audit: Option<crate::audit::Audit>,
     pub active_rules: BTreeSet<Rule>,
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub unavailable_rules: BTreeMap<Rule, String>,
@@ -287,12 +299,28 @@ pub struct Report {
 impl Report {
     pub fn new(args: &Args) -> Self {
         let review = args.review || args.ai_review || args.deny_review;
+        let audit = args.audit();
+        let audit_only = args.audit_only();
         let mut unavailable_rules = BTreeMap::new();
         let active_rules = Rule::ALL
             .iter()
             .copied()
             .filter(|r| {
-                let enabled = if args.only.is_empty() {
+                if r.is_audit() {
+                    if !audit && review && args.only.is_empty() {
+                        unavailable_rules.insert(
+                            *r,
+                            "requires --audit-suppressions or [[exception]] in --config (CLI)"
+                                .into(),
+                        );
+                    }
+                    return audit
+                        && (args.audit_suppressions
+                            || !args.policy.exception.is_empty()
+                            || !args.only.iter().any(|v| v.is_audit())
+                            || args.only.contains(r));
+                }
+                let enabled = if args.only.is_empty() || audit_only {
                     r.describe().level == Level::Warning
                         || review
                         || (r.requires_diff() && args.diff.is_some())
@@ -300,7 +328,7 @@ impl Report {
                             && r.config_key().is_some()
                             && args.policy.missing(*r).is_none())
                 } else {
-                    args.only.contains(r)
+                    args.only.contains(r) || (*r == Rule::EL515 && audit && args.diff.is_some())
                 };
                 if !enabled {
                     return false;
@@ -329,13 +357,15 @@ impl Report {
                 ran: false,
                 deny: args.deny_official,
             },
+            audit: None,
             active_rules,
             unavailable_rules,
             inputs: Inputs {
+                ledger: audit.then(|| crate::audit::Ledger::new(&args.policy.exception)),
                 policy: args.policy.clone(),
                 config_path: args.config.clone(),
                 suppression_path: args.baseline.clone().filter(|_| args.new_only),
-                explicitly_selected: !args.only.is_empty(),
+                explicitly_selected: !args.only.is_empty() && !audit_only,
                 plan: (args.fix || args.fix_dry_run).then(crate::fix::Plan::default),
                 edit_scope: args
                     .path
@@ -343,6 +373,7 @@ impl Report {
                     .filter(|_| args.fix || args.fix_dry_run)
                     .map(|p| p.canonicalize().unwrap_or_else(|_| p.to_path_buf())),
                 collect_keys: args.fix
+                    || audit
                     || args.fix_dry_run
                     || args.new_only
                     || args.baseline.is_some()
@@ -424,6 +455,9 @@ impl Report {
         }
         if let Some(count) = self.ignored.get_mut(&rule) {
             *count += 1;
+            if let Some(ledger) = &mut self.inputs.ledger {
+                ledger.observe(&make(), Some(crate::audit::Via::Ignore));
+            }
             return;
         }
         let mut f = make();
@@ -503,6 +537,12 @@ impl Report {
                 safe(&base.reference),
                 base.commit
             )?;
+            if base.is_head {
+                writeln!(
+                    out,
+                    "The merge base is HEAD. Only uncommitted changes are compared."
+                )?;
+            }
             if base.external_dependencies {
                 writeln!(
                     out,
@@ -551,6 +591,9 @@ impl Report {
                 c.unassessed,
                 c.suppressed
             )?;
+        }
+        if let Some(audit) = &self.audit {
+            audit.write(out)?;
         }
         for d in &self.diagnostics {
             if let Some(status) = &d.status {
@@ -604,7 +647,7 @@ impl Report {
 }
 
 // Keep each diagnostic on one terminal line, including paths supplied by a project.
-fn safe(s: &str) -> String {
+pub(crate) fn safe(s: &str) -> String {
     let mut text = String::new();
     for c in s.chars() {
         if c.is_control() {

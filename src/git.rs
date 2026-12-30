@@ -149,6 +149,7 @@ enum Entry {
 pub struct Revision {
     root: PathBuf,
     pub commit: String,
+    pub is_head: bool,
     entries: BTreeMap<PathBuf, Entry>,
     blobs: RefCell<Blobs>,
     pub external: Cell<bool>,
@@ -185,9 +186,14 @@ impl Revision {
             ],
             "Cannot resolve the requested local Git commit.",
         )?;
+        let head = oid(
+            &root,
+            &["rev-parse", "--verify", "HEAD^{commit}"],
+            "Cannot resolve HEAD.",
+        )?;
         let commit = oid(
             &root,
-            &["merge-base", "--all", &target, "HEAD"],
+            &["merge-base", "--all", &target, &head],
             "Cannot determine a unique merge base. Check HEAD and the available local history.",
         )?;
         let tree = query(
@@ -220,6 +226,7 @@ impl Revision {
         Ok(Self {
             blobs: RefCell::new(Blobs::new(&root)?),
             root,
+            is_head: head == commit,
             commit,
             entries,
             external: Cell::new(false),

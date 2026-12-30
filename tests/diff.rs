@@ -855,15 +855,148 @@ fn the_full_catalogue_runs_with_a_local_history_and_complete_policy() {
     ]);
     let root = temp.path();
     let config = root.join("emela-lint.toml");
-    let report = lint(root, &["--review", "--config", config.to_str().unwrap()], 0);
+    let report = lint(
+        root,
+        &[
+            "--review",
+            "--audit-suppressions",
+            "--config",
+            config.to_str().unwrap(),
+        ],
+        0,
+    );
     let active = report["active_rules"]
         .as_array()
         .unwrap()
         .iter()
         .map(|id| id.as_str().unwrap())
         .collect::<BTreeSet<_>>();
-    assert_eq!(active.len(), 105);
+    assert_eq!(active.len(), 109);
     assert!(report.get("unavailable_rules").is_none());
     assert_eq!(ids(&report), ["EL651", "EL658"]);
     assert_eq!(report["summary"]["blocking"], 0);
+}
+
+#[test]
+fn newly_created_baselines_and_self_approval_cannot_hide_the_change() {
+    let tmp = repo(&[("src/lib.emel", "fn ship() { 1 }")]);
+    let root = tmp.path();
+    fs::write(root.join("src/lib.emel"), "fn ship() { todo() }").unwrap();
+    let baseline = root.join("allowed.json");
+    let file = baseline.to_str().unwrap();
+    let original = path(root, &["--write-baseline", file], 1);
+    let r = lint(
+        root,
+        &["--baseline", file, "--new-only", "--deny-review"],
+        1,
+    );
+    assert_eq!(ids(&r), ["EL515"]);
+    assert!(
+        r["diagnostics"][0]["related"]
+            .as_array()
+            .unwrap()
+            .is_empty()
+    );
+    let explicit = lint(
+        root,
+        &[
+            "--audit-suppressions",
+            "--only",
+            "EL001",
+            "--baseline",
+            file,
+            "--new-only",
+        ],
+        0,
+    );
+    assert_eq!(ids(&explicit), ["EL515", "EL701"]);
+    assert_eq!(explicit["audit"]["suppressed"], 1);
+    assert_eq!(explicit["audit"]["baseline_compared"], true);
+    assert_eq!(explicit["baseline"]["is_head"], true);
+    let cfg = root.join("emela-lint.toml");
+    let name = cfg.to_str().unwrap();
+    let policy = format!(
+        "[[exception]]\nvia='baseline'\nid='EL001'\npath='src/lib.emel'\nreason='temporary adapter'\nexpires=2099-01-01\nmax_count=1\nfingerprint={}\nemela_revision={}\n",
+        original["diagnostics"][0]["fingerprint"], original["emela_revision"]
+    );
+    fs::write(&cfg, &policy).unwrap();
+    let with_policy = [
+        "--audit-suppressions",
+        "--config",
+        name,
+        "--baseline",
+        file,
+        "--new-only",
+    ];
+    let both = lint(root, &with_policy, 0);
+    assert_eq!(ids(&both), ["EL515", "EL515"]);
+    assert_eq!(both["audit"]["policy_compared"], true);
+    assert_eq!(both["audit"]["entries"][0]["issues"], serde_json::json!([]));
+    assert_eq!(both["summary"]["blocking"], 0);
+    commit(root);
+    let approved = lint(root, &with_policy, 0);
+    assert!(ids(&approved).is_empty());
+    for weaker in [
+        policy.replace("2099-01-01", "2099-02-01"),
+        policy.replace("max_count=1", "max_count=2"),
+        policy.replace("src/lib.emel", "src/other.emel"),
+        String::new(),
+    ] {
+        fs::write(&cfg, weaker).unwrap();
+        let r = lint(root, &[&with_policy[..], &["--deny-review"]].concat(), 1);
+        assert!(ids(&r).contains(&"EL515"), "{r}");
+    }
+    fs::remove_file(&cfg).unwrap();
+    let removed = lint(
+        root,
+        &["--audit-suppressions", "--baseline", file, "--new-only"],
+        0,
+    );
+    assert!(ids(&removed).contains(&"EL515"));
+    assert!(ids(&removed).contains(&"EL701"));
+}
+
+#[test]
+fn audit_uses_the_old_location_of_a_deleted_test_and_does_not_audit_git_history_as_an_exclusion() {
+    let tmp = repo(&[
+        ("src/lib.emel", "fn library() { todo() }"),
+        (
+            "src/scenario.emel",
+            "@test\nfn example() { assert 2 + 3 == 5 }",
+        ),
+    ]);
+    let root = tmp.path();
+    fs::remove_file(root.join("src/scenario.emel")).unwrap();
+    let report = lint(
+        root,
+        &["--audit-suppressions", "--ignore", "EL502", "--new-only"],
+        0,
+    );
+    assert_eq!(report["comparison"]["suppressed"], 1);
+    assert_eq!(report["audit"]["suppressed"], 1);
+    assert_eq!(report["audit"]["entries"][0]["path"], "src/scenario.emel");
+    assert_eq!(report["audit"]["entries"][0]["id"], "EL502");
+    let issue = report["diagnostics"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|d| d["id"] == "EL701")
+        .unwrap();
+    assert!(issue["location"].is_null());
+    assert_eq!(issue["related"][0]["role"], "baseline_suppression");
+    assert_eq!(issue["related"][0]["location"]["path"], "src/scenario.emel");
+    fs::write(root.join("p.toml"),"[[exception]]\nvia='ignore'\nid='EL502'\npath='src/scenario.emel'\nreason='moved to external suite'\nexpires=2099-01-01\nmax_count=1\n").unwrap();
+    let r = lint(
+        root,
+        &[
+            "--audit-suppressions",
+            "--ignore",
+            "EL502",
+            "--new-only",
+            "--config",
+            root.join("p.toml").to_str().unwrap(),
+        ],
+        0,
+    );
+    assert_eq!(ids(&r), ["EL515"]);
 }

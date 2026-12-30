@@ -17,6 +17,7 @@ extern crate emela_types_029 as emela_types;
 
 #[cfg(feature = "emela-0-29")]
 extern crate emela_lsp_029 as emela_lsp;
+mod audit;
 mod baseline;
 mod config;
 mod fix;
@@ -65,6 +66,7 @@ fn long_version() -> &'static str {
     after_help = "Examples:
   emela-lint --review --json .
   emela-lint --official --review --json .
+  emela-lint --audit-suppressions --config emela-lint.toml --diff main .
   emela-lint --review --diff main --new-only --complexity .
   emela-lint --review --config emela-lint.toml --sarif .
   emela-lint --review --write-baseline findings.json .
@@ -100,6 +102,9 @@ struct Args {
     /// Include official warnings and make them blocking (implies --official)
     #[arg(long, conflicts_with_all = ["list_rules", "explain"])]
     deny_official: bool,
+    /// Audit --ignore and saved --new-only suppressions, including unapproved ones (implies --review)
+    #[arg(long, conflicts_with_all = ["list_rules", "explain", "lsp"])]
+    audit_suppressions: bool,
     /// Compare project sources to the common ancestor of HEAD and this local Git ref
     #[arg(long, value_name = "REF")]
     diff: Option<String>,
@@ -203,6 +208,17 @@ struct Args {
 }
 
 impl Args {
+    fn audit(&self) -> bool {
+        !self.lsp
+            && (self.audit_suppressions
+                || !self.policy.exception.is_empty()
+                || self.only.iter().any(|r| r.is_audit()))
+    }
+
+    fn audit_only(&self) -> bool {
+        !self.only.is_empty() && self.only.iter().all(|r| r.is_audit())
+    }
+
     fn official_mode(&self) -> &'static str {
         if !(self.official || self.deny_official) {
             "off"
@@ -246,7 +262,9 @@ fn catalogue(out: &mut impl Write, json: bool, explain: Option<Rule>) -> io::Res
         writeln!(out)
     } else {
         for r in rules {
-            let group = if r.requires_diff {
+            let group = if r.requires_audit {
+                "audit"
+            } else if r.requires_diff {
                 "diff"
             } else if r.level == Level::Review {
                 "review"
@@ -338,8 +356,7 @@ fn invoke(out: &mut impl Write) -> io::Result<u8> {
     if (args.fix || args.fix_dry_run) && report.complete {
         fix::process(&args, &experimental, &mut report);
     }
-    baseline::process(&args, &mut report);
-    report.finish(args.limit.map(NonZeroUsize::get));
+    finalize(&args, &mut report);
     if args.sarif {
         sarif::write(out, &report)?;
     } else {
@@ -348,11 +365,18 @@ fn invoke(out: &mut impl Write) -> io::Result<u8> {
     Ok(report.exit_code)
 }
 
+fn finalize(args: &Args, report: &mut Report) {
+    baseline::process(args, report);
+    audit::process(args, report);
+    report.finish(args.limit.map(NonZeroUsize::get));
+}
+
 fn inspect(args: &mut Args, experimental: &[String], fs: &dyn emela_driver::FileSystem) -> Report {
     let policy_error = match config::load(&args.config) {
         Ok(policy) => {
             args.review |= policy.review || args.fix || args.fix_dry_run;
             args.policy = policy;
+            args.review |= args.audit();
             None
         }
         Err(e) => Some(config::invalid(e)),
@@ -364,6 +388,28 @@ fn inspect(args: &mut Args, experimental: &[String], fs: &dyn emela_driver::File
         .unwrap_or_else(|| std::path::Path::new("."));
     if let Some(e) = policy_error {
         report.fail(e);
+    } else if args.audit_only() && (args.fix || args.fix_dry_run || args.write_baseline.is_some()) {
+        report.fail(Finding::error(
+            "CLI001",
+            "An audit-only selection cannot edit sources or save a baseline.",
+            "Select the underlying source rules for this operation.",
+        ));
+    } else if args
+        .ignore
+        .iter()
+        .any(|r| r.is_audit() || (*r == Rule::EL515 && args.audit()))
+    {
+        report.fail(Finding::error(
+            "CLI001",
+            "Suppression audit rules cannot be ignored.",
+            "Remove EL701–EL704 from --ignore and keep EL515 enabled while auditing.",
+        ));
+    } else if args.lsp && args.only.iter().any(|r| r.is_audit()) {
+        report.fail(Finding::error(
+            "CLI001",
+            "Suppression auditing is a CLI check.",
+            "Run --audit-suppressions outside the language server.",
+        ));
     } else if (args.fix || args.fix_dry_run) && path == std::path::Path::new("-") {
         report.fail(Finding::error(
             "CLI001",

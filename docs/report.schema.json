@@ -48,6 +48,7 @@
         "ignored": { "$ref": "#/$defs/counts" },
         "skipped": { "$ref": "#/$defs/counts" },
         "baseline": { "$ref": "#/$defs/baseline" },
+        "audit": { "$ref": "#/$defs/audit" },
         "comparison": { "$ref": "#/$defs/comparison" },
         "fixes": { "$ref": "#/$defs/fixes" },
         "complexity": { "type": "array", "items": { "$ref": "#/$defs/metric" } },
@@ -75,12 +76,46 @@
     "baseline": {
       "type": "object",
       "description": "Local comparison with the unique merge base. Locations prefixed baseline_ refer to this commit.",
-      "required": ["reference", "commit", "external_dependencies"],
+      "required": ["reference", "commit", "is_head", "external_dependencies"],
       "properties": {
         "reference": { "type": "string", "minLength": 1 },
+        "is_head": { "type": "boolean" },
         "commit": { "type": "string", "pattern": "^[a-f0-9]{40}([a-f0-9]{24})?$" },
         "external_dependencies": { "type": "boolean" }
       },
+      "additionalProperties": false
+    },
+    "audit": {
+      "type": "object",
+      "required": ["date", "policy_compared", "baseline_compared", "suppressed", "entries"],
+      "properties": {
+        "date": { "type": "string", "format": "date" },
+        "policy_compared": { "type": "boolean" },
+        "baseline_compared": { "type": "boolean" },
+        "suppressed": { "$ref": "#/$defs/count" },
+        "entries": { "type": "array", "items": { "$ref": "#/$defs/auditEntry" } }
+      },
+      "additionalProperties": false
+    },
+    "auditEntry": {
+      "type": "object",
+      "required": ["via", "id", "path", "matched", "suppressed", "reason", "expires", "max_count", "status", "issues"],
+      "properties": {
+        "via": { "enum": ["ignore", "baseline"] },
+        "id": { "$ref": "#/$defs/ruleId" },
+        "path": { "type": ["string", "null"] },
+        "fingerprint": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "emela_revision": { "type": "string", "pattern": "^[a-f0-9]{40}$" },
+        "matched": { "$ref": "#/$defs/count" },
+        "suppressed": { "$ref": "#/$defs/count" },
+        "reason": { "type": ["string", "null"] },
+        "expires": { "type": ["string", "null"], "format": "date" },
+        "max_count": { "type": ["integer", "null"], "minimum": 1 },
+        "status": { "enum": ["suppressed", "matched", "unused", "unassessed"] },
+        "issues": { "type": "array", "items": { "enum": ["EL701", "EL702", "EL703", "EL704"] } }
+      },
+      "if": { "properties": { "via": { "const": "baseline" } } },
+      "then": { "required": ["fingerprint", "emela_revision"] },
       "additionalProperties": false
     },
     "comparison": {
@@ -142,12 +177,13 @@
     "ruleId": { "type": "string", "pattern": "^EL[0-9]{3}$" },
     "rule": {
       "type": "object",
-      "required": ["id", "name", "level", "message", "hint", "requires_config", "requires_diff", "requires_project"],
+      "required": ["id", "name", "level", "message", "hint", "requires_config", "requires_diff", "requires_project", "requires_audit"],
       "properties": {
         "id": { "$ref": "#/$defs/ruleId" },
         "requires_diff": { "type": "boolean" },
         "requires_project": { "type": "boolean" },
         "requires_config": { "type": "boolean" },
+        "requires_audit": { "type": "boolean" },
         "name": { "type": "string" },
         "level": { "enum": ["warning", "review"] },
         "message": { "type": "string" },

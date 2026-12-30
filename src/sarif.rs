@@ -106,7 +106,7 @@ pub fn write(out: &mut impl Write, report: &Report) -> io::Result<()> {
             "properties":{"emelaRevision":EMELA_REVISION,"files":report.files,"compilerWarnings":report.compiler_warnings,
                 "summary":report.summary,"ignored":report.ignored,"skipped":report.skipped,"official":report.official,
                 "unavailableRules":report.unavailable_rules,"baseline":report.baseline,"comparison":report.comparison,
-                "complexity":report.complexity},
+                "complexity":report.complexity,"audit":report.audit},
             "results":results
         }]
     });

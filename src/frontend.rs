@@ -61,6 +61,7 @@ pub fn inspect(fs: &dyn FileSystem, path: &Path, experimental: Vec<String>, repo
         report.baseline = Some(Baseline {
             reference,
             commit: git.commit.clone(),
+            is_head: git.is_head,
             external_dependencies: false,
         });
         if !input.single_file && !git.is_file(&input.base.join("Pome.toml")) {
@@ -227,6 +228,20 @@ fn check(
         .iter()
         .filter(|(m, _)| rules::project_module(&analysis, *m))
         .count();
+    if let Some(ledger) = &mut report.inputs.ledger {
+        for (module, file) in analysis.files.iter() {
+            if rules::project_module(&analysis, module) {
+                ledger.checked.insert(
+                    analysis
+                        .sources
+                        .display_path(analysis.sources[*file].path()),
+                );
+            }
+        }
+        if report.inputs.manifest.is_some() {
+            ledger.checked.insert("Pome.toml".into());
+        }
+    }
     for d in &analysis.diagnostics {
         if d.is_error() {
             report.fail(Finding::compiler(&analysis.sources, d));

@@ -23,6 +23,7 @@ pub struct Config {
     pub deny_imports: Vec<Boundary>,
     pub forbid_calls: Vec<String>,
     pub allowed_paths: Vec<String>,
+    pub exception: Vec<crate::audit::Exception>,
 }
 
 pub fn invalid(what: impl std::fmt::Display) -> Finding {
@@ -36,6 +37,7 @@ pub fn invalid(what: impl std::fmt::Display) -> Finding {
 impl Config {
     pub fn parse(source: &str) -> Result<Self, String> {
         let c: Self = toml::from_str(source).map_err(|e| e.to_string())?;
+        crate::audit::validate(&c.exception)?;
         if c.max_public_functions.is_some() && !c.application {
             return Err("max_public_functions requires application = true".into());
         }
@@ -83,7 +85,7 @@ impl Config {
     }
 }
 
-fn relative(p: &str) -> bool {
+pub(crate) fn relative(p: &str) -> bool {
     !p.contains(['\\', '*', '?', ':'])
         && !p.chars().any(char::is_control)
         && p.strip_suffix('/')

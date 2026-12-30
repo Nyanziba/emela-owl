@@ -1,0 +1,7 @@
+[[exception]]
+via = "ignore"
+id = "EL001" # keep EL704
+path = "src/lib.emel"
+reason = "Two documented placeholders for pending shipping providers" # keep EL701
+expires = "2099-12-31" # keep EL702
+max_count = 2 # keep EL703

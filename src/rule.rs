@@ -15,6 +15,7 @@ pub struct Description {
     pub requires_diff: bool,
     pub requires_config: bool,
     pub requires_project: bool,
+    pub requires_audit: bool,
     pub name: &'static str,
     pub level: Level,
     pub message: &'static str,
@@ -36,6 +37,7 @@ macro_rules! catalogue {
                         requires_diff: self.requires_diff(),
                         requires_config: self.config_key().is_some(),
                         requires_project: self.requires_project(),
+                        requires_audit: self.is_audit(),
                         message: $message, hint: $hint,
                     },)*
                 }
@@ -55,6 +57,12 @@ macro_rules! catalogue {
 }
 
 impl Rule {
+    pub fn is_audit(self) -> bool {
+        matches!(self, Self::EL701 | Self::EL702 | Self::EL703 | Self::EL704)
+    }
+    pub fn can_baseline(self) -> bool {
+        !self.requires_diff() && !self.is_audit()
+    }
     pub fn requires_diff(self) -> bool {
         matches!(
             self,
@@ -511,4 +519,20 @@ catalogue! {
     EL658, Review, "forbidden-call",
     "A resolved call conflicts with a configured project rule.",
     "Use the approved abstraction or document an exception.";
+
+    EL701, Review, "unjustified-suppression",
+    "An exclusion has no matching justification or expiry.",
+    "Restore the check or record a specific reason, scope and expiry in [[exception]].";
+
+    EL702, Review, "expired-suppression",
+    "An exclusion is past its last approved UTC date.",
+    "Remove the exclusion and review the underlying finding before extending it.";
+
+    EL703, Review, "excess-suppression",
+    "More findings were hidden than the declared limit.",
+    "Examine the additional occurrences. Avoid increasing the approved count automatically.";
+
+    EL704, Review, "unused-suppression",
+    "An exclusion no longer has a matching finding in the inspected scope.",
+    "Remove the obsolete exception or unused --ignore argument.";
 }
