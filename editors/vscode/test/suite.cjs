@@ -22,10 +22,12 @@ async function run() {
   const editor = await vscode.window.showTextDocument(doc);
   const extension = vscode.extensions.getExtension('emela-lint.emela-lint');
   assert.ok(extension);
+  assert.equal(extension.packageJSON.displayName, 'Emela Owl');
+  const source = process.env.EMELA_OWL_EXPECT_SOURCE || 'emela-owl';
   await extension.activate();
   const version = await vscode.commands.executeCommand('emelaLint.restart');
   assert.ok(version?.includes('Emela ' + process.env.EMELA_LINT_FRONTEND + ' '), 'Unexpected server ' + version);
-  const diagnostics = () => vscode.languages.getDiagnostics(doc.uri).filter(d => d.source === 'emela-lint');
+  const diagnostics = () => vscode.languages.getDiagnostics(doc.uri).filter(d => d.source === source);
   const replace = async text => assert.ok(await editor.edit(edit => edit.replace(
     new vscode.Range(doc.positionAt(0), doc.positionAt(doc.getText().length)), text
   )));

@@ -22,7 +22,8 @@ function serverOptions(config, extensionPath, env = process.env) {
   const configFile = machine(config, 'configPath');
   const old = machine(config, 'frontend') === '0.29.3';
   const suffix = process.platform === 'win32' ? '.exe' : '';
-  const name = (old ? 'emela-lint-0.29' : 'emela-lint') + suffix;
+  const ending = (old ? '-0.29' : '') + suffix;
+  const name = 'emela-owl' + ending;
   let command;
   if (explicit) {
     if (!path.isAbsolute(explicit) || !executable(explicit)) {
@@ -30,12 +31,14 @@ function serverOptions(config, extensionPath, env = process.env) {
     }
     command = explicit;
   } else {
-    const candidates = [path.join(extensionPath, 'bin', name)];
-    // Do not let an empty PATH segment make a project-local file executable.
+    // Prefer Owl even when an old CLI occurs earlier in PATH. Never search
+    // a relative or empty PATH segment, or switch the requested frontend.
+    const dirs = [path.join(extensionPath, 'bin')];
     for (const dir of (env.PATH ?? '').split(path.delimiter)) {
-      if (path.isAbsolute(dir)) candidates.push(path.join(dir, name));
+      if (path.isAbsolute(dir)) dirs.push(dir);
     }
-    command = candidates.find(executable);
+    command = [name, 'emela-lint' + ending]
+      .flatMap(file => dirs.map(dir => path.join(dir, file))).find(executable);
     if (!command) throw new Error('Cannot find ' + name + '. Set emelaLint.serverPath in User Settings.');
   }
   const args = ['--lsp'];

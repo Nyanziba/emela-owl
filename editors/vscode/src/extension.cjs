@@ -17,10 +17,10 @@ async function stop() {
 }
 
 function activate(context) {
-  const output = vscode.window.createOutputChannel('Emela Lint');
+  const output = vscode.window.createOutputChannel('Emela Owl');
   const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 55);
   status.command = 'emelaLint.showOutput';
-  status.name = 'Emela Lint';
+  status.name = 'Emela Owl';
   const active = () => vscode.workspace.isTrusted
     && vscode.workspace.getConfiguration('emelaLint').get('enabled', true);
   function display() {
@@ -32,14 +32,15 @@ function activate(context) {
     if (instance.state === State.Running) {
       const version = instance.initializeResult?.serverInfo?.version ?? '';
       const frontend = /Emela ([^ ]+)/.exec(version)?.[1] ?? '';
-      status.text = ('$(checklist) Emela Lint ' + frontend).trim();
+      status.text = ('$(checklist) Emela Owl ' + frontend).trim();
       const mode = instance.initializeResult?.capabilities?.experimental?.emelaOfficial ?? 'off';
       const detail = 'Official warnings: ' + mode + '. Git comparison and suppression audit are CLI checks.';
-      status.tooltip = 'Emela Lint ' + version + '\n' + detail + '\nShow Output';
-      output.appendLine('Running emela-lint ' + version + '\n' + detail);
+      status.tooltip = 'Emela Owl ' + version + '\n' + detail + '\nShow Output';
+      const serverName = instance.initializeResult?.serverInfo?.name ?? 'emela-owl';
+      output.appendLine('Running ' + serverName + ' ' + version + '\n' + detail);
     } else {
       status.text = instance.state === State.Starting
-        ? '$(loading~spin) Emela Lint' : '$(warning) Emela Lint stopped';
+        ? '$(loading~spin) Emela Owl' : '$(warning) Emela Owl stopped';
     }
     display();
   }
@@ -57,7 +58,7 @@ function activate(context) {
       const pattern = new vscode.RelativePattern(path.dirname(policy), path.basename(policy));
       watchers.push(vscode.workspace.createFileSystemWatcher(pattern));
     }
-    const instance = new LanguageClient('emelaLint', 'Emela Lint', server, {
+    const instance = new LanguageClient('emelaLint', 'Emela Owl', server, {
       documentSelector: ['**/*.emel', '**/*.emelx', '**/Pome.toml', '**/Pome.lock']
         .map(pattern => ({ scheme: 'file', pattern })),
       synchronize: { fileEvents: watchers.slice() },
@@ -65,7 +66,7 @@ function activate(context) {
         compilerDiagnostics: compiler === 'show' || (compiler === 'auto' && !alsoOfficial)
       },
       outputChannel: output,
-      diagnosticCollectionName: 'emela-lint',
+      diagnosticCollectionName: 'emela-owl',
       // Never silently retry a missing or incompatible user-supplied server.
       initializationFailedHandler: () => false
     });
@@ -83,10 +84,10 @@ function activate(context) {
       if (disposed) return;
       const message = String(error.message ?? error);
       output.appendLine(message);
-      status.text = '$(warning) Emela Lint unavailable';
+      status.text = '$(warning) Emela Owl unavailable';
       status.tooltip = message;
       display();
-      void vscode.window.showErrorMessage('Emela Lint — ' + message, 'Open Settings')
+      void vscode.window.showErrorMessage('Emela Owl — ' + message, 'Open Settings')
         .then(answer => {
           if (answer) return vscode.commands.executeCommand('workbench.action.openSettings', 'emelaLint');
         });

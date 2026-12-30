@@ -1,16 +1,16 @@
 {
   "name": "emela-lint",
-  "displayName": "Emela Lint",
+  "displayName": "Emela Owl",
   "description": "Static review of Emela code and tests with local diagnostics and verified quick fixes.",
   "publisher": "emela-lint",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Nyanziba/emela-lint.git",
+    "url": "https://github.com/Nyanziba/emela-owl.git",
     "directory": "editors/vscode"
   },
-  "homepage": "https://github.com/Nyanziba/emela-lint/tree/main/editors/vscode",
-  "bugs": { "url": "https://github.com/Nyanziba/emela-lint/issues" },
+  "homepage": "https://github.com/Nyanziba/emela-owl/tree/main/editors/vscode",
+  "bugs": { "url": "https://github.com/Nyanziba/emela-owl/issues" },
   "private": true,
   "engines": {
     "vscode": "^1.85.0"
@@ -25,11 +25,11 @@
   "main": "./out/extension.cjs",
   "contributes": {
     "commands": [
-      { "command": "emelaLint.restart", "title": "Emela Lint: Restart Language Server" },
-      { "command": "emelaLint.showOutput", "title": "Emela Lint: Show Output" }
+      { "command": "emelaLint.restart", "title": "Emela Owl: Restart Language Server" },
+      { "command": "emelaLint.showOutput", "title": "Emela Owl: Show Output" }
     ],
     "configuration": {
-      "title": "Emela Lint",
+      "title": "Emela Owl",
       "properties": {
         "emelaLint.enabled": {
           "type": "boolean",
@@ -57,7 +57,7 @@
           "scope": "machine",
           "type": "string",
           "default": "",
-          "description": "Absolute path to an emela-lint executable on this machine. Leave empty for the bundled binary or PATH."
+          "description": "Absolute path to an emela-owl executable on this machine. Leave empty for the bundled binary or PATH. Legacy emela-lint commands are supported."
         },
         "emelaLint.configPath": {
           "scope": "machine",
