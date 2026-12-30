@@ -1,0 +1,4 @@
+fn legacy(n: Int) -> Int { n * 2 } # expect EL516
+
+# A client used quote(grams: 6) before both files changed.
+pub fn quote(weight: Int) -> Int { legacy(weight) + 1 } # expect EL517 EL518

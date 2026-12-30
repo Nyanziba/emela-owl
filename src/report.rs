@@ -269,6 +269,8 @@ pub struct Report {
     pub official: Official,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub audit: Option<crate::audit::Audit>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub api_replay: Option<crate::rules::diff::replay::Coverage>,
     pub active_rules: BTreeSet<Rule>,
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub unavailable_rules: BTreeMap<Rule, String>,
@@ -358,6 +360,7 @@ impl Report {
                 deny: args.deny_official,
             },
             audit: None,
+            api_replay: None,
             active_rules,
             unavailable_rules,
             inputs: Inputs {
@@ -555,6 +558,9 @@ impl Report {
                 "Git comparison not run. Use --diff <REF> to include changes."
             )?;
         }
+        if let Some(coverage) = &self.api_replay {
+            coverage.write(out)?;
+        }
         let mut groups = BTreeMap::<&str, Vec<&str>>::new();
         for (rule, reason) in &self.unavailable_rules {
             if reason == "requires --diff" && self.note_no_diff {
@@ -631,7 +637,7 @@ impl Report {
             writeln!(out, "Ignored {}: {n}", id.describe().id)?;
         }
         for (id, n) in &self.skipped {
-            if *n > 0 {
+            if *n > 0 && *id != Rule::EL518 {
                 writeln!(out, "{}: {n} function(s) skipped", id.describe().id)?;
             }
         }

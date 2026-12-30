@@ -36,6 +36,25 @@
           },
           "additionalProperties": false
         },
+        "api_replay": {
+          "type": "object",
+          "required": ["candidates", "unchanged", "replayed", "limit", "failed", "unassessed", "details"],
+          "properties": {
+            "candidates": { "$ref": "#/$defs/count" },
+            "unchanged": { "$ref": "#/$defs/count" },
+            "replayed": { "$ref": "#/$defs/count" },
+            "limit": { "type": "integer", "minimum": 1 },
+            "failed": { "$ref": "#/$defs/count" },
+            "unassessed": { "$ref": "#/$defs/count" },
+            "details": {
+              "type": "object",
+              "additionalProperties": {
+                "enum": ["snapshot_unavailable", "moved_or_deleted", "budget_exhausted", "other_errors"]
+              }
+            }
+          },
+          "additionalProperties": false
+        },
         "active_rules": {
           "type": "array",
           "uniqueItems": true,

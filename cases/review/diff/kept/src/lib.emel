@@ -1,7 +1,7 @@
 ## Added a type annotation and documentation.
 pub fn increment(n: Int) -> Int { n + 1 }
 
-pub fn scale(n: Int) -> Int { n * 3 } # keep EL507
+pub fn echo(n: Int) -> Int { n } # keep EL507
 
 error Negative
 

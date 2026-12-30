@@ -1,4 +1,6 @@
 //! Local, disposable histories. No checkout or remote is needed by the tool.
+#[path = "diff/api.rs"]
+mod api;
 mod common;
 use common::*;
 use serde_json::Value;
@@ -67,7 +69,7 @@ fn git_findings_selection_locations_and_no_writes() {
     let head = git(root, &["rev-parse", "HEAD"]);
     let before = snapshots(root);
     let full = lint(root, &["--review", "--complexity"], 0);
-    assert_eq!(full["active_rules"].as_array().unwrap().len(), 99);
+    assert_eq!(full["active_rules"].as_array().unwrap().len(), 102);
     assert_eq!(full["baseline"]["commit"], head);
     assert_eq!(full["baseline"]["reference"], "HEAD");
     assert_eq!(full["baseline"]["external_dependencies"], false);
@@ -228,7 +230,7 @@ fn deleted_file_has_no_invented_current_position() {
     ]);
     fs::remove_file(temp.path().join("src/other.emel")).unwrap();
     let r = lint(temp.path(), &[], 0);
-    assert_eq!(ids(&r), ["EL502", "EL507"]);
+    assert_eq!(ids(&r), ["EL502", "EL516"]);
     for d in r["diagnostics"].as_array().unwrap() {
         assert!(d["location"].is_null());
         assert_eq!(d["related"][0]["role"], "baseline_definition");
@@ -265,7 +267,7 @@ fn hidden(n: Int) -> Bool { n > 3 }
         .as_array()
         .unwrap()
         .iter()
-        .filter(|d| d["id"] == "EL507")
+        .filter(|d| d["id"] == "EL516" || d["id"] == "EL517")
         .map(|d| d["location"]["start"]["line"].as_u64().unwrap())
         .collect();
     assert_eq!(lines, [4, 6, 7, 8]);
@@ -374,7 +376,7 @@ fn comparison_does_not_require_a_pome_for_a_standalone_file() {
     commit(root);
     fs::write(&file, "pub fn read() { False }").unwrap();
     let r = lint(&file, &[], 0);
-    assert_eq!(ids(&r), ["EL507"]);
+    assert_eq!(ids(&r), ["EL517"]);
     assert_eq!(r["baseline"]["external_dependencies"], false);
     fs::write(root.join("Pome.toml"), "").unwrap();
     fs::create_dir(root.join("src")).unwrap();
@@ -422,7 +424,7 @@ fn tracked_replacements_use_the_base_version_and_external_ones_are_disclosed() {
     commit(root);
     fs::write(&dep, "pub fn read() { True }").unwrap();
     let r = lint(&app, &[], 0);
-    assert_eq!(ids(&r), ["EL507"]);
+    assert_eq!(ids(&r), ["EL517"]);
     assert_eq!(r["baseline"]["external_dependencies"], false);
     git(&app, &["init", "-q", "-b", "main"]);
     commit(&app);
@@ -508,7 +510,7 @@ pub fn score(n: Int) { n * 3 }
             "fn score(n: Int) -> Int fails Invalid { if n < 0 { fail Invalid }\n n * 3 }",
         );
     let r = changes(before, &after);
-    assert_eq!(ids(&r), ["EL507", "EL512"]);
+    assert_eq!(ids(&r), ["EL512", "EL517"]);
     assert_eq!(location(&r, 0)["start"]["line"], 9);
 }
 
@@ -871,7 +873,7 @@ fn the_full_catalogue_runs_with_a_local_history_and_complete_policy() {
         .iter()
         .map(|id| id.as_str().unwrap())
         .collect::<BTreeSet<_>>();
-    assert_eq!(active.len(), 109);
+    assert_eq!(active.len(), 112);
     assert!(report.get("unavailable_rules").is_none());
     assert_eq!(ids(&report), ["EL651", "EL658"]);
     assert_eq!(report["summary"]["blocking"], 0);

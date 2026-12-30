@@ -1,5 +1,7 @@
 //! Stable symbol and signature keys. No arena index, source offset, or
 //! allocation order of one type checker may be compared to the other.
+mod contract;
+
 use super::Context;
 use crate::report::Place;
 use emela_resolve::hir::{DefId, DefModule, Item, Res, Span};
@@ -9,6 +11,9 @@ use std::collections::BTreeMap;
 pub(super) struct Export {
     pub at: Place,
     pub signature: String,
+    pub name: String,
+    pub module: String,
+    pub contract: contract::Contract,
 }
 
 pub(super) fn symbol(ctx: &Context<'_>, def: DefId) -> String {
@@ -188,9 +193,12 @@ pub(super) fn exports(ctx: &Context<'_>) -> BTreeMap<String, Export> {
         let Some(module) = ctx.hir.modules.get(m) else {
             continue;
         };
+        if ctx.analysis.modules.is_test(m) {
+            continue;
+        }
         for &def in &module.items {
             let data = &ctx.hir.defs[def];
-            if !data.is_pub || data.parent.is_some() {
+            if !data.is_pub || data.parent.is_some() || ctx.tests.contains(&def) {
                 continue;
             }
             if let (Some(at), Some(signature)) = (data.span, keys.interface(def)) {
@@ -199,6 +207,9 @@ pub(super) fn exports(ctx: &Context<'_>) -> BTreeMap<String, Export> {
                     Export {
                         at: ctx.place(at),
                         signature,
+                        name: format!("{}.{}", module.name, data.name),
+                        module: module.name.to_string(),
+                        contract: keys.contract(def),
                     },
                 );
             }

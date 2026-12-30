@@ -1,0 +1,8 @@
+import Api
+
+pub fn fee() -> Int { Api.quote(weight: 6) }
+
+@test
+fn shipping() {
+  assert fee() == 13
+}

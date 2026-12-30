@@ -1,6 +1,6 @@
 pub fn increment(n: Int) { n + 1 }
 
-pub fn scale(n: Int) -> Int { n * 3 }
+pub fn echo(n: Int) -> Int { n }
 
 error Negative
 

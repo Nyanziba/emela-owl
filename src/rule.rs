@@ -81,10 +81,13 @@ impl Rule {
                 | Self::EL513
                 | Self::EL514
                 | Self::EL515
+                | Self::EL516
+                | Self::EL517
+                | Self::EL518
         )
     }
     pub fn requires_project(self) -> bool {
-        matches!(self, Self::EL513 | Self::EL655)
+        matches!(self, Self::EL513 | Self::EL518 | Self::EL655)
     }
     pub fn config_key(self) -> Option<&'static str> {
         Some(match self {
@@ -331,6 +334,18 @@ catalogue! {
     EL515, Review, "reduced-lint-coverage",
     "The project lint configuration excludes checks that previously ran or relaxes a policy.",
     "Record the justification and keep the intended CI checks enabled.";
+
+    EL516, Review, "removed-public-api",
+    "A previously exported declaration or part of its public interface is no longer available.",
+    "Restore the previous name or member, or document the migration and check external consumers.";
+
+    EL517, Review, "changed-api-contract",
+    "A public contract changed in a way that may require clients to adapt.",
+    "Check named calls, types, effects and exhaustive matches. Keep a compatible entry point when needed.";
+
+    EL518, Review, "previous-client-error",
+    "An old client produced a compiler error at a reference to a changed public API.",
+    "Check the old reference and diagnostic code. Consider a compatibility shim or document how to migrate.";
 
     EL601, Review, "detached-test-result",
     "A test discards a computed result and checks a separate value.",

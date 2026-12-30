@@ -1,0 +1,3 @@
+pub fn legacy(n: Int) -> Int { n + n } # keep EL516
+
+pub fn quote(grams: Int) -> Int { 1 + legacy(grams) } # keep EL517 EL518

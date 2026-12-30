@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import tempfile
 
@@ -17,6 +18,9 @@ CASES = Path(__file__).resolve().parent.parent / "cases"
 
 def run(*argv, expected=0):
     env = dict(os.environ, EMELA_POMEPROXY="off", NO_COLOR="1")
+    for key in list(env):
+        if key.startswith("GIT_"):
+            del env[key]
     for key in ["EMELA_LIB_DIR", "EMELA_POMEPRIVATE"]:
         env.pop(key, None)
     result = subprocess.run(argv, env=env, text=True, capture_output=True, timeout=90)
@@ -36,6 +40,9 @@ def fixtures(emela, version, work):
             "findings", "near_miss", version, "diff/base", "diff/changed", "diff/kept",
         )]
     groups += ["advanced/policy", "advanced/policy_ok"]
+    groups += [f"integration/{name}" for name in (
+        "clean", "official", "audit", "api/base", "api/changed", "api/kept",
+    )]
     total = 0
     for i, group in enumerate(groups):
         source = CASES / group
@@ -44,6 +51,44 @@ def fixtures(emela, version, work):
         output = run(emela, "test", "--out-dir", work / f"fixture-{i}", source)
         total += sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", output))
     print(f"{len(groups)} groups passed fmt --check, check and test ({total} tests)")
+
+
+def integration(lint, stable, work):
+    examples = CASES / "integration"
+
+    def inspect(source, expected, *args):
+        result = json.loads(run(lint, "--json", *args, source))
+        ids = sorted(d["id"] for d in result["diagnostics"])
+        if sorted(expected) != ids:
+            raise SystemExit(f"Expected {expected}, found {ids} in {source} with {args}")
+        return result
+
+    inspect(examples / "clean", [], "--official", "--review")
+    report = inspect(examples / "official", ["EL601"] if stable else ["EL601", "W3003"],
+                     "--official", "--review")
+    if report["official"]["mode"] != ("check" if stable else "lint"):
+        raise SystemExit("Unexpected official warning stage")
+    audit = examples / "audit"
+    for policy, expected in [("approved", []), ("expired", ["EL701", "EL702", "EL703", "EL704"])]:
+        r = inspect(audit, expected, "--ignore", "EL001", "--config", audit / f"{policy}.toml")
+        if r["audit"]["suppressed"] != 2:
+            raise SystemExit("Suppression counts changed")
+
+    api = examples / "api"
+    project = work / "migration"
+    shutil.copytree(api / "base", project, ignore=shutil.ignore_patterns(".git", "target"))
+    git = ["git", "-C", project, "-c", f"core.hooksPath={os.devnull}",
+           "-c", "commit.gpgsign=false", "-c", "user.name=case", "-c", "user.email=case@example.org"]
+    run(*git, "init", "-q")
+    run(*git, "add", "Pome.toml", "Pome.lock", "src")
+    run(*git, "commit", "-qm", "Original API")
+    for tree, expected in [("changed", ["EL516", "EL517", "EL518"]), ("kept", [])]:
+        for file in (api / tree / "src").glob("*.emel"):
+            shutil.copyfile(file, project / "src" / file.name)
+        r = inspect(project, expected, "--diff", "HEAD", "--only", "EL507,EL516,EL517,EL518")
+        if r["api_replay"]["failed"] != int(bool(expected)) or r["api_replay"]["unassessed"]:
+            raise SystemExit("Historical client check did not match the checked examples")
+    print("Official warnings, audit counts and historical API clients matched the expected results.")
 
 
 def mutation(emela, lint, work):
@@ -127,6 +172,7 @@ def main():
         work = Path(directory)
         if not (args.mutation_only or args.fix_only):
             fixtures(compiler, "v029" if fingerprint[1] == "0.29.3" else "next", work)
+            integration(lint, fingerprint[1] == "0.29.3", work)
         if not args.fix_only:
             mutation(compiler, lint, work)
         if not args.mutation_only:

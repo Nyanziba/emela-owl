@@ -137,14 +137,14 @@ fn plain_text_help_and_catalogue() {
     assert!(out.status.success());
     let catalogue: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
     let rules = catalogue["rules"].as_array().unwrap();
-    assert_eq!(rules.len(), 109);
+    assert_eq!(rules.len(), 112);
     assert_eq!(
         rules.iter().filter(|r| r["requires_audit"] == true).count(),
         4
     );
     assert_eq!(
         rules.iter().filter(|r| r["requires_diff"] == true).count(),
-        15
+        18
     );
     assert_eq!(rules.iter().filter(|r| r["level"] == "warning").count(), 6);
     let help = cmd().arg("--help").output().unwrap();

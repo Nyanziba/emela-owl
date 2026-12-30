@@ -1,9 +1,11 @@
 //! Compare two independently typechecked programs. Snapshots own only
 //! locations, structural keys, and facts, never parser or compiler handles.
+mod compatibility;
 mod evidence;
 mod impact;
 pub(super) mod interface;
 pub(crate) mod policy;
+pub(crate) mod replay;
 
 use super::{Context, flow::Index, functions::Function, metrics};
 use crate::{
@@ -31,6 +33,10 @@ pub(crate) struct Snapshot {
     files: HashSet<String>,
     functions: BTreeMap<String, Body>,
     exports: BTreeMap<String, Export>,
+    declarations: BTreeMap<String, Place>,
+    modules: HashSet<String>,
+    clients: BTreeMap<String, replay::Client>,
+    pub(crate) environment: Option<replay::Environment>,
 }
 
 fn reachable(mut todo: Vec<DefId>, edges: &HashMap<DefId, Vec<DefId>>) -> HashSet<DefId> {
@@ -45,7 +51,12 @@ fn reachable(mut todo: Vec<DefId>, edges: &HashMap<DefId, Vec<DefId>>) -> HashSe
     seen
 }
 
-pub(super) fn capture(ctx: &Context<'_>, fns: &[Function<'_>], ix: &Index) -> Snapshot {
+pub(super) fn capture(
+    ctx: &Context<'_>,
+    fns: &[Function<'_>],
+    ix: &Index,
+    collect_clients: bool,
+) -> Snapshot {
     let mut edges = HashMap::new();
     let mut owned = HashSet::new();
     let mut roots = Vec::new();
@@ -128,6 +139,25 @@ pub(super) fn capture(ctx: &Context<'_>, fns: &[Function<'_>], ix: &Index) -> Sn
         files,
         functions,
         exports: interface::exports(ctx),
+        declarations: ctx
+            .trees
+            .keys()
+            .filter_map(|&m| ctx.hir.modules.get(m))
+            .flat_map(|module| module.items.iter().copied())
+            .filter_map(|d| Some((symbol(ctx, d), ctx.place(ctx.hir.defs[d].span?))))
+            .collect(),
+        modules: ctx
+            .trees
+            .keys()
+            .filter_map(|&m| ctx.hir.modules.get(m))
+            .map(|module| module.name.to_string())
+            .collect(),
+        clients: if collect_clients {
+            replay::clients(ctx)
+        } else {
+            BTreeMap::new()
+        },
+        environment: None,
     }
 }
 
@@ -250,21 +280,10 @@ pub(crate) fn compare(old: Snapshot, new: Snapshot, report: &mut Report) {
             }
         }
     }
-    for (name, api) in &old.exports {
-        match new.exports.get(name) {
-            Some(current) if api.signature == current.signature => {}
-            Some(current) => report.push(EL507, || {
-                Finding::lint(EL507, current.at.clone())
-                    .related("baseline_definition", api.at.clone())
-            }),
-            None => report.push(EL507, || {
-                if let Some(f) = new.functions.get(name) {
-                    Finding::lint(EL507, f.at.clone())
-                        .related("baseline_definition", api.at.clone())
-                } else {
-                    Finding::removed(EL507, &api.at, new.files.contains(&api.at.path))
-                }
-            }),
+    if report.selected(EL507) || report.any(EL516, EL518) {
+        let changes = compatibility::compare(&old, &new, report);
+        if report.selected(EL518) && report.complete {
+            replay::check(old.clients, new.environment, &changes, report);
         }
     }
 }

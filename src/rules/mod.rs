@@ -135,7 +135,12 @@ pub fn inspect(
     if need_flow {
         let index = flow::Index::build(&ctx);
         if diff {
-            snapshot = Some(diff::capture(&ctx, &fns, &index));
+            snapshot = Some(diff::capture(
+                &ctx,
+                &fns,
+                &index,
+                historical && report.selected(Rule::EL518),
+            ));
             if historical && !report.inputs.collect_keys {
                 return snapshot;
             }

@@ -1,6 +1,6 @@
 pub fn increment(n: Int) { n + 2 }
 
-pub fn scale(value: Int) -> Int { value * 3 } # expect EL507
+pub fn echo[A](n: A) -> A { n } # expect EL507
 
 error Negative
 

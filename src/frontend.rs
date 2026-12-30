@@ -73,6 +73,9 @@ pub fn inspect(fs: &dyn FileSystem, path: &Path, experimental: Vec<String>, repo
             return;
         }
         let mut historical = Report::new(&crate::Args::default());
+        if report.selected(crate::Rule::EL518) {
+            historical.active_rules.insert(crate::Rule::EL518);
+        }
         if report.inputs.compare_git {
             historical.active_rules.clone_from(&report.active_rules);
             historical.inputs.policy.clone_from(&report.inputs.policy);
@@ -189,9 +192,9 @@ fn check(
     #[cfg(feature = "emela-0-29")]
     let mut frontend = Typecheck::default();
     #[cfg(not(feature = "emela-0-29"))]
-    let mut frontend = {
+    let library = {
         let lib_dir = driver::lib_dir(|name| std::env::var_os(name));
-        let library = match driver::Library::load(&driver::OsFs, lib_dir.as_deref()) {
+        match driver::Library::load(&driver::OsFs, lib_dir.as_deref()) {
             Ok(lib) => lib,
             Err(errors) => {
                 let sources = SourceDb::new();
@@ -200,9 +203,10 @@ fn check(
                 }
                 return None;
             }
-        };
-        Typecheck::default().with_library(&library)
+        }
     };
+    #[cfg(not(feature = "emela-0-29"))]
+    let mut frontend = Typecheck::default().with_library(&library);
     // Pass pre-check errors into the driver's lint stage so it skips lint-only
     // diagnostics on invalid projects, exactly as the matching compiler does.
     let found = driver::project_target(fs, &input).err();
@@ -278,6 +282,15 @@ fn check(
         ));
         return None;
     };
-    let snapshot = rules::inspect(&analysis, &program, &frontend, report, historical)?;
+    let mut snapshot = rules::inspect(&analysis, &program, &frontend, report, historical)?;
+    if !historical && report.selected(crate::Rule::EL518) {
+        snapshot.environment = Some(rules::diff::replay::Environment::freeze(
+            &input,
+            &analysis,
+            report.inputs.manifest.as_deref(),
+            #[cfg(not(feature = "emela-0-29"))]
+            library,
+        ));
+    }
     Some((input, snapshot))
 }
