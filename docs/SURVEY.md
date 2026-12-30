@@ -59,3 +59,7 @@ Emela 0.30.0-dev+00d9b51 で空の `Pome.toml` を用意し、次の例をそれ
 | `v = 0.0 / 0.0` の後で `assert v == v` | 失敗 | 両辺の値は NaN。Float の自己比較は常に真とは限らない |
 | `send() escape { _ -> () }`。send は Offline で失敗する | 成功 | 意図的に失敗を無視しても同じ形になる |
 | ローカル関数 `fn todo() { 1 }` を定義し `assert todo() == 1` | 成功 | 呼び出し先が Prelude の仮実装ではない |
+
+## 機械可読出力の確認
+
+同じツールで行中に日本語を含む入力も渡した。Clippy の `--error-format=json` は片方の分岐を主位置、もう片方を補足として返し、0 始まりの開始バイト 51 と 1 始まりの列 48 を別々に返した。Ruff の `--output-format json` はルール ID、開始と終了の行・列、修正の有無を返した。GCC 16.2.0 は `-fdiagnostics-format=json` を受け付けず、`-fdiagnostics-format=sarif-stderr` で SARIF 2.1.0 にルール ID と位置を出力した。clang-tidy の `--export-fixes` では YAML の主診断と補足にファイル内のオフセットが入った。Emela の診断は、一方を見てもう一方を推測しなくて済むよう、位置の単位と関連箇所の役割を明記する。
