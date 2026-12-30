@@ -4,6 +4,13 @@
   "description": "Static review of Emela code and tests with local diagnostics and verified quick fixes.",
   "publisher": "emela-lint",
   "version": "0.5.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Nyanziba/emela-lint.git",
+    "directory": "editors/vscode"
+  },
+  "homepage": "https://github.com/Nyanziba/emela-lint/tree/main/editors/vscode",
+  "bugs": { "url": "https://github.com/Nyanziba/emela-lint/issues" },
   "private": true,
   "engines": {
     "vscode": "^1.85.0"
@@ -72,7 +79,7 @@
     "test": "node --test test/*.test.cjs",
     "test:host": "node test/host.cjs",
     "vscode:prepublish": "npm run build",
-    "package": "vsce package --no-dependencies --allow-missing-repository --skip-license"
+    "package": "vsce package --no-dependencies --skip-license"
   },
   "dependencies": {
     "vscode-languageclient": "9.0.1"
