@@ -257,8 +257,12 @@ fn finite(x: Float) -> Bool { x == x }
 fn byte(i: UInt8) -> Bool { i >= 1 }
 fn same(x: Int, y: Int) -> Bool { x == y }
 "#;
+    let mut flags = vec!["--review"];
+    if cfg!(feature = "emela-0-29") {
+        flags.push("--experimental-unsigned-int");
+    }
     assert_eq!(
-        ids(&stdin(src, &["--review"], 0)),
+        ids(&stdin(src, &flags, 0)),
         ["EL612", "EL612", "EL611", "EL611", "EL611", "EL612"]
     );
 }
