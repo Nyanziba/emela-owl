@@ -116,15 +116,17 @@ fn atom(ctx: &Context<'_>, ix: &Index, id: ExprId) -> Option<Fact> {
     };
     let left = ix.origin(ctx, lhs)?;
     let right = ix.origin(ctx, rhs)?;
-    let (key, op, bound) =
-        if ctx.local(lhs).is_some() && (ctx.local(rhs).is_none() || ctx.value(right).is_some()) {
-            (lhs, op, right)
-        } else {
-            (rhs, reversed(op), left)
-        };
+    let constant = |e| Eval { ctx, ix }.int(e, &Env::new(), &mut 32);
+    let (key, op, bound) = if ctx.local(lhs).is_some()
+        && (ctx.local(rhs).is_none() || boolean(ctx, right).is_some() || constant(right).is_some())
+    {
+        (lhs, op, right)
+    } else {
+        (rhs, reversed(op), left)
+    };
     let v = ix.alias(ctx, key)?;
     let (all, n) = if let Some(all) = bounds(ctx, key) {
-        (all, checks::integer(ctx, bound)?)
+        (all, constant(bound)?)
     } else if ctx.types.exprs.get(key) == Some(&Ty::BOOL) {
         ((0, 1), boolean(ctx, bound)? as i128)
     } else {
@@ -150,6 +152,15 @@ fn atom(ctx: &Context<'_>, ix: &Index, id: ExprId) -> Option<Fact> {
 }
 fn fact(ctx: &Context<'_>, ix: &Index, id: ExprId, budget: &mut u16) -> Option<Fact> {
     *budget = budget.checked_sub(1)?;
+    // A stored comparison observes immutable operands. Never reinterpret
+    // two separate calls as observations of the same value.
+    if ctx.local(id).is_some()
+        && let Some(origin) = ix.origin(ctx, id)
+        && matches!(ctx.kind(origin), E::Binary { .. } | E::Unary { .. })
+        && let Some(test) = fact(ctx, ix, origin, budget)
+    {
+        return Some(test);
+    }
     match *ctx.kind(id) {
         E::Unary {
             op: UnaryOp::Not,
@@ -201,10 +212,16 @@ impl Eval<'_, '_> {
             return Some(n);
         }
         let (lo, hi) = bounds(ctx, id)?;
-        let E::Binary { op, lhs, rhs } = *ctx.kind(id) else {
-            return None;
+        let n = match *ctx.kind(id) {
+            E::Binary { op, lhs, rhs } => {
+                math(op, self.int(lhs, env, budget)?, self.int(rhs, env, budget)?)?
+            }
+            E::Unary {
+                op: UnaryOp::Neg,
+                operand,
+            } => self.int(operand, env, budget)?.checked_neg()?,
+            _ => return None,
         };
-        let n = math(op, self.int(lhs, env, budget)?, self.int(rhs, env, budget)?)?;
         (lo..=hi).contains(&n).then_some(n)
     }
     fn truth(&self, id: ExprId, env: &Env, budget: &mut u16) -> Option<bool> {
@@ -292,6 +309,20 @@ impl Eval<'_, '_> {
     }
     fn numeric(&self, id: ExprId, env: &Env, report: &mut Report) {
         let ctx = self.ctx;
+        if let E::Unary {
+            op: UnaryOp::Neg,
+            operand,
+        } = *ctx.kind(id)
+            && let Some((lo, _)) = bounds(ctx, id)
+            && lo < 0
+            && self.int(operand, env, &mut 64) == Some(lo)
+        {
+            report.push(EL617, || {
+                Finding::lint(EL617, ctx.place(ctx.expr_span(id))).message(format!(
+                    "Negating the minimum signed integer {lo} wraps to itself."
+                ))
+            });
+        }
         if let E::Binary {
             op: op @ (Add | Sub | Mul | Div | Rem),
             lhs,
@@ -372,12 +403,40 @@ fn math(op: BinaryOp, a: i128, b: i128) -> Option<i128> {
 
 fn branch(ctx: &Context<'_>, ix: &Index, env: &Env, cond: ExprId, yes: bool) -> Env {
     let mut out = env.clone();
-    if let Some(f) = fact(ctx, ix, cond, &mut 64).map(|f| f.for_branch(yes)) {
-        let values = env
-            .get(&f.v)
-            .map_or_else(|| f.values.clone(), |(known, _)| known.inside(&f.values));
-        if !values.none() && out.len() < 64 {
-            out.insert(f.v, (values, cond));
+    // A true conjunction or a false disjunction constrains both operands.
+    // In the other direction, combine only alternatives on the same value.
+    let mut pending = vec![(cond, yes)];
+    for _ in 0..64 {
+        let Some((id, take)) = pending.pop() else {
+            break;
+        };
+        let origin = ix.origin(ctx, id).unwrap_or(id);
+        match *ctx.kind(origin) {
+            E::Unary {
+                op: UnaryOp::Not,
+                operand,
+            } => {
+                pending.push((operand, !take));
+            }
+            E::Binary {
+                op: op @ (And | Or),
+                lhs,
+                rhs,
+            } if take == (op == And) => {
+                pending.push((rhs, take));
+                pending.push((lhs, take));
+            }
+            _ => {
+                let Some(f) = fact(ctx, ix, id, &mut 64).map(|f| f.for_branch(take)) else {
+                    continue;
+                };
+                let values = out
+                    .get(&f.v)
+                    .map_or_else(|| f.values.clone(), |(known, _)| known.inside(&f.values));
+                if !values.none() && (out.len() < 64 || out.contains_key(&f.v)) {
+                    out.insert(f.v, (values, cond));
+                }
+            }
         }
     }
     out
@@ -527,7 +586,8 @@ pub(super) fn run(ctx: &Context<'_>, ix: &Index, fns: &[Function<'_>], report: &
                     } else if !test
                         && let Some(yes) = known
                         && owner.is_some_and(|f| !f.synthetic)
-                        && !matches!(ctx.kind(cond), E::Binary { op: And | Or, .. })
+                        && (!matches!(ctx.kind(cond), E::Binary { op: And | Or, .. })
+                            || eval.truth(cond, &Env::new(), &mut 96).is_none())
                         && ctx.trees[&ctx.expr_span(id).module]
                             .covering_element(ctx.expr_span(id).range)
                             .kind()

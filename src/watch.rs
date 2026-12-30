@@ -28,7 +28,7 @@ impl Snapshot {
         bytes
     }
 
-    fn modules(&mut self, root: PathBuf) {
+    fn modules(&mut self, root: PathBuf, recursive: bool) {
         let mut dirs = vec![root];
         while let Some(dir) = dirs.pop() {
             if dir.is_symlink() {
@@ -40,7 +40,9 @@ impl Snapshot {
             for entry in files.flatten() {
                 let path = entry.path();
                 if path.is_dir() {
-                    dirs.push(path);
+                    if recursive {
+                        dirs.push(path);
+                    }
                 } else if matches!(
                     path.extension().and_then(|s| s.to_str()),
                     Some("emel" | "emelx")
@@ -61,8 +63,8 @@ impl Snapshot {
             }
             let raw = self.file(&path.join("Pome.toml"));
             self.file(&path.join("Pome.lock"));
-            self.modules(path.join("src"));
-            self.modules(path.join("test"));
+            self.modules(path.join("src"), true);
+            self.modules(path.join("test"), true);
             if let Some(raw) = raw
                 && let Ok(text) = std::str::from_utf8(&raw)
                 && let Ok(doc) = toml::from_str::<toml::Table>(text)
@@ -95,7 +97,14 @@ impl Snapshot {
         } else if path.is_dir() {
             snapshot.project(path);
         } else {
-            snapshot.file(&path);
+            // The official driver resolves a standalone file against the
+            // modules directly beside it. A missing import may appear later.
+            if let Some(dir) = path.parent() {
+                snapshot.modules(dir.to_owned(), false);
+            }
+            if !snapshot.0.contains_key(&path) {
+                snapshot.file(&path);
+            }
         }
         snapshot
     }

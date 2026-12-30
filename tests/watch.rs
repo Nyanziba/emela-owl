@@ -139,3 +139,25 @@ fn watch_requires_read_only_streaming_modes() {
         json(r, 2);
     }
 }
+
+#[test]
+fn standalone_watch_follows_imported_siblings_without_scanning_subdirectories() {
+    let temp = tempfile::tempdir().unwrap();
+    let main = temp.path().join("main.emel");
+    let util = temp.path().join("util.emel");
+    fs::write(&main, "import Util\nfn main() { assert Util.value() == 7 }").unwrap();
+    let watch = Watch::open(&main, &[]);
+    watch.next(2);
+    fs::write(&util, "pub fn value() -> Int { todo() }").unwrap();
+    assert_eq!(ids(&watch.next(1)), ["EL001"]);
+    fs::create_dir(temp.path().join("other")).unwrap();
+    fs::write(temp.path().join("other/util.emel"), "fn broken(").unwrap();
+    assert!(matches!(
+        watch.1.recv_timeout(Duration::from_millis(900)),
+        Err(mpsc::RecvTimeoutError::Timeout)
+    ));
+    fs::write(&util, "pub fn value() -> Int { 7 }").unwrap();
+    watch.next(0);
+    fs::remove_file(&util).unwrap();
+    watch.next(2);
+}

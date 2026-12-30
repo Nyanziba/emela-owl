@@ -64,10 +64,18 @@ fn long_version() -> &'static str {
     about,
     after_help = "Examples:
   emela-lint --review --json .
-  emela-lint --review --diff main --complexity .
+  emela-lint --review --diff main --new-only --complexity .
+  emela-lint --review --config emela-lint.toml --sarif .
+  emela-lint --review --write-baseline findings.json .
+  emela-lint --deny-review --baseline findings.json --new-only .
+  emela-lint --explain EL601
+  emela-lint --fix-dry-run src/lib.emel
+  emela-lint --review --watch --json-lines .
+  emela-lint --lsp --review
   emela-lint --only EL103,EL104 --deny-review src/lib.emel
   emela-lint --json - < snippet.emel
 
+Only --fix edits source files. Preview EL207, EL309 and EL619 with --fix-dry-run.
 Use --experimental-<name> to enable an Emela feature for this run.
 Exit 0: no blocking findings. Exit 1: blocking findings. Exit 2: inspection incomplete.
 Compiler errors are incomplete here. Ordinary compiler warnings do not fail this command.
@@ -109,34 +117,70 @@ struct Args {
     #[arg(long, value_name = "N")]
     limit: Option<NonZeroUsize>,
     /// Explain a single rule with its verified example and counterexample
-    #[arg(long,value_name="ID", conflicts_with_all=["list_rules","path","only","ignore","config","review","ai_review","deny_review","diff","complexity","limit"])]
+    #[arg(
+        long, value_name = "ID",
+        conflicts_with_all = [
+            "list_rules", "path", "only", "ignore", "config", "review", "ai_review",
+            "deny_review", "diff", "complexity", "limit"
+        ]
+    )]
     explain: Option<Rule>,
     /// Save counts of selected complete static findings before the display limit
-    #[arg(long,value_name="FILE", conflicts_with_all=["list_rules","explain","baseline","new_only"])]
+    #[arg(
+        long, value_name = "FILE",
+        conflicts_with_all = [
+            "list_rules", "explain", "baseline", "new_only"
+        ]
+    )]
     write_baseline: Option<PathBuf>,
     /// Compare with a saved static report and show added, existing and resolved counts
-    #[arg(long,value_name="FILE", conflicts_with_all=["list_rules","explain"])]
+    #[arg(long, value_name = "FILE", conflicts_with_all = ["list_rules", "explain"])]
     baseline: Option<PathBuf>,
     /// Only display and gate new findings (with --baseline or --diff)
-    #[arg(long,conflicts_with_all=["list_rules","explain"])]
+    #[arg(long, conflicts_with_all = ["list_rules", "explain"])]
     new_only: bool,
     /// Emit one SARIF 2.1.0 log
-    #[arg(long,conflicts_with_all=["json","list_rules","explain"])]
+    #[arg(long, conflicts_with_all = ["json", "list_rules", "explain"])]
     sarif: bool,
     /// Preview verified simplifications without writing files (implies --review)
-    #[arg(long,conflicts_with_all=["fix","write_baseline","baseline","new_only","diff","sarif","list_rules","explain"])]
+    #[arg(
+        long,
+        conflicts_with_all = [
+            "fix", "write_baseline", "baseline", "new_only", "diff", "sarif",
+            "list_rules", "explain"
+        ]
+    )]
     fix_dry_run: bool,
     /// Apply verified simplifications to project sources (implies --review)
-    #[arg(long,conflicts_with_all=["write_baseline","baseline","new_only","diff","sarif","list_rules","explain"])]
+    #[arg(
+        long,
+        conflicts_with_all = [
+            "write_baseline", "baseline", "new_only", "diff", "sarif", "list_rules",
+            "explain"
+        ]
+    )]
     fix: bool,
     /// Recheck local source, dependencies and policy on change. Stop with Ctrl-C
-    #[arg(long,conflicts_with_all=["diff","json","sarif","write_baseline","fix","fix_dry_run","list_rules","explain"])]
+    #[arg(
+        long,
+        conflicts_with_all = [
+            "diff", "json", "sarif", "write_baseline", "fix", "fix_dry_run", "list_rules",
+            "explain"
+        ]
+    )]
     watch: bool,
     /// Stream one complete JSON document per --watch inspection
     #[arg(long, requires = "watch")]
     json_lines: bool,
     /// Serve Emela lint diagnostics on standard input/output using LSP
-    #[arg(long,conflicts_with_all=["path","json","sarif","watch","json_lines","baseline","write_baseline","new_only","fix","fix_dry_run","list_rules","explain","limit","diff","complexity"])]
+    #[arg(
+        long,
+        conflicts_with_all = [
+            "path", "json", "sarif", "watch", "json_lines", "baseline", "write_baseline",
+            "new_only", "fix", "fix_dry_run", "list_rules", "explain", "limit", "diff",
+            "complexity"
+        ]
+    )]
     lsp: bool,
     /// Read explicit project policy from a TOML file
     #[arg(long, value_name = "FILE", conflicts_with = "list_rules")]

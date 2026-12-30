@@ -291,3 +291,47 @@ fn protocol_state_and_unsupported_requests() {
     );
     c.exit(1);
 }
+
+#[test]
+fn quick_fixes_match_the_diagnostic_and_respect_client_filtering() {
+    let tmp = tempfile::tempdir().unwrap();
+    let file = tmp.path().join("new_file.emel");
+    let uri = uri(&file);
+    let mut c = Client::spawn();
+    c.init(true);
+    let src = "# 中🙂\r\nfn more(n: Int) {\r\n  answer = n + 3\r\n  answer\r\n}\r\n\
+               fn same(v: Option[Int]) { v.map(|n| n) }\r\n";
+    c.open(&uri, src);
+    let ds = c.diagnostics(&uri, 1);
+    for (i, (code, replacement)) in [("EL207", "n + 3"), ("EL309", "v")].into_iter().enumerate() {
+        let d = ds
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|d| d["code"] == code)
+            .unwrap();
+        let mut query = json!({"textDocument":{"uri":uri},"range":d["range"],"context":{
+            "diagnostics":[d], "only":["refactor"]
+        }});
+        let id = 10 + i as u32 * 3;
+        let denied = c.request(id, "textDocument/codeAction", query.clone());
+        assert_eq!(denied["result"], json!([]));
+        query["context"]["only"] = json!(["quickfix"]);
+        let r = c.request(id + 1, "textDocument/codeAction", query.clone());
+        assert_eq!(r["result"].as_array().unwrap().len(), 1, "{r}");
+        let action = &r["result"][0];
+        assert_eq!(action["diagnostics"][0]["code"], code);
+        let edit = &action["edit"]["documentChanges"][0];
+        assert_eq!(edit["textDocument"]["uri"], json!(uri));
+        assert_eq!(edit["textDocument"]["version"], 1);
+        assert_eq!(edit["edits"][0]["newText"], replacement);
+        assert_eq!(edit["edits"][0]["range"]["start"], d["range"]["start"]);
+        query["context"]["diagnostics"][0]["source"] = json!("another-linter");
+        assert_eq!(
+            c.request(id + 2, "textDocument/codeAction", query)["result"],
+            json!([])
+        );
+    }
+    assert!(!file.exists());
+    c.finish();
+}

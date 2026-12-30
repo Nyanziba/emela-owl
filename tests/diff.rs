@@ -838,3 +838,32 @@ fn a_relaxed_saved_baseline_cannot_hide_its_own_change() {
     let unchanged = lint(root, &["--baseline", file, "--new-only"], 0);
     assert!(ids(&unchanged).is_empty());
 }
+
+#[test]
+fn the_full_catalogue_runs_with_a_local_history_and_complete_policy() {
+    let policy = concat!(
+        "allowed_paths = ['src/']\n",
+        include_str!("../cases/advanced/policy/emela-lint.toml")
+    );
+    let temp = repo(&[
+        (
+            "src/lib.emel",
+            "import Store\npub fn item(n: Int) { Store.read(n) + 1 }",
+        ),
+        ("src/store.emel", "pub fn read(n: Int) { n * 2 }"),
+        ("emela-lint.toml", policy),
+    ]);
+    let root = temp.path();
+    let config = root.join("emela-lint.toml");
+    let report = lint(root, &["--review", "--config", config.to_str().unwrap()], 0);
+    let active = report["active_rules"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|id| id.as_str().unwrap())
+        .collect::<BTreeSet<_>>();
+    assert_eq!(active.len(), 105);
+    assert!(report.get("unavailable_rules").is_none());
+    assert_eq!(ids(&report), ["EL651", "EL658"]);
+    assert_eq!(report["summary"]["blocking"], 0);
+}

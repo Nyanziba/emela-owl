@@ -346,3 +346,83 @@ fn checked() {
     assert_eq!(r["diagnostics"][0]["location"]["start"]["line"], 5);
     assert_eq!(r["diagnostics"][1]["location"]["start"]["line"], 13);
 }
+
+#[test]
+fn named_guards_and_short_circuit_paths_can_constrain_more_than_one_binding() {
+    let src = r#"
+fn guard(n: Int) {
+  bad = n == 0
+  if bad { 7 / n } else { 0 }
+}
+fn inverted(n: Int) {
+  ok = n != 0
+  if ok { 1 } else { 2 % n }
+}
+fn safe(n: Int) {
+  ok = n != 0
+  if ok { 9 / n } else { 1 }
+}
+fn restrictive(n: Int) {
+  too_low = n < 0
+  if too_low { if n >= 0 { n + 1 } else { n } } else { 1 }
+}
+fn all(n: Int) {
+  x = n < 0
+  y = n >= 0
+  x || y
+}
+fn nested(n: Int) {
+  if n >= 10 { if n > 0 && n >= 2 { n } else { 1 } } else { 2 }
+}
+fn and_test(n: Int, b: Bool) { (n == 0 && b) && 2 / n == 0 }
+fn or_test(n: Int, b: Bool) { if n != 0 || b { 0 } else { 2 / n } }
+fn error_path(n: Int, b: Bool) { if n == 0 && b { 5 / n } else { 3 } }
+fn no_error(n: Int, b: Bool) { if n == 0 || b { 0 } else { 2 / n } }
+fn choices(n: Int, b: Bool) { if n == 0 || b { 9 / n } else { 1 } }
+fn unknown(n: Int, b: Bool) { if n != 0 && b { 5 } else { 9 / n } }
+fn inverted_safe(n: Int, b: Bool) {
+  ok = n != 0 && b
+  if ok { 45 / n } else { 0 }
+}
+fn independent(n: Int, k: Int) {
+  is_zero = n == 0
+  if is_zero { 8 / k } else { 2 }
+}
+"#;
+    let r = stdin(src, &["--review"], 0);
+    assert_eq!(
+        ids(&r),
+        [
+            "EL615", "EL615", "EL613", "EL611", "EL611", "EL615", "EL615", "EL615"
+        ]
+    );
+    for d in r["diagnostics"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|d| d["id"] == "EL615")
+    {
+        assert_eq!(d["related"][0]["role"], "zero_path");
+    }
+}
+
+#[test]
+fn negation_of_signed_minimum_wraps_but_nearby_negations_are_valid() {
+    let src = r#"
+fn negate(n: Int) {
+  if n == -2147483647 - 1 { -n } else { n }
+}
+fn negate2() {
+  low = -2147483647 - 1
+  -low
+}
+fn normal(n: Int) {
+  if n == -2147483647 { -n } else { n * 2 }
+}
+fn unknown(n: Int) { -n }
+"#;
+    assert_eq!(
+        ids(&stdin(src, &["--only", "EL617"], 0)),
+        ["EL617", "EL617"]
+    );
+}
