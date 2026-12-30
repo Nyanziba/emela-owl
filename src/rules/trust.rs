@@ -55,7 +55,12 @@ pub(super) fn run(data: &mut Data<'_, '_>, fns: &[Function<'_>], report: &mut Re
                     if let Some(at) = first
                         && report.selected(EL601)
                     {
-                        for e in b.stmts.iter().filter_map(|s| discarded(ctx, ix, s)) {
+                        for e in b
+                            .stmts
+                            .iter()
+                            .filter_map(|s| discarded(ctx, ix, s))
+                            .flat_map(|e| discarded_calls(ctx, ix, e))
+                        {
                             if let Some(subject) = subject(data, e)
                                 && data.summarize(subject.def).is_some_and(|s| !s.checks)
                             {
@@ -190,6 +195,38 @@ pub(super) fn run(data: &mut Data<'_, '_>, fns: &[Function<'_>], report: &mut Re
     if data.limited > before && report.selected(EL606) {
         *report.skipped.entry(EL606).or_default() += data.limited - before;
     }
+}
+
+/// Follow a discarded expression back to its calls. A second use of a
+/// binding could verify the value. Don't cross it, a short circuit, or
+/// an operation that could itself check the result (e.g. division).
+fn discarded_calls(ctx: &Context<'_>, ix: &Index, root: ExprId) -> Vec<ExprId> {
+    let mut calls = Vec::new();
+    let mut pending = vec![root];
+    while let Some(e) = pending.pop() {
+        if ctx.callee(e).is_some() {
+            calls.push(e);
+            continue;
+        }
+        match ctx.kind(e) {
+            E::Path(Res::Local(v)) if ix.uses_of(*v) == [e] => {
+                pending.extend(ix.bindings.get(v).copied());
+            }
+            E::Binary {
+                op: BinaryOp::Add | BinaryOp::Sub | BinaryOp::Mul,
+                lhs,
+                rhs,
+            } if ctx.primitive_eq(e) && ctx.pure(e) => {
+                pending.extend([*rhs, *lhs]);
+            }
+            E::Unary { operand, .. } if ctx.primitive_eq(e) && ctx.pure(e) => {
+                pending.push(*operand);
+            }
+            E::Tuple(items) if ctx.pure(e) => pending.extend(items.iter().copied()),
+            _ => {}
+        }
+    }
+    calls
 }
 
 fn subject<'a, 's>(data: &Data<'a, 's>, call: ExprId) -> Option<&'a Function<'s>> {

@@ -69,6 +69,20 @@ impl Index {
         self.uses.get(&v).map_or(&[], Vec::as_slice)
     }
 
+    /// Keep the last named binding when its value is a call or a calculation.
+    /// A later read of that binding observes the same value, even when a
+    /// second invocation of the original call might return something else.
+    pub(super) fn alias(&self, ctx: &Context<'_>, id: ExprId) -> Option<LocalId> {
+        let mut v = ctx.local(id)?;
+        for _ in 0..64 {
+            let Some(next) = self.bindings.get(&v).and_then(|e| ctx.local(*e)) else {
+                return Some(v);
+            };
+            v = next;
+        }
+        None
+    }
+
     /// Resolve only simple immutable assignments. The cap also bounds work
     /// on very long chains and keeps incomplete compiler data conservative.
     pub fn origin(&self, ctx: &Context<'_>, mut e: ExprId) -> Option<ExprId> {

@@ -32,9 +32,14 @@ pub(super) fn run(data: &Data<'_, '_>, fns: &[Function<'_>], report: &mut Report
                 if v.name.starts_with('_') || v.name.is_empty() || !ix.uses_of(p.local).is_empty() {
                     continue;
                 }
-                report.push(EL622,||Finding::lint(EL622,ctx.place(v.span))
-                    .message(format!("The named parameter `{}` is not used, although other inputs contribute to this function.",v.name))
-                    .related("function",ctx.place(f.at)));
+                report.push(EL622, || {
+                    Finding::lint(EL622, ctx.place(v.span))
+                        .message(format!(
+                            "The named parameter `{}` is not used, although other inputs contribute to this function.",
+                            v.name
+                        ))
+                        .related("function", ctx.place(f.at))
+                });
             }
         }
         if report.selected(EL625) {
@@ -111,11 +116,16 @@ fn misplaced(
         {
             continue;
         }
-        report.push(EL621,||Finding::lint(EL621,ctx.place(ctx.expr_span(args[i])))
-            .message(format!("Position {} expects `{expected}` but receives `{}`. Both names are available here.",i+1,name(v)))
-            .related("parameter",ctx.place(ctx.hir.locals[p.local].span))
-            .related("other_argument",ctx.place(ctx.expr_span(args[j])))
-            .related("matching_input",ctx.place(ctx.hir.locals[alt.local].span)));
+        report.push(EL621, || {
+            Finding::lint(EL621, ctx.place(ctx.expr_span(args[i])))
+                .message(format!(
+                    "Position {} expects `{expected}` but receives `{}`. Both names are available here.",
+                    i + 1, name(v)
+                ))
+                .related("parameter", ctx.place(ctx.hir.locals[p.local].span))
+                .related("other_argument", ctx.place(ctx.expr_span(args[j])))
+                .related("matching_input", ctx.place(ctx.hir.locals[alt.local].span))
+        });
         break;
     }
 }

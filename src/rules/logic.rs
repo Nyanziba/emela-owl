@@ -101,8 +101,8 @@ pub(super) fn reversed(op: BinaryOp) -> BinaryOp {
         _ => op,
     }
 }
-fn atom(ctx: &Context<'_>, id: ExprId) -> Option<Fact> {
-    if let Some(v) = ctx.local(id)
+fn atom(ctx: &Context<'_>, ix: &Index, id: ExprId) -> Option<Fact> {
+    if let Some(v) = ix.alias(ctx, id)
         && ctx.types.exprs.get(id) == Some(&Ty::BOOL)
     {
         return Some(Fact {
@@ -114,12 +114,15 @@ fn atom(ctx: &Context<'_>, id: ExprId) -> Option<Fact> {
     let E::Binary { op, lhs, rhs } = *ctx.kind(id) else {
         return None;
     };
-    let (key, op, bound) = if ctx.local(lhs).is_some() {
-        (lhs, op, rhs)
-    } else {
-        (rhs, reversed(op), lhs)
-    };
-    let v = ctx.local(key)?;
+    let left = ix.origin(ctx, lhs)?;
+    let right = ix.origin(ctx, rhs)?;
+    let (key, op, bound) =
+        if ctx.local(lhs).is_some() && (ctx.local(rhs).is_none() || ctx.value(right).is_some()) {
+            (lhs, op, right)
+        } else {
+            (rhs, reversed(op), left)
+        };
+    let v = ix.alias(ctx, key)?;
     let (all, n) = if let Some(all) = bounds(ctx, key) {
         (all, checks::integer(ctx, bound)?)
     } else if ctx.types.exprs.get(key) == Some(&Ty::BOOL) {
@@ -145,27 +148,27 @@ fn atom(ctx: &Context<'_>, id: ExprId) -> Option<Fact> {
     }
     Some(Fact { v, all, values })
 }
-fn fact(ctx: &Context<'_>, id: ExprId, budget: &mut u16) -> Option<Fact> {
+fn fact(ctx: &Context<'_>, ix: &Index, id: ExprId, budget: &mut u16) -> Option<Fact> {
     *budget = budget.checked_sub(1)?;
     match *ctx.kind(id) {
         E::Unary {
             op: UnaryOp::Not,
             operand,
-        } => Some(fact(ctx, operand, budget)?.for_branch(false)),
+        } => Some(fact(ctx, ix, operand, budget)?.for_branch(false)),
         E::Binary {
             op: op @ (And | Or),
             lhs,
             rhs,
         } => {
-            let a = fact(ctx, lhs, budget)?.for_branch(op == And);
-            let b = fact(ctx, rhs, budget)?.for_branch(op == And);
+            let a = fact(ctx, ix, lhs, budget)?.for_branch(op == And);
+            let b = fact(ctx, ix, rhs, budget)?.for_branch(op == And);
             if a.v != b.v {
                 return None;
             }
             let values = a.values.inside(&b.values);
             Some(Fact { values, ..a }.for_branch(op == And))
         }
-        _ => atom(ctx, id),
+        _ => atom(ctx, ix, id),
     }
 }
 fn boolean(ctx: &Context<'_>, id: ExprId) -> Option<bool> {
@@ -187,7 +190,7 @@ impl Eval<'_, '_> {
     fn int(&self, id: ExprId, env: &Env, budget: &mut u16) -> Option<i128> {
         *budget = budget.checked_sub(1)?;
         let ctx = self.ctx;
-        if let Some(v) = ctx.local(id)
+        if let Some(v) = self.ix.alias(ctx, id)
             && let Some((values, _)) = env.get(&v)
             && let Some(n) = values.single()
         {
@@ -207,10 +210,10 @@ impl Eval<'_, '_> {
     fn truth(&self, id: ExprId, env: &Env, budget: &mut u16) -> Option<bool> {
         *budget = budget.checked_sub(1)?;
         let ctx = self.ctx;
-        if let Some(b) = boolean(ctx, id) {
+        if let Some(b) = self.ix.origin(ctx, id).and_then(|e| boolean(ctx, e)) {
             return Some(b);
         }
-        if let Some(f) = fact(ctx, id, &mut 64) {
+        if let Some(f) = fact(ctx, self.ix, id, &mut 64) {
             if let Some((known, _)) = env.get(&f.v) {
                 if known.inside(&f.values).none() {
                     return Some(false);
@@ -241,6 +244,13 @@ impl Eval<'_, '_> {
                 (Some(x), _) | (_, Some(x)) if x == (op == Or) => Some(x),
                 _ => None,
             };
+        }
+        if matches!(op, Eq | Ne | Le | Ge | Lt | Gt)
+            && ctx.primitive_eq(lhs)
+            && let Some(a) = self.ix.alias(ctx, lhs)
+            && self.ix.alias(ctx, rhs) == Some(a)
+        {
+            return Some(matches!(op, Eq | Le | Ge));
         }
         if matches!(op, Eq | Ne)
             && ctx.primitive_eq(lhs)
@@ -293,7 +303,7 @@ impl Eval<'_, '_> {
             if matches!(op, Div | Rem) && b == 0 {
                 report.push(EL615, || {
                     let mut finding = Finding::lint(EL615, ctx.place(ctx.expr_span(rhs)));
-                    if let Some(v) = ctx.local(rhs)
+                    if let Some(v) = self.ix.alias(ctx, rhs)
                         && let Some((_, test)) = env.get(&v)
                     {
                         finding = finding.related("zero_path", ctx.place(ctx.expr_span(*test)));
@@ -360,9 +370,9 @@ fn math(op: BinaryOp, a: i128, b: i128) -> Option<i128> {
     }
 }
 
-fn branch(ctx: &Context<'_>, env: &Env, cond: ExprId, yes: bool) -> Env {
+fn branch(ctx: &Context<'_>, ix: &Index, env: &Env, cond: ExprId, yes: bool) -> Env {
     let mut out = env.clone();
-    if let Some(f) = fact(ctx, cond, &mut 64).map(|f| f.for_branch(yes)) {
+    if let Some(f) = fact(ctx, ix, cond, &mut 64).map(|f| f.for_branch(yes)) {
         let values = env
             .get(&f.v)
             .map_or_else(|| f.values.clone(), |(known, _)| known.inside(&f.values));
@@ -440,6 +450,19 @@ pub(super) fn run(ctx: &Context<'_>, ix: &Index, fns: &[Function<'_>], report: &
                 continue;
             }
             eval.numeric(id, &env, report);
+            if !test
+                && owner.is_some_and(|f| !f.synthetic && ctx.sole_expr(f.body) == Some(id))
+                && matches!(
+                    ctx.kind(id),
+                    E::Binary {
+                        op: Eq | Ne | Lt | Le | Gt | Ge,
+                        ..
+                    }
+                )
+                && let Some(yes) = eval.truth(id, &env, &mut 96)
+            {
+                ctx.emit(report, if yes { EL611 } else { EL612 }, ctx.expr_span(id));
+            }
             if identity(ctx, id).is_some() {
                 ctx.emit(report, EL619, ctx.expr_span(id));
             }
@@ -452,7 +475,7 @@ pub(super) fn run(ctx: &Context<'_>, ix: &Index, fns: &[Function<'_>], report: &
                 && a.len() == f.item.sig.params.len()
                 && a.iter()
                     .zip(&f.item.sig.params)
-                    .all(|(&e, p)| ctx.local(e) == Some(p.local))
+                    .all(|(&e, p)| ix.alias(ctx, e) == Some(p.local))
                 && !f.item.sig.is_suspend
             {
                 report.push(EL618, || {
@@ -493,13 +516,38 @@ pub(super) fn run(ctx: &Context<'_>, ix: &Index, fns: &[Function<'_>], report: &
                 } => {
                     let known = eval.truth(cond, &env, &mut 96);
                     if known == Some(false)
-                        && let Some(f) = fact(ctx, cond, &mut 64)
+                        && let Some(f) = fact(ctx, ix, cond, &mut 64)
                         && let Some((_, earlier)) = env.get(&f.v)
                         && f.truth().is_none()
                     {
                         report.push(EL613, || {
                             Finding::lint(EL613, ctx.place(ctx.expr_span(cond)))
                                 .related("earlier_condition", ctx.place(ctx.expr_span(*earlier)))
+                        });
+                    } else if !test
+                        && let Some(yes) = known
+                        && owner.is_some_and(|f| !f.synthetic)
+                        && !matches!(ctx.kind(cond), E::Binary { op: And | Or, .. })
+                        && ctx.trees[&ctx.expr_span(id).module]
+                            .covering_element(ctx.expr_span(id).range)
+                            .kind()
+                            == emela_syntax::SyntaxKind::IF_EXPR
+                    {
+                        let rule = if yes { EL611 } else { EL612 };
+                        report.push(rule, || {
+                            let mut d = Finding::lint(rule, ctx.place(ctx.expr_span(cond)))
+                                .message(format!(
+                                    "This condition is always {yes} when execution reaches it."
+                                ));
+                            if let Some(f) = fact(ctx, ix, cond, &mut 64)
+                                && let Some((_, source)) = env.get(&f.v)
+                            {
+                                d = d.related(
+                                    "earlier_condition",
+                                    ctx.place(ctx.expr_span(*source)),
+                                );
+                            }
+                            d
                         });
                     }
                     for (child, yes) in [(Some(then_branch), true), (else_branch, false)] {
@@ -509,7 +557,7 @@ pub(super) fn run(ctx: &Context<'_>, ix: &Index, fns: &[Function<'_>], report: &
                                     unreachable_check(ctx, child, cond, report);
                                 }
                             } else {
-                                stack.push((child, branch(ctx, &env, cond, yes), false));
+                                stack.push((child, branch(ctx, ix, &env, cond, yes), false));
                             }
                         }
                     }
@@ -520,8 +568,8 @@ pub(super) fn run(ctx: &Context<'_>, ix: &Index, fns: &[Function<'_>], report: &
                     lhs,
                     rhs,
                 } => {
-                    let a = atom(ctx, lhs);
-                    let b = atom(ctx, rhs);
+                    let a = atom(ctx, ix, lhs);
+                    let b = atom(ctx, ix, rhs);
                     if a.is_some() && a == b {
                         report.push(EL614, || {
                             Finding::lint(EL614, ctx.place(ctx.expr_span(rhs)))
@@ -531,7 +579,7 @@ pub(super) fn run(ctx: &Context<'_>, ix: &Index, fns: &[Function<'_>], report: &
                         ctx.emit(report, if yes { EL611 } else { EL612 }, ctx.expr_span(id));
                     }
                     if eval.truth(lhs, &env, &mut 64) != Some(op == Or) {
-                        stack.push((rhs, branch(ctx, &env, lhs, op == And), nested));
+                        stack.push((rhs, branch(ctx, ix, &env, lhs, op == And), nested));
                     } else if test {
                         unreachable_check(ctx, rhs, lhs, report);
                     }
@@ -567,7 +615,7 @@ pub(super) fn run(ctx: &Context<'_>, ix: &Index, fns: &[Function<'_>], report: &
                             && (matches!(ctx.kind(exit), E::Fail(_))
                                 || ctx.panic.is_some() && ctx.callee(exit) == ctx.panic)
                         {
-                            path = branch(ctx, &path, cond, false);
+                            path = branch(ctx, ix, &path, cond, false);
                         }
                     }
                     for stmt in &block.stmts {
@@ -635,7 +683,7 @@ pub(super) fn possible_result(
             else {
                 return false;
             };
-            atom(ctx, cond).is_some() && eval.truth(cond, &env, &mut 64) == Some(false)
+            atom(ctx, ix, cond).is_some() && eval.truth(cond, &env, &mut 64) == Some(false)
         }) && eval.int(result, &env, &mut 64) == Some(n)
         {
             return true;

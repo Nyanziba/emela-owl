@@ -26,7 +26,7 @@ pub(super) fn run(data: &Data<'_, '_>, fns: &[Function<'_>], report: &mut Report
         releases(ctx, ix, report);
     }
     let mut discards = HashSet::new();
-    for (id, expr) in ctx.hir.exprs.iter() {
+    for (_, expr) in ctx.hir.exprs.iter() {
         if !ctx.trees.contains_key(&expr.span.module) {
             continue;
         }
@@ -61,7 +61,6 @@ pub(super) fn run(data: &Data<'_, '_>, fns: &[Function<'_>], report: &mut Report
                 }
             }
         }
-        let _ = id;
     }
     if report.selected(EL641) || report.selected(EL636) {
         for (id, e) in ctx.hir.exprs.iter() {
@@ -103,9 +102,17 @@ pub(super) fn run(data: &Data<'_, '_>, fns: &[Function<'_>], report: &mut Report
         if declared.items.is_empty() || actual.elems().len() != actual.tags().count() {
             continue;
         }
-        if ctx.hir.defs[f.def].is_pub && ctx.pure(f.body)
-            && declared.items.iter().all(|e|matches!(e.res,Res::Def(d) if ctx.hir.defs[d].kind==DefKind::Effect && !ctx.hir.is_host_effect(d))){
-            report.push(EL648,||Finding::lint(EL648,ctx.place(declared.span)).related("body",ctx.place(ctx.expr_span(f.body))));
+        if ctx.hir.defs[f.def].is_pub
+            && ctx.pure(f.body)
+            && declared.items.iter().all(|e| {
+                matches!(e.res, Res::Def(d)
+                    if ctx.hir.defs[d].kind == DefKind::Effect && !ctx.hir.is_host_effect(d))
+            })
+        {
+            report.push(EL648, || {
+                Finding::lint(EL648, ctx.place(declared.span))
+                    .related("body", ctx.place(ctx.expr_span(f.body)))
+            });
         }
         if !report.selected(EL645) {
             continue;
@@ -160,8 +167,10 @@ fn state(
     let op = |id, name| {
         let receiver = operation(ctx, id, "State", "State", name)?;
         match v {
-            Some(x)=> (ctx.local(receiver)==Some(x)).then_some(receiver),
-            None=>matches!(ctx.kind(receiver),E::Use{effect:Res::Def(d),..} if ctx.builtin(*d,&["Std","State"],"State")).then_some(receiver),
+            Some(x) => (ctx.local(receiver) == Some(x)).then_some(receiver),
+            None => matches!(ctx.kind(receiver), E::Use { effect: Res::Def(d), .. }
+                if ctx.builtin(*d, &["Std", "State"], "State"))
+            .then_some(receiver),
         }
     };
     if let Some(v) = v
@@ -397,10 +406,20 @@ fn releases(ctx: &Context<'_>, ix: &Index, report: &mut Report) {
             let Some(close) = cleanup_for(ctx, open) else {
                 continue;
             };
-            let references=ctx.walk(release,false).filter(|&e|matches!(ctx.kind(e),E::Field{base,name} if ctx.local(*base)==Some(this) && name.name==field.name)).count();
-            let calls=ctx.walk(release,false).filter(|&id|ctx.callee(id)==Some(close)
-                && ctx.args(id).is_some_and(|a|matches!(a.as_slice(),[v] if matches!(ctx.kind(*v),E::Field{base,name} if ctx.local(*base)==Some(this)&&name.name==field.name))))
-                .collect::<Vec<_>>();
+            let is_field = |e| {
+                matches!(ctx.kind(e), E::Field { base, name }
+                    if ctx.local(*base) == Some(this) && name.name == field.name)
+            };
+            let references = ctx.walk(release, false).filter(|&e| is_field(e)).count();
+            let calls: Vec<_> = ctx
+                .walk(release, false)
+                .filter(|&id| {
+                    ctx.callee(id) == Some(close)
+                        && ctx
+                            .args(id)
+                            .is_some_and(|args| matches!(args.as_slice(), [v] if is_field(*v)))
+                })
+                .collect();
             if calls.is_empty() || calls.len() != references {
                 continue;
             }

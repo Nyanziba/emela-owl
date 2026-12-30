@@ -32,9 +32,18 @@ fn nested_expressions_keep_source_positions() {
         " } else { 0 }".repeat(depth)
     );
     let report = stdin(&source, &["--review"], 1);
-    assert_eq!(ids(&report), ["EL407", "EL001"]);
+    let rules = ids(&report);
+    assert_eq!(rules.len(), depth + 1);
+    assert_eq!(rules[0], "EL407");
+    // Every inner "if b" is true given its parent. Each diagnostic
+    // must point at its own token, even in an extremely deep chain.
+    for (i, (offset, _)) in source.match_indices("if b").enumerate().skip(1) {
+        assert_eq!(rules[i], "EL611");
+        assert_eq!(location(&report, i)["start"]["byte"], offset + 3);
+    }
+    assert_eq!(rules[depth], "EL001");
     assert_eq!(
-        location(&report, 1)["start"]["byte"],
+        location(&report, depth)["start"]["byte"],
         source.find("todo()").unwrap()
     );
     assert_eq!(report["skipped"]["EL103"], 0);

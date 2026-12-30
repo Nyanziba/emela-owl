@@ -137,8 +137,13 @@ pub(super) fn run(ctx: &Context<'_>, fns: &[Function<'_>], report: &mut Report) 
                 .filter(|f| ctx.hir.defs[f.def].is_pub && !seen_from_other.contains(&f.def))
                 .collect();
             if exposed.len() > max {
-                report.push(EL654,||Finding::lint(EL654,ctx.place(exposed[max].at))
-                    .message(format!("{} public functions have no use outside this module in this application (limit {max}).",exposed.len())));
+                report.push(EL654, || {
+                    Finding::lint(EL654, ctx.place(exposed[max].at))
+                        .message(format!(
+                            "{} public functions have no use outside this module in this application (limit {max}).",
+                            exposed.len()
+                        ))
+                });
             }
         }
     }

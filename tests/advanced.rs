@@ -243,3 +243,106 @@ fn trimmed(s: String) {
 "#;
     assert_eq!(ids(&stdin(src, &["--review"], 0)), ["EL621"]);
 }
+
+#[test]
+fn known_conditions_include_scalar_bounds_but_exclude_float_identity() {
+    let src = r#"
+fn unused(n: Int) { if 1 > 2 { n } else { n + 1 } }
+fn disabled(n: Int) { if False { n } else { n + 2 } }
+fn forced(n: Int) { if True { n } else { n + 3 } }
+fn repeated(n: Int) { if n == n { n * 2 } else { n + 4 } }
+fn full(i: UInt) -> Bool { i >= 0 }
+fn never(i: UInt8) -> Bool { i > 255 }
+fn finite(x: Float) -> Bool { x == x }
+fn byte(i: UInt8) -> Bool { i >= 1 }
+fn same(x: Int, y: Int) -> Bool { x == y }
+"#;
+    assert_eq!(
+        ids(&stdin(src, &["--review"], 0)),
+        ["EL612", "EL612", "EL611", "EL611", "EL611", "EL612"]
+    );
+}
+
+#[test]
+fn ownership_of_values_is_stable_across_aliases_and_changes_on_arithmetic() {
+    let src = r#"
+fn alias(b: Bool) {
+  value = b
+  value || !b
+}
+fn zero(n: Int) {
+  d = n
+  if n == 0 { 5 / d } else { 7 }
+}
+fn inf(n: Int) -> Int {
+  k = n
+  if n > 0 { inf(k) } else { 0 }
+}
+fn earlier(n: Int) -> Int {
+  if n >= 10 { if n >= 0 { n } else { n + 1 } } else { 0 }
+}
+fn constant(n: Int) -> Int {
+  b = False
+  if b { 0 } else { n }
+}
+fn overflow(n: Int) -> Int {
+  if n == 2147483647 { n + 1 } else { n }
+}
+fn countdown(n: Int) -> Int {
+  k = n - 1
+  if n > 0 { countdown(k) } else { 0 }
+}
+fn offset(n: Int) {
+  d = n + 1
+  if n == 0 { 5 / d } else { 7 }
+}
+"#;
+    let r = stdin(src, &["--review"], 0);
+    assert_eq!(
+        ids(&r),
+        ["EL611", "EL615", "EL618", "EL611", "EL612", "EL617"]
+    );
+    assert_eq!(r["diagnostics"][1]["related"][0]["role"], "zero_path");
+    assert_eq!(
+        r["diagnostics"][3]["related"][0]["role"],
+        "earlier_condition"
+    );
+}
+
+#[test]
+fn discarded_aliases_and_derived_values_must_have_no_other_consumers() {
+    let src = r#"
+fn fee(n: Int) { n * 2 }
+@test
+fn detached() {
+  actual = fee(3)
+  copy = actual
+  _ = copy
+  expected = 6
+  assert expected == 6
+}
+@test
+fn indirect() {
+  actual = fee(4)
+  n = actual + 1
+  assert 5 + 3 == 8
+}
+@test
+fn observed() {
+  actual = fee(3)
+  copy = actual
+  _ = copy
+  assert actual == 6
+}
+@test
+fn checked() {
+  actual = fee(4)
+  amount = actual + 1
+  assert amount == 9
+}
+"#;
+    let r = stdin(src, &["--only", "EL601"], 0);
+    assert_eq!(ids(&r), ["EL601", "EL601"]);
+    assert_eq!(r["diagnostics"][0]["location"]["start"]["line"], 5);
+    assert_eq!(r["diagnostics"][1]["location"]["start"]["line"], 13);
+}

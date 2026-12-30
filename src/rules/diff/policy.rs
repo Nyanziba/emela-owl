@@ -162,9 +162,13 @@ fn suppression(git: &Revision, path: &Path, report: &mut Report) -> Result<(), S
                     .to_string_lossy()
                     .into_owned(),
             );
-            report.push(EL515,|| Finding::lint(EL515,at.clone())
-                .message(format!("The selected baseline now accepts {extra} additional occurrence(s) with --new-only."))
-                .related("baseline_suppressions",at));
+            report.push(EL515, || {
+                Finding::lint(EL515, at.clone())
+                    .message(format!(
+                        "The selected baseline now accepts {extra} additional occurrence(s) with --new-only."
+                    ))
+                    .related("baseline_suppressions", at)
+            });
         }
     }
     Ok(())

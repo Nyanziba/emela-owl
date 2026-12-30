@@ -197,9 +197,14 @@ impl<'a> Comparison<'a> {
             });
         }
         if !now.test && b.decisions > a.decisions && !self.changed.contains(name) {
-            report.push(EL512,||Finding::lint(EL512,now.at.clone())
-                .message(format!("Branches grew from {} to {} without a change in a test reaching this function.",a.decisions,b.decisions))
-                .related("baseline_definition",prev.at.clone()));
+            report.push(EL512, || {
+                Finding::lint(EL512, now.at.clone())
+                    .message(format!(
+                        "Branches grew from {} to {} without a change in a test reaching this function.",
+                        a.decisions, b.decisions
+                    ))
+                    .related("baseline_definition", prev.at.clone())
+            });
         }
         if prev.test && now.test && !prev.checks.is_empty() && now.checks.len() >= prev.checks.len()
         {

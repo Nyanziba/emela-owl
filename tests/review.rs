@@ -104,7 +104,8 @@ fn nested(b: Bool) {
     }
     let review = stdin(src, &["--complexity", "--review"], 0);
     assert_eq!(review["complexity"], report["complexity"]);
-    assert_eq!(ids(&review), ["EL407"]);
+    // Each inner guard repeats a boolean the outer branch established.
+    assert_eq!(ids(&review), ["EL407", "EL611", "EL611", "EL611", "EL611"]);
     assert_eq!(
         ids(&stdin(src, &["--only", "EL407", "--deny-review"], 1)),
         ["EL407"]
