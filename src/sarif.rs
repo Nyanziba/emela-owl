@@ -100,7 +100,7 @@ pub fn write(out: &mut impl Write, report: &Report) -> io::Result<()> {
         "$schema":"https://json.schemastore.org/sarif-2.1.0.json",
         "version":"2.1.0",
         "runs":[{
-            "tool":{"driver":{"name":"emela-lint","version":VERSION,"rules":rules.into_values().collect::<Vec<_>>()}},
+            "tool":{"driver":{"name":crate::report::REPORT_SOURCE,"fullName":"Emela Owl","informationUri":env!("CARGO_PKG_REPOSITORY"),"version":VERSION,"rules":rules.into_values().collect::<Vec<_>>()}},
             "columnKind":"unicodeCodePoints",
             "invocations":[{"executionSuccessful":report.complete,"exitCode":report.exit_code}],
             "properties":{"emelaRevision":EMELA_REVISION,"files":report.files,"compilerWarnings":report.compiler_warnings,

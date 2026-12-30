@@ -45,7 +45,7 @@ pub(super) fn attach(ctx: &Context<'_>, report: &mut Report) {
         })
     };
     for d in &mut report.diagnostics {
-        if d.source != "emela-lint" {
+        if d.source != crate::report::REPORT_SOURCE {
             continue;
         }
         let mut hash = Sha256::new();

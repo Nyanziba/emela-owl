@@ -164,7 +164,7 @@ impl Ledger {
 
     pub fn observe(&mut self, d: &Finding, hidden: Option<Via>) {
         let Ok(id) = d.id.parse::<Rule>() else { return };
-        if d.source != "emela-lint" || id.is_audit() || id == Rule::EL515 {
+        if d.source != crate::report::REPORT_SOURCE || id.is_audit() || id == Rule::EL515 {
             return;
         }
         let at = d.location.as_ref().map(|p| (p, false)).or_else(|| {
@@ -407,7 +407,7 @@ pub fn process(args: &Args, report: &mut Report) {
     }
     if args.audit_only() {
         report.diagnostics.retain(|d| {
-            d.source != "emela-lint"
+            d.source != crate::report::REPORT_SOURCE
                 || d.id
                     .parse::<Rule>()
                     .is_ok_and(|r| r.is_audit() || r == Rule::EL515)

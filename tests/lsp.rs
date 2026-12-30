@@ -37,7 +37,10 @@ impl Client {
         Self::with_flags(&[])
     }
     fn with_flags(flags: &[&str]) -> Self {
-        let mut child = cmd()
+        Self::with_command(cmd(), flags)
+    }
+    fn with_command(mut command: std::process::Command, flags: &[&str]) -> Self {
+        let mut child = command
             .args(["--lsp", "--review"])
             .args(flags)
             .stdin(Stdio::piped())
@@ -97,6 +100,9 @@ impl Client {
         res
     }
     fn init(&mut self, compiler: bool) {
+        self.init_as(compiler, "emela-owl");
+    }
+    fn init_as(&mut self, compiler: bool, source: &str) {
         let r=self.request(1,"initialize",json!({"processId":null,
             "initializationOptions":{"compilerDiagnostics":compiler},
             "capabilities":{"workspace":{"workspaceEdit":{"documentChanges":true}},
@@ -107,7 +113,7 @@ impl Client {
             r["result"]["capabilities"]["codeActionProvider"]["codeActionKinds"][0],
             "quickfix"
         );
-        assert_eq!(r["result"]["serverInfo"]["name"], "emela-lint");
+        assert_eq!(r["result"]["serverInfo"]["name"], source);
         self.notify("initialized", json!({}));
     }
     fn open(&mut self, uri: &Uri, text: &str) {
@@ -175,7 +181,7 @@ fn incremental_utf16_unsaved_changes_stale_versions_errors_and_clearing() {
     c.open(&uri, &format!("# 未保存\r\n{prefix}todo()) }}\r\n"));
     let d = c.diagnostics(&uri, 1);
     assert_eq!(d[0]["code"], "EL001");
-    assert_eq!(d[0]["source"], "emela-lint");
+    assert_eq!(d[0]["source"], "emela-owl");
     assert_eq!(d[0]["range"], range(1, start, start + 6));
     c.change(
         &uri,
@@ -372,4 +378,26 @@ fn official_warning_does_not_pause_even_when_duplicate_compiler_errors_are_hidde
     );
     assert_eq!(c.diagnostics(&uri, 2), json!([]));
     c.close(&uri);
+}
+
+#[test]
+fn legacy_editor_clients_keep_their_diagnostic_source_and_actions() {
+    let tmp = tempfile::tempdir().unwrap();
+    let path = tmp.path().join("existing.emel");
+    fs::write(&path, "fn ready(b: Bool) { b }").unwrap();
+    let uri = uri(&path);
+    let mut c = Client::with_command(legacy_cmd(), &[]);
+    c.init_as(true, "emela-lint");
+    c.open(&uri, "fn ready(b: Bool) { if b { True } else { False } }");
+    let d = c.diagnostics(&uri, 1);
+    assert_eq!(d[0]["source"], "emela-lint");
+    let response = c.request(
+        2,
+        "textDocument/codeAction",
+        json!({
+            "textDocument":{"uri":uri},"range":d[0]["range"],"context":{"diagnostics":d}
+        }),
+    );
+    assert!(response["result"][0]["edit"].is_object(), "{response}");
+    c.finish();
 }

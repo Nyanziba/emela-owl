@@ -69,7 +69,7 @@ fn diagnostic(d: &Finding, range: Range) -> Value {
     let source = if d.source == "emela" {
         "emela"
     } else {
-        "emela-lint"
+        crate::cli_name()
     };
     json!({"range":range,"severity":severity,"code":d.id,"source":source,
         "message":format!("{}\n{}",d.message,d.hint)})
@@ -77,7 +77,7 @@ fn diagnostic(d: &Finding, range: Range) -> Value {
 
 fn incomplete(text: impl AsRef<str>) -> Value {
     json!({"range":Range::default(),"severity":3,"code":"LINT_INCOMPLETE",
-        "source":"emela-lint","message":text.as_ref()})
+        "source":crate::cli_name(),"message":text.as_ref()})
 }
 
 pub(super) fn check(

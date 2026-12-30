@@ -14,11 +14,13 @@ pub fn check(path: &Path, original: &[u8]) -> io::Result<fs::Permissions> {
         ));
     }
     #[cfg(unix)]
-    {
-        use std::os::unix::fs::MetadataExt;
-        if meta.nlink() != 1 {
-            return Err(io::Error::other("will not overwrite a hard link"));
-        }
+    let links = std::os::unix::fs::MetadataExt::nlink(&meta);
+    // Windows provides link counts for an open file, not for path metadata.
+    #[cfg(windows)]
+    let links = winapi_util::file::information(fs::File::open(path)?)?.number_of_links();
+    #[cfg(any(unix, windows))]
+    if links != 1 {
+        return Err(io::Error::other("will not overwrite a hard link"));
     }
     if fs::read(path)? != original {
         return Err(io::Error::other("file changed during inspection"));

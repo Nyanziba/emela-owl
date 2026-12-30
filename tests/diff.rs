@@ -707,6 +707,28 @@ fn scope_checks_untracked_files_both_ends_of_moves_and_crlf_without_filters() {
     assert_eq!(snapshots(root), before);
 }
 #[test]
+fn owl_and_legacy_policies_are_both_audited_but_not_implicitly_applied() {
+    let t = repo(&[
+        ("src/lib.emel", "fn a() { 1 }"),
+        ("emela-owl.toml", "max_module_functions=1"),
+        ("emela-lint.toml", "max_module_functions=2"),
+    ]);
+    let root = t.path();
+    let new = root.join("emela-owl.toml");
+    fs::write(&new, "max_module_functions=5").unwrap();
+    fs::remove_file(root.join("emela-lint.toml")).unwrap();
+    let both = lint(root, &["--only", "EL515"], 0);
+    assert_eq!(ids(&both), ["EL515", "EL515"]);
+    let selected = lint(
+        root,
+        &["--only", "EL515", "--config", new.to_str().unwrap()],
+        0,
+    );
+    assert_eq!(ids(&selected), ["EL515"]);
+    assert_eq!(location(&selected, 0)["path"], "emela-owl.toml");
+}
+
+#[test]
 fn removal_of_policy_is_detected_without_executing_the_previous_settings() {
     let t = repo(&[
         ("src/lib.emel", "fn a() { 1 }"),

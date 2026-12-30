@@ -174,7 +174,7 @@ fn invalid_input_and_conflicting_modes_cannot_write() {
 
 #[cfg(unix)]
 #[test]
-fn symlinks_hard_links_and_linked_directories_are_not_edit_targets() {
+fn symlinks_and_linked_directories_are_not_edit_targets() {
     use std::os::unix::fs::symlink;
     let temp = project(&[("src/lib.emel", BEFORE)]);
     let root = temp.path();
@@ -185,11 +185,21 @@ fn symlinks_hard_links_and_linked_directories_are_not_edit_targets() {
         let r = path(&root.join(path_name), &["--fix"], 2);
         assert!(ids(&r).contains(&"FIX001"));
     }
-    fs::hard_link(&file, root.join("hard.emel")).unwrap();
+    assert_eq!(fs::read_to_string(&file).unwrap(), BEFORE);
+    assert!(root.join("linked.emel").is_symlink());
+}
+
+#[cfg(any(unix, windows))]
+#[test]
+fn hard_links_are_not_edit_targets() {
+    let temp = project(&[("src/lib.emel", BEFORE)]);
+    let file = temp.path().join("src/lib.emel");
+    let alias = temp.path().join("hard.emel");
+    fs::hard_link(&file, &alias).unwrap();
     let r = path(&file, &["--fix"], 2);
     assert!(ids(&r).contains(&"FIX001"));
     assert_eq!(fs::read_to_string(&file).unwrap(), BEFORE);
-    assert!(root.join("linked.emel").is_symlink());
+    assert_eq!(fs::read_to_string(&alias).unwrap(), BEFORE);
 }
 
 #[test]

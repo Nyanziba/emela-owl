@@ -70,7 +70,7 @@ pub(super) fn actions(
             .diagnostics
             .iter()
             .filter(|d| {
-                d.source.as_deref() == Some("emela-lint")
+                d.source.as_deref() == Some(crate::cli_name())
                     && d.range.start == span.start
                     && matches!(&d.code,Some(lsp_types::NumberOrString::String(s)) if s==desc.id)
             })

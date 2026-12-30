@@ -97,7 +97,8 @@ fn selected(report: &Report, id: Rule) -> bool {
 }
 fn key(d: &Finding) -> Option<(Rule, String)> {
     let rule = d.id.parse::<Rule>().ok()?;
-    (d.source == "emela-lint" && rule.can_baseline()).then_some((rule, d.fingerprint.clone()?))
+    (d.source == crate::report::REPORT_SOURCE && rule.can_baseline())
+        .then_some((rule, d.fingerprint.clone()?))
 }
 
 pub fn counts(report: &Report) -> Counts {

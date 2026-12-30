@@ -91,32 +91,37 @@ pub(crate) fn compare(git: &Revision, before: &Report, report: &mut Report) {
                 "Compare valid saved baselines from the same frontend.",
             ));
         }
-        let path = report
-            .inputs
-            .config_path
-            .as_deref()
-            .map(|p| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_owned()))
-            .unwrap_or_else(|| report.inputs.base.join("emela-lint.toml"));
-        if !git.contains(&path) {
-            report.active_rules.remove(&EL515);
-            report
-                .unavailable_rules
-                .insert(EL515, "configuration is outside the Git repository".into());
-            if report.inputs.explicitly_selected {
+        // An explicit --config still selects exactly one file. Otherwise
+        // check both conventional names, including deletions at either path.
+        let paths = if let Some(path) = &report.inputs.config_path {
+            vec![path.canonicalize().unwrap_or_else(|_| path.to_owned())]
+        } else {
+            ["emela-owl.toml", "emela-lint.toml"]
+                .map(|file| report.inputs.base.join(file))
+                .into()
+        };
+        for path in paths {
+            if !git.contains(&path) {
+                report.active_rules.remove(&EL515);
+                report
+                    .unavailable_rules
+                    .insert(EL515, "configuration is outside the Git repository".into());
+                if report.inputs.explicitly_selected {
+                    report.fail(Finding::error(
+                        "GIT003",
+                        "Cannot compare settings outside this repository.",
+                        "Specify a tracked configuration file.",
+                    ));
+                }
+                return;
+            }
+            if let Err(e) = settings(git, &path, report) {
                 report.fail(Finding::error(
                     "GIT003",
-                    "Cannot compare settings outside this repository.",
-                    "Specify a tracked configuration file.",
+                    e,
+                    "Check the current and previous lint configurations.",
                 ));
             }
-            return;
-        }
-        if let Err(e) = settings(git, &path, report) {
-            report.fail(Finding::error(
-                "GIT003",
-                e,
-                "Check the current and previous lint configurations.",
-            ));
         }
     }
 }

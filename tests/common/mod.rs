@@ -6,7 +6,15 @@ use std::process::{Command, Output, Stdio};
 use tempfile::TempDir;
 
 pub fn cmd() -> Command {
-    let mut cmd = Command::new(env!("CARGO_BIN_EXE_emela-lint"));
+    executable(env!("CARGO_BIN_EXE_emela-owl"))
+}
+
+pub fn legacy_cmd() -> Command {
+    executable(env!("CARGO_BIN_EXE_emela-lint"))
+}
+
+fn executable(path: &str) -> Command {
+    let mut cmd = Command::new(path);
     cmd.env_remove("EMELA_LIB_DIR")
         .env_remove("EMELA_POMEPRIVATE");
     cmd

@@ -54,7 +54,7 @@ impl Session {
                 }
                 Response::new_ok(
                     id,
-                    json!({"capabilities":caps,"serverInfo":{"name":"emela-lint","version":crate::long_version()}}),
+                    json!({"capabilities":caps,"serverInfo":{"name":crate::cli_name(),"version":crate::long_version()}}),
                 )
             }
             "initialize" => Response::new_err(id, -32600, "Server already initialized".into()),

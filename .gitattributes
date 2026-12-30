@@ -1,0 +1,3 @@
+# Keep embedded examples, source offsets and the release scripts identical
+# when Git for Windows has core.autocrlf enabled.
+* text=auto eol=lf

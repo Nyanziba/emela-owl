@@ -11,6 +11,10 @@ use crate::rule::{Level, Rule};
 use crate::{Args, EMELA_REVISION, SCHEMA, VERSION};
 use std::path::PathBuf;
 
+// JSON schema 3 and existing CI consumers identify the tool by this value.
+// It is independent of the executable name and the LSP display source.
+pub(crate) const REPORT_SOURCE: &str = "emela-lint";
+
 #[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize)]
 pub struct Position {
     pub line: u32,
@@ -106,7 +110,7 @@ impl Finding {
         let d = rule.describe();
         Self {
             id: d.id,
-            source: "emela-lint",
+            source: REPORT_SOURCE,
             level: d.level,
             blocking: d.level == Level::Warning,
             message: d.message.to_owned(),
