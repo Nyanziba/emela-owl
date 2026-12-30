@@ -1,0 +1,39 @@
+error Missing
+error Invalid
+
+fn sample(n: Int) -> Int fails Missing | Invalid {
+  if n == 0 { fail Missing }
+  if n < 0 { fail Invalid }
+  n
+}
+
+fn read(n: Int) -> Int fails Invalid {
+  sample(n) escape { Missing -> 0 } # keep EL301
+}
+
+effect Meter { fn inspect() -> Int }
+
+fn double(n: Int) -> Int uses { Meter } { # keep EL302
+  meter <- Meter
+  meter.inspect() * n
+}
+
+handler Scoped(n: Int): Meter {
+  init(n: Int) { Self(n:) }
+  release { () }
+  fn inspect() { self.n }
+}
+
+fn cost(n: Int) -> Int {
+  with meter = Scoped(n) { n * 3 } # keep EL303
+}
+
+fn pair[A, B](a: A, b: B) -> (A, B) { (a, b) } # keep EL307
+
+fn usage() { (pair(1, 2), pair("x", "z"), pair(1, "word")) }
+
+fn render[A: Show](item: A) -> String { "#{item}" } # keep EL308
+
+fn scaled(v: Option[Int]) -> Option[Int] {
+  v.map(|n| n * 2) # keep EL309
+}

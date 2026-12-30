@@ -1,0 +1,26 @@
+import Std.State.{State}
+import Std.Task.{Tasks}
+
+fn original(n: Int) -> Int {
+  with state = State(n) { state.get() } # expect EL304
+}
+
+fn increment(n: Int) -> Int {
+  with state = State(n) { # keep EL304
+    state.set(n + 1)
+    state.get()
+  }
+}
+
+fn fire(n: Int) -> () {
+  with work = Tasks() {
+    _ = work.start(|| n + 1) # expect EL305
+  }
+}
+
+fn join(n: Int) -> Int {
+  with work = Tasks() {
+    task = work.start(|| n * 2) # keep EL305
+    task.join()
+  }
+}

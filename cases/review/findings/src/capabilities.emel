@@ -1,0 +1,34 @@
+error Missing
+error Invalid
+
+fn sample(n: Int) -> Int fails Missing | Invalid {
+  if n == 0 { fail Missing }
+  if n < 0 { fail Invalid }
+  n
+}
+
+fn read(n: Int) -> Int {
+  sample(n) escape { _ -> 0 } # expect EL301
+}
+
+effect Meter { fn inspect() -> Int }
+
+fn double(n: Int) -> Int uses { Meter } { n * 2 } # expect EL302
+
+handler Quiet: Meter {
+  fn inspect() { 2 }
+}
+
+fn cost(n: Int) -> Int {
+  with meter = Quiet { n * 3 } # expect EL303
+}
+
+fn pair[A, B](a: A, b: B) -> (A, B) { (a, b) } # expect EL307
+
+fn usage() { (pair(1, 2), pair("x", "z")) }
+
+fn same[A: Show](item: A) -> A { item } # expect EL308
+
+fn redundant(v: Option[Int]) -> Option[Int] {
+  v.map(|n| n) # expect EL309
+}

@@ -1,0 +1,67 @@
+fn increment(n: Int) { n + 1 }
+
+@test
+fn checks_itself() {
+  actual = increment(2)
+  assert actual == increment(2) # expect EL211
+}
+
+@test
+fn first_example() {
+  a = increment(2)
+  assert a == 3
+}
+
+@test
+fn same_example() { # expect EL212
+  result = increment(2)
+  assert result == 3
+}
+
+error OutOfRange
+
+fn valid(n: Int) -> Int fails OutOfRange { # expect EL213
+  if n < 0 { fail OutOfRange }
+  n * 2
+}
+
+@test
+fn positive_values() {
+  assert valid(1) == 2
+  assert valid(4) == 8
+}
+
+fn fee(n: Int) -> Int {
+  if n >= 10 { n - 1 } else { n } # expect EL214
+}
+
+@test
+fn misses_ten() {
+  assert fee(9) == 9
+  assert fee(11) == 10
+}
+
+fn is_valid(n: Int) { n > 0 }
+
+fn verify(n: Int) { assert n > 1 }
+
+fn check(n: Int) { verify(n + 1) }
+
+@test
+fn conditional() {
+  if is_valid(3) { check(3) } # expect EL215
+}
+
+fn agrees(n: Int) -> Bool { increment(n) == n + 1 }
+
+@test
+fn result_discarded() {
+  _ = agrees(2) # expect EL216
+}
+
+@test
+fn copy() {
+  observed = increment(20)
+  expected = observed
+  assert observed == expected # expect EL217
+}

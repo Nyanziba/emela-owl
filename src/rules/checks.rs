@@ -105,7 +105,7 @@ fn placeholder_panic(ctx: &Context<'_>, id: ExprId) -> bool {
         ))
 }
 
-fn integer(ctx: &Context<'_>, id: ExprId) -> Option<i128> {
+pub(super) fn integer(ctx: &Context<'_>, id: ExprId) -> Option<i128> {
     match ctx.kind(id) {
         ExprKind::Lit(Literal::Int(text)) => int_literal_value(text),
         ExprKind::Unary {
@@ -279,7 +279,7 @@ fn inert_test(ctx: &Context<'_>, body: ExprId) -> bool {
     true
 }
 
-fn fallible(ctx: &Context<'_>, id: ExprId) -> bool {
+pub(super) fn fallible(ctx: &Context<'_>, id: ExprId) -> bool {
     ctx.types.errors.get(id).is_some_and(|e| !e.is_empty())
 }
 

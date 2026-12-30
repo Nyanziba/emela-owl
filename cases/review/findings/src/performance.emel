@@ -1,0 +1,53 @@
+import Std.Array
+
+fn table(xs: List[Int]) {
+  xs.map(|x| {
+    levels = Array.from_list([2, 3, 5]) # expect EL401
+    x + Array.size(levels)
+  })
+}
+
+fn twice(xs: List[Int]) {
+  a = List.length(xs)
+  b = List.length(xs) # expect EL402
+  a + b
+}
+
+fn sizes(xs: List[Int], other: List[Int]) {
+  xs.map(|n| {
+    total = List.length(other) # expect EL403
+    total * n
+  })
+}
+
+fn copy(xs: List[Int]) -> List[Int] {
+  Array.to_list(Array.from_list(xs)) # expect EL404
+}
+
+fn concatenate(parts: List[String]) -> String {
+  parts.fold("", |acc, part| String.append(acc, part)) # expect EL405
+}
+
+fn matrix(xs: List[Int]) {
+  xs.map(|x| xs.map(|y| x * y)) # expect EL406
+}
+
+fn complicated(n: Int) -> Int { # expect EL407
+  if n < 20 {
+    if n < 15 {
+      if n < 10 {
+        if n < 5 {
+          if n < 0 { -1 } else { 0 }
+        } else {
+          1
+        }
+      } else {
+        2
+      }
+    } else {
+      3
+    }
+  } else {
+    4
+  }
+}

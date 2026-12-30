@@ -10,7 +10,7 @@ use serde::Serialize;
 use crate::rule::{Level, Rule};
 use crate::{Args, EMELA_REVISION, SCHEMA, VERSION};
 
-#[derive(Debug, Eq, PartialEq, Ord, PartialOrd, Serialize)]
+#[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Serialize)]
 pub struct Position {
     line: u32,
     column: usize,
@@ -29,7 +29,7 @@ impl Position {
     }
 }
 
-#[derive(Debug, Eq, PartialEq, Ord, PartialOrd, Serialize)]
+#[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Serialize)]
 pub struct Place {
     pub path: String,
     pub start: Option<Position>,
@@ -52,7 +52,7 @@ impl Place {
         }
     }
 
-    fn at_path(path: String) -> Self {
+    pub fn at_path(path: String) -> Self {
         Self {
             path,
             start: None,
@@ -111,6 +111,14 @@ impl Finding {
             message: None,
         });
         self
+    }
+
+    pub fn removed(rule: Rule, old: &Place, present: bool) -> Self {
+        let mut finding = Self::lint(rule, Place::at_path(old.path.clone()));
+        if !present {
+            finding.location = None;
+        }
+        finding.related("baseline_definition", old.clone())
     }
 
     pub fn message(mut self, message: String) -> Self {
@@ -173,6 +181,21 @@ impl Finding {
     }
 }
 
+#[derive(Serialize)]
+pub struct Baseline {
+    pub reference: String,
+    pub commit: String,
+    pub external_dependencies: bool,
+}
+
+#[derive(Serialize)]
+pub struct Complexity {
+    pub location: Place,
+    pub name: String,
+    pub decisions: usize,
+    pub max_nesting: usize,
+}
+
 #[derive(Default, Serialize)]
 struct Summary {
     total: usize,
@@ -194,20 +217,31 @@ pub struct Report {
     active_rules: BTreeSet<Rule>,
     pub ignored: BTreeMap<Rule, usize>,
     pub skipped: BTreeMap<Rule, usize>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub baseline: Option<Baseline>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub complexity: Option<Vec<Complexity>>,
     summary: Summary,
     diagnostics: Vec<Finding>,
     #[serde(skip)]
     deny_review: bool,
+    #[serde(skip)]
+    pub reference: Option<String>,
+    #[serde(skip)]
+    note_no_diff: bool,
 }
 
 impl Report {
     pub fn new(args: &Args) -> Self {
+        let review = args.review || args.ai_review || args.deny_review;
         let active_rules = Rule::ALL
             .iter()
             .copied()
             .filter(|r| {
-                if args.only.is_empty() {
-                    r.describe().level == Level::Warning || args.review || args.deny_review
+                if r.requires_diff() && args.diff.is_none() {
+                    false
+                } else if args.only.is_empty() {
+                    r.describe().level == Level::Warning || review || r.requires_diff()
                 } else {
                     args.only.contains(r)
                 }
@@ -224,6 +258,10 @@ impl Report {
             active_rules,
             ignored: args.ignore.iter().map(|r| (*r, 0)).collect(),
             skipped: BTreeMap::new(),
+            reference: args.diff.clone(),
+            baseline: None,
+            complexity: args.complexity.then(Vec::new),
+            note_no_diff: args.diff.is_none() && review && args.only.is_empty(),
             summary: Summary::default(),
             diagnostics: Vec::new(),
             deny_review: args.deny_review,
@@ -232,6 +270,25 @@ impl Report {
 
     pub fn selected(&self, rule: Rule) -> bool {
         self.active_rules.contains(&rule)
+    }
+
+    pub fn any(&self, lo: Rule, hi: Rule) -> bool {
+        self.active_rules.range(lo..=hi).next().is_some()
+    }
+
+    pub fn baseline_errors(&mut self, other: Report) {
+        for mut d in other.diagnostics {
+            d.message = format!("Baseline: {}", d.message);
+            if let Some(at) = d.location.take() {
+                d = d.related("baseline_error", at);
+            }
+            for label in &mut d.related {
+                if label.role == "compiler_label" {
+                    label.role = "baseline_compiler_label";
+                }
+            }
+            self.fail(d);
+        }
     }
 
     pub fn push(&mut self, rule: Rule, make: impl FnOnce() -> Finding) {
@@ -253,6 +310,9 @@ impl Report {
     }
 
     pub fn finish(&mut self, limit: Option<usize>) {
+        if let Some(rows) = &mut self.complexity {
+            rows.sort_by(|a, b| a.location.cmp(&b.location));
+        }
         self.diagnostics.sort_by(|a, b| {
             (&a.location, a.id, &a.related, &a.message).cmp(&(
                 &b.location,
@@ -281,6 +341,37 @@ impl Report {
         if json {
             serde_json::to_writer(&mut *out, self)?;
             return writeln!(out);
+        }
+        if let Some(base) = &self.baseline {
+            writeln!(
+                out,
+                "Baseline {} at merge base {}",
+                safe(&base.reference),
+                base.commit
+            )?;
+            if base.external_dependencies {
+                writeln!(
+                    out,
+                    "External dependencies use the local cache or local replacements."
+                )?;
+            }
+        } else if self.note_no_diff {
+            writeln!(
+                out,
+                "Git comparison not run. Use --diff <REF> to include changes."
+            )?;
+        }
+        if let Some(rows) = &self.complexity {
+            for row in rows {
+                writeln!(
+                    out,
+                    "{}: {} — decisions {}, max nesting {}",
+                    row.location.text(),
+                    safe(&row.name),
+                    row.decisions,
+                    row.max_nesting
+                )?;
+            }
         }
         for d in &self.diagnostics {
             if let Some(at) = &d.location {

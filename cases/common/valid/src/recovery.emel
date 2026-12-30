@@ -29,6 +29,10 @@ fn selected_error(id: Int) {
 fn missing_and_valid_values() {
   assert default_for_missing(0) == 4
   assert default_for_missing(2) == 6
+  assert (default_for_missing(-1) escape {
+    Negative(value:) -> -value
+  })
+    == 1
   assert recover_missing(Some(8)) == Some(9)
   assert recover_missing(None) == None
   assert (lookup(-2) escape {

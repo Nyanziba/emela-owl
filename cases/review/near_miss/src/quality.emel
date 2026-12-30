@@ -1,0 +1,49 @@
+fn charge(quantity: Int) -> Int { quantity * 20 } # keep EL201
+
+fn label(code: Int) -> String { # keep EL202
+  code match {
+    200 -> "Success"
+    201 -> "Created"
+    _   -> "Other"
+  }
+}
+
+@test
+fn known_codes() {
+  assert label(200) == "Success"
+  assert label(201) == "Created"
+}
+
+fn next_or_zero(n: Int) -> Int { # keep EL203
+  if n < 0 { 0 } else { n + 1 }
+}
+
+fn calculate(n: Int) -> Int {
+  a = n * 5
+  b = a + 12
+  c = b * 2
+  c - 4
+}
+
+fn expanded(k: Int) -> Int {
+  width = k * 5 # keep EL204
+  margin = width + 13
+  total = margin * 2
+  total - 4
+}
+
+pub fn total_cost(n: Int) -> Int { base_cost(n) } # keep EL205
+
+pub fn base_cost(n: Int) -> Int { calculate(n) }
+
+fn second[A](a: A, b: A) -> A { b } # keep EL206
+
+fn amounts() { (second(5, 8), second("tea", "coffee")) }
+
+fn average(a: Int, b: Int) -> Int {
+  result: Int = (a + b) / 2 # keep EL207
+  result
+}
+
+## Always returns False.
+fn available() -> Bool { False } # keep EL208

@@ -10,7 +10,8 @@ use emela_pome::fetch::{
     transport::{Response, Transport},
 };
 
-use crate::report::{Finding, Report};
+use crate::git::Revision;
+use crate::report::{Baseline, Finding, Report};
 use crate::rules;
 
 struct Offline;
@@ -32,13 +33,79 @@ pub fn inspect(path: &Path, experimental: Vec<String>, report: &mut Report) {
             return;
         }
         let memory = MemoryFiles::new([("/stdin.emel", src)]);
-        check(&memory, Path::new("/stdin.emel"), experimental, report);
+        check(
+            &memory,
+            Path::new("/stdin.emel"),
+            experimental,
+            report,
+            false,
+        );
     } else {
-        check(&OsFs, path, experimental, report);
+        let Some((input, current)) = check(&OsFs, path, experimental.clone(), report, false) else {
+            return;
+        };
+        let Some(reference) = report.reference.clone() else {
+            return;
+        };
+        let git = match Revision::open(&input.base, &reference) {
+            Ok(git) => git,
+            Err(e) => {
+                report.fail(Finding::error(
+                    "GIT001",
+                    format!("Baseline: {e}"),
+                    "Provide a locally available Git commit and its common history with HEAD.",
+                ));
+                return;
+            }
+        };
+        report.baseline = Some(Baseline {
+            reference,
+            commit: git.commit.clone(),
+            external_dependencies: false,
+        });
+        if !input.single_file && !git.is_file(&input.base.join("Pome.toml")) {
+            report.fail(Finding::error(
+                "GIT002",
+                "Baseline: no Pome.toml at the project root.",
+                "Compare against a commit containing the same Pome project.",
+            ));
+            return;
+        }
+        let mut historical = Report::new(&crate::Args::default());
+        let target = if input.single_file {
+            input.entry.as_deref().unwrap_or(&input.base)
+        } else {
+            &input.base
+        };
+        let result = check(&git, target, experimental, &mut historical, true);
+        if let Some(b) = &mut report.baseline {
+            b.external_dependencies = git.external.get();
+        }
+        match result {
+            Some((old_input, old))
+                if old_input.single_file == input.single_file && old_input.base == input.base =>
+            {
+                rules::diff::compare(old, current, report)
+            }
+            Some(_) => report.fail(Finding::error(
+                "GIT002",
+                "Baseline: project boundaries changed.",
+                "Compare the same standalone file or Pome on both sides.",
+            )),
+            None => report.baseline_errors(historical),
+        }
     }
 }
 
-fn check(fs: &dyn FileSystem, path: &Path, experimental: Vec<String>, report: &mut Report) {
+// A snapshot owns only the cross-revision information. Neither compiler
+// instance nor any of its arena IDs survives between the two checks.
+fn check(
+    fs: &dyn FileSystem,
+    path: &Path,
+    experimental: Vec<String>,
+    report: &mut Report,
+    historical: bool,
+) -> Option<(Input, rules::diff::Snapshot)> {
     #[cfg(feature = "emela-0-29")]
     let resolved = Input::resolve(fs, path).map(|mut input| {
         input.experimental = experimental;
@@ -50,7 +117,7 @@ fn check(fs: &dyn FileSystem, path: &Path, experimental: Vec<String>, report: &m
         Ok(input) => input.with_tests(fs),
         Err(d) => {
             report.fail(Finding::compiler(&SourceDb::new(), &d));
-            return;
+            return None;
         }
     };
     if !input.single_file {
@@ -65,7 +132,7 @@ fn check(fs: &dyn FileSystem, path: &Path, experimental: Vec<String>, report: &m
                 "Cannot determine the Pome cache directory.",
                 "Set EMELA_POME_CACHE.",
             ));
-            return;
+            return None;
         };
         let config = Config {
             sources: vec![],
@@ -82,14 +149,14 @@ fn check(fs: &dyn FileSystem, path: &Path, experimental: Vec<String>, report: &m
                     let mut sources = SourceDb::new();
                     sources.set_base(input.base.clone());
                     report.fail(Finding::compiler(&sources, &d));
-                    return;
+                    return None;
                 }
                 report.fail(Finding::error(
                     "CLI003",
                     e.to_string(),
                     "Check Pome.toml and Pome.lock. Prepare dependencies with emela pome install before offline inspection.",
                 ));
-                return;
+                return None;
             }
         };
     }
@@ -106,7 +173,7 @@ fn check(fs: &dyn FileSystem, path: &Path, experimental: Vec<String>, report: &m
                 for d in errors {
                     report.fail(Finding::compiler(&sources, &d));
                 }
-                return;
+                return None;
             }
         };
         Typecheck::default().with_library(&library)
@@ -128,7 +195,7 @@ fn check(fs: &dyn FileSystem, path: &Path, experimental: Vec<String>, report: &m
         }
     }
     if analysis.has_errors() {
-        return;
+        return None;
     }
     if report.files == 0 {
         report.fail(Finding::error(
@@ -136,7 +203,7 @@ fn check(fs: &dyn FileSystem, path: &Path, experimental: Vec<String>, report: &m
             "No project modules to inspect.",
             "Check the Pome source and test roots, file names, and enabled features.",
         ));
-        return;
+        return None;
     }
     let Some(program) = program else {
         report.fail(Finding::error(
@@ -144,7 +211,8 @@ fn check(fs: &dyn FileSystem, path: &Path, experimental: Vec<String>, report: &m
             "The compiler did not produce a checked program.",
             "Check the project with the matching Emela compiler.",
         ));
-        return;
+        return None;
     };
-    rules::inspect(&analysis, &program, &frontend, report);
+    let snapshot = rules::inspect(&analysis, &program, &frontend, report, historical)?;
+    Some((input, snapshot))
 }

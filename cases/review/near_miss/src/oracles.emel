@@ -1,0 +1,68 @@
+fn increment(n: Int) { n + 1 }
+
+@test
+fn compares_different_inputs() {
+  actual = increment(2)
+  assert actual != increment(1) # keep EL211
+}
+
+@test
+fn first_example() {
+  a = increment(2)
+  assert a == 3
+}
+
+@test
+fn second_example() { # keep EL212
+  result = increment(3)
+  assert result == 4
+}
+
+error OutOfRange
+
+fn valid(n: Int) -> Int fails OutOfRange { # keep EL213
+  if n < 0 { fail OutOfRange }
+  n * 2
+}
+
+@test
+fn positive_and_negative_values() {
+  assert valid(0) == 0
+  assert valid(1) == 2
+  assert valid(4) == 8
+  assert (valid(-1) escape { OutOfRange -> 0 }) == 0
+}
+
+fn fee(n: Int) -> Int {
+  if n >= 10 { n - 1 } else { n } # keep EL214
+}
+
+@test
+fn checks_boundary() {
+  assert fee(9) == 9
+  assert fee(10) == 9
+  assert fee(11) == 10
+}
+
+fn is_valid(n: Int) { n > 0 }
+
+fn verify(n: Int) { assert n > 1 }
+
+fn check(n: Int) { verify(n + 1) }
+
+@test
+fn both_paths() {
+  if is_valid(3) { check(3) } else { assert False } # keep EL215
+}
+
+@test
+fn calls_transitive_helper() {
+  check(7) # keep EL216
+}
+
+@test
+fn independent() {
+  observed = increment(20)
+  expected = 21
+  assert observed == expected # keep EL217
+}

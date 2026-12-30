@@ -16,6 +16,7 @@ extern crate emela_syntax_029 as emela_syntax;
 extern crate emela_types_029 as emela_types;
 
 mod frontend;
+mod git;
 mod report;
 mod rule;
 mod rules;
@@ -54,6 +55,7 @@ fn long_version() -> &'static str {
     about,
     after_help = "Examples:
   emela-lint --review --json .
+  emela-lint --review --diff main --complexity .
   emela-lint --only EL103,EL104 --deny-review src/lib.emel
   emela-lint --json - < snippet.emel
 
@@ -68,9 +70,18 @@ struct Args {
     /// Emit one machine-readable document
     #[arg(long)]
     json: bool,
-    /// Include optional findings without making them blocking
+    /// Include all available optional findings without making them blocking
     #[arg(long)]
     review: bool,
+    /// Same checks as --review. No AI service or network is used
+    #[arg(long)]
+    ai_review: bool,
+    /// Compare project sources to the common ancestor of HEAD and this local Git ref
+    #[arg(long, value_name = "REF")]
+    diff: Option<String>,
+    /// Also show decision complexity and nesting for each function
+    #[arg(long)]
+    complexity: bool,
     /// Include optional findings and make the selected ones blocking
     #[arg(long)]
     deny_review: bool,
@@ -91,7 +102,7 @@ struct Args {
     /// Show the rule catalogue without loading a project
     #[arg(
         long,
-        conflicts_with_all = ["path", "review", "deny_review", "only", "ignore", "limit"]
+        conflicts_with_all = ["path", "review", "ai_review", "deny_review", "only", "ignore", "limit", "diff", "complexity"]
     )]
     list_rules: bool,
 }
@@ -109,7 +120,9 @@ fn catalogue(out: &mut impl Write, json: bool) -> io::Result<()> {
         writeln!(out)
     } else {
         for r in rules {
-            let group = if r.level == Level::Review {
+            let group = if r.requires_diff {
+                "diff"
+            } else if r.level == Level::Review {
                 "review"
             } else {
                 "default"
@@ -172,13 +185,25 @@ fn invoke(out: &mut impl Write) -> io::Result<u8> {
         return Ok(0);
     }
     let mut report = Report::new(&args);
-    frontend::inspect(
-        args.path
-            .as_deref()
-            .unwrap_or_else(|| std::path::Path::new(".")),
-        experimental,
-        &mut report,
-    );
+    let path = args
+        .path
+        .as_deref()
+        .unwrap_or_else(|| std::path::Path::new("."));
+    if args.diff.is_none() && args.only.iter().any(|r| r.requires_diff()) {
+        report.fail(Finding::error(
+            "CLI001",
+            "Selected comparison rules require --diff <REF>.",
+            "Provide the local branch or commit to compare against.",
+        ));
+    } else if args.diff.is_some() && path == std::path::Path::new("-") {
+        report.fail(Finding::error(
+            "CLI001",
+            "Git comparison cannot use stdin.",
+            "Specify the project or an Emela file in its working tree.",
+        ));
+    } else {
+        frontend::inspect(path, experimental, &mut report);
+    }
     report.finish(args.limit.map(NonZeroUsize::get));
     report.write(out, args.json)?;
     Ok(report.exit_code)

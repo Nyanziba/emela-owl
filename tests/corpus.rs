@@ -200,6 +200,7 @@ fn catalogue() -> BTreeSet<String> {
         .as_array()
         .unwrap()
         .iter()
+        .filter(|r| r["requires_diff"] != true)
         .map(|r| r["id"].as_str().unwrap().to_owned())
         .collect()
 }
@@ -214,7 +215,17 @@ fn every_rule_has_a_close_counterexample() {
         report["skipped"]["EL103"], 0,
         "counterexamples must be compared"
     );
-    let cases = markers(&root, "# keep ");
+    let mut cases = markers(&root, "# keep ");
+    let near = self::cases().join("review/near_miss");
+    let report = path(&near, &["--deny-review"], 0);
+    assert!(ids(&report).is_empty(), "{report}");
+    assert_eq!(report["files"], sources(&near).len());
+    cases.extend(markers(&near, "# keep "));
+    // The version-specific projects contain paired positive and negative examples.
+    cases.extend(markers(
+        &self::cases().join("review").join(VERSION_CASES),
+        "# keep ",
+    ));
     let rules = cases.iter().map(|(_, _, id)| id.clone()).collect();
     assert_eq!(catalogue(), rules);
     println!(
@@ -227,9 +238,13 @@ fn every_rule_has_a_close_counterexample() {
 #[test]
 fn detects_only_marked_findings_including_version_specific_syntax() {
     let mut covered = BTreeSet::new();
-    for root in roots("findings") {
+    for root in roots("findings").chain([
+        cases().join("review/findings"),
+        cases().join("review").join(VERSION_CASES),
+    ]) {
         let expected = markers(&root, "# expect ");
-        let report = path(&root, &["--review"], 1);
+        let blocking = expected.iter().any(|(_, _, id)| id.starts_with("EL0"));
+        let report = path(&root, &["--review"], i32::from(blocking));
         assert_eq!(report["files"], sources(&root).len());
         if root == cases().join("common/findings") {
             assert_eq!(

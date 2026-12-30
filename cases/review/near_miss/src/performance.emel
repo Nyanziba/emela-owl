@@ -1,0 +1,46 @@
+import Std.Array
+
+fn table(xs: List[Int]) {
+  xs.map(|x| {
+    levels = Array.from_list([x, 3, 5]) # keep EL401
+    x + Array.size(levels)
+  })
+}
+
+fn twice(xs: List[Int], ys: List[Int]) {
+  a = List.length(xs)
+  b = List.length(ys) # keep EL402
+  a + b
+}
+
+fn sizes(xs: List[List[Int]]) {
+  xs.map(|row| List.length(row)) # keep EL403
+}
+
+fn copy(xs: List[Int]) -> List[Int] {
+  Array.to_list(Array.from_list(xs).map(|x| x + 1)) # keep EL404
+}
+
+fn decorate(parts: List[String]) -> List[String] {
+  parts.map(|part| String.append(">", part)) # keep EL405
+}
+
+fn matrix(xs: List[Int], ys: List[Int]) {
+  xs.map(|x| ys.map(|y| x * y)) # keep EL406
+}
+
+fn chained(n: Int) -> Int { # keep EL407
+  if n < 0 {
+    -1
+  } else if n < 5 {
+    0
+  } else if n < 10 {
+    1
+  } else if n < 15 {
+    2
+  } else if n < 20 {
+    3
+  } else {
+    4
+  }
+}

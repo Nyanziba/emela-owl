@@ -1,6 +1,6 @@
 [package]
 name = "emela-lint"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 description = "Static checks for unfinished Emela code, misleading tests and duplicated work"
 publish = false

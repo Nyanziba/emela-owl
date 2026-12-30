@@ -1,12 +1,12 @@
 # Emela の検査用コード集
 
-全 12 ルールで「指摘する例」と「よく似ていても指摘しない例」を比較できます。58 ファイルのうち、13 ファイルは構文の見本、12 ファイルは指摘と誤検知の検証用、33 ファイルはコンパイラが拒否する入力です。`.emel` と `.emelx` を数えています。
+全50ルールで「指摘する例」と「よく似ていても指摘しない例」を比較できます。74ファイルのうち、13ファイルは構文の見本、28ファイルは指摘と誤検知の検証用、33ファイルはコンパイラが拒否する入力です。`.emel` と `.emelx` を数えています。
 
 構文から探す場合は **[0.29.3 の索引](v029/SYNTAX.md)** または **[0.30.0-dev の索引](next/SYNTAX.md)** を開いてください。各 `SyntaxKind` から実際のコード行へ移動できます。
 
 ## 最初に試す
 
-展開した `cases` の親ディレクトリで実行します。検査用コードだけの ZIP を使う場合は、`LINT` に手元の emela-lint 0.2.0 のパスを設定してください。`--review` は要確認を表示し、既定の警告だけで終了値を決めます。`--deny-review` は要確認でも失敗します。
+展開した `cases` の親ディレクトリで実行します。検査用コードだけの ZIP を使う場合は、`LINT` に手元の emela-lint 0.3.0 のパスを設定してください。`--review` は要確認を表示し、既定の警告だけで終了値を決めます。`--deny-review` は要確認でも失敗します。
 
 ```sh
 LINT=./dist/emela-lint-0.29
@@ -27,7 +27,52 @@ LINT=./dist/emela-lint-0.29
 
 `common/findings` の 23 個のテストは、両版の `emela test` で全て通ります。[検証を返すだけの例](common/findings/test/incomplete.emel#L45)では `|| assert False` を呼んでいません。[実行する例](common/near_miss/src/assertions.emel#L52)では `verify()` が検証を実行します。この違いは EL105 で確認できます。
 
-## 指摘と反例を見比べる
+## 新しい検査を試す
+
+```sh
+"$LINT" --review cases/review/findings
+"$LINT" --deny-review cases/review/near_miss
+"$LINT" --review --complexity --json cases/review/v029
+```
+
+順に、要確認28件、指摘なし、要確認3件と関数ごとの計測値が返ります。すべて終了値0です。1つ目の `--review` を `--deny-review` に替えると同じ28件で終了値1になります。開発版のバイナリでは3行目に `cases/review/next` を指定します。
+
+| 主な内容 | 指摘する例 | 指摘しない例 |
+|---|---|---|
+| 仮実装、再実装、転送、汎用化 | [8件](review/findings/src/quality.emel) | [8件](review/near_miss/src/quality.emel) |
+| 期待値と検証経路 | [7件](review/findings/src/oracles.emel) | [7件](review/near_miss/src/oracles.emel) |
+| Effect、Handler、型、Option | [6件](review/findings/src/capabilities.emel) | [6件](review/near_miss/src/capabilities.emel) |
+| 性能と複雑度 | [7件](review/findings/src/performance.emel) | [7件](review/near_miss/src/performance.emel) |
+
+各版の専用例では、同じファイルに `# expect` と `# keep` を並べています。
+
+| 主な内容 | 0.29.3 | 0.30.0-dev |
+|---|---|---|
+| State、Task | [State.run、Task.Group](review/v029/src/lib.emel) | [State、Tasks](review/next/src/lib.emel) |
+| 外部リソースの解放 | [0.29.3 の例](review/v029/src/resource.emel) | [開発版の例](review/next/src/resource.emel) |
+
+共通の検査例では `emela test` が9件とも成功しても、同じ実装を期待値の計算に使うテストや、結果を捨てるヘルパーなどが残ります。
+
+## Git の検査を試す
+
+[比較元](review/diff/base/src/lib.emel)を一時ディレクトリにコミットし、先に[検証を保った変更](review/diff/kept/src/lib.emel)、次に[確認が必要な変更](review/diff/changed/src/lib.emel)と[未追跡の関数](review/diff/changed/src/unused.emel)を重ねます。既存のリポジトリの履歴は変更しません。
+
+```sh
+work=$(mktemp -d)
+git init -q "$work"
+cp cases/review/diff/base/Pome.toml "$work/"
+cp -R cases/review/diff/base/src "$work/"
+git -C "$work" add Pome.toml src
+git -C "$work" -c user.name=Example -c user.email=test@example.invalid -c commit.gpgSign=false commit -qm base
+cp cases/review/diff/kept/src/lib.emel "$work/src/"
+"$LINT" --deny-review --diff HEAD "$work"
+cp cases/review/diff/changed/src/*.emel "$work/src/"
+"$LINT" --review --diff HEAD "$work"
+```
+
+最初の検査は0件です。次の検査では EL501〜EL507 が1件ずつ表示されます。たとえば `increment(9)` の期待値が10から11に変わり、実装側も変更されています。EL504 の位置は現在の期待値、`baseline_expectation` は以前の期待値、`changed_implementation` は現在の関数の宣言です。`--json` でも同じ情報を取得できます。
+
+## 既存の指摘と反例を見比べる
 
 同じ ID の二つのリンクを開くと、判定が変わる箇所を確認できます。件数は `common` 内の指定数です。同じ行に同じ ID が 2 つあれば 2 件です。
 
@@ -74,8 +119,8 @@ LINT=./dist/emela-lint-0.29
 ソース一式のルートで次のコマンドを実行します。テストは CLI の JSON と終了値を読み、実際の構文木を走査します。
 
 ```sh
-cargo test --release --locked --test corpus --test variants -- --nocapture
-cargo test --release --locked --no-default-features --features emela-0-29 --test corpus --test variants -- --nocapture
+cargo test --release --locked --test corpus --test variants --test review --test diff -- --nocapture
+cargo test --release --locked --no-default-features --features emela-0-29 --test corpus --test variants --test review --test diff -- --nocapture
 ```
 
 - `valid` には型検査が通る例を置きます。通常の構文はこのグループと `legacy.emel` から数えます。索引の行番号が動いた場合は、上記コマンドの前に `EMELA_LINT_UPDATE_INDEX=1` を付けて各版の索引を更新し、差分を確認します。

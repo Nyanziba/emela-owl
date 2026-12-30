@@ -1,0 +1,39 @@
+## Added a type annotation and documentation.
+pub fn increment(n: Int) -> Int { n + 1 }
+
+pub fn scale(n: Int) -> Int { n * 3 } # keep EL507
+
+error Negative
+
+fn validate(n: Int) -> Int fails Negative {
+  if n < 0 { fail Negative }
+  n
+}
+
+pub fn safe(n: Int) -> Int {
+  validate(n) escape { Negative -> 1 } # keep EL503
+}
+
+pub fn bucket(n: Int) -> Int { # keep EL506
+  if n < 0 { -1 } else if n < 2 { 1 } else { 0 }
+}
+
+@test
+fn range_check() {
+  assert increment(4) == 5 # keep EL501
+}
+
+@test
+fn expectation() {
+  assert increment(24) == 25 # keep EL504
+}
+
+@test
+fn coverage() { # keep EL502
+  assert safe(30) == 30
+  verify_second()
+}
+
+fn verify_second() { # keep EL505
+  assert safe(40) == 40
+}

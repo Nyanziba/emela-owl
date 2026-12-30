@@ -80,3 +80,21 @@ fn shape(node: &SyntaxNode) -> impl Iterator<Item = (bool, SyntaxKind, Option<St
         _ => None,
     })
 }
+pub(super) fn syntax_key(node: &SyntaxNode) -> String {
+    use std::fmt::Write;
+    let mut key = String::new();
+    for (enter, kind, token) in shape(node) {
+        // Frame each token to distinguish both arbitrary text and newlines
+        // that split statements. Trivia and continued lines are not syntax.
+        let text = token.as_deref().unwrap_or_default();
+        let _ = write!(
+            key,
+            "{}{}.{}:{}",
+            if enter { '+' } else { '-' },
+            kind as u16,
+            text.len(),
+            text
+        );
+    }
+    key
+}

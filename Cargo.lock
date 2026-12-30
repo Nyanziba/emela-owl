@@ -457,7 +457,7 @@ dependencies = [
 
 [[package]]
 name = "emela-lint"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "clap",
  "emela-driver 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc)",

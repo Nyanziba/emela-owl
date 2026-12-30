@@ -1,0 +1,51 @@
+fn charge(quantity: Int) -> Int { 20 } # expect EL201
+
+fn square(n: Int) -> Int { # expect EL202
+  n match {
+    3 -> 9
+    4 -> 16
+    _ -> panic("unexpected input")
+  }
+}
+
+@test
+fn examples() {
+  assert square(3) == 9
+  assert square(4) == 16
+}
+
+fn magnitude(n: Int) -> Int { # expect EL203
+  if n < 0 { -n } else { n }
+}
+
+fn calculate(n: Int) -> Int {
+  a = n * 5
+  b = a + 12
+  c = b * 2
+  d = c - 4
+  d + 1
+}
+
+fn expanded(k: Int) -> Int {
+  width = k * 5 # expect EL204
+  margin = width + 12
+  total = margin * 2
+  net = total - 4
+  net + 2
+}
+
+fn total_cost(n: Int) -> Int { base_cost(n) } # expect EL205
+
+fn base_cost(n: Int) -> Int { calculate(n) }
+
+fn second[A](a: A, b: A) -> A { b } # expect EL206
+
+fn amounts() { second(5, 8) + second(1, 3) }
+
+fn average(a: Int, b: Int) -> Int {
+  result = (a + b) / 2 # expect EL207
+  result
+}
+
+## Always returns True.
+fn available() -> Bool { False } # expect EL208

@@ -1,7 +1,7 @@
 fn text(s: String) -> String { s }
 
 fn fragment(children: List[fn() -> String]) -> String {
-  List.fold(children, from: "", f: |acc, child| "#{acc}#{child()}")
+  String.concat(children.map(|child| child()))
 }
 
 fn card(title: fn() -> String, children: List[fn() -> String]) -> String {

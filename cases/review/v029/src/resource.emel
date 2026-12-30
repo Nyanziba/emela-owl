@@ -1,0 +1,21 @@
+effect Meter { fn inspect() -> Int }
+
+@external
+type Handle
+
+@external(js, "open")
+fn open(n: Int) -> Handle uses {}
+
+@external(js, "close")
+fn close(h: Handle) -> () uses {}
+
+handler Session(h: Handle): Meter { # expect EL306
+  init(n: Int) { Self(open(n)) }
+  fn inspect() { 3 }
+}
+
+handler ScopedSession(h: Handle): Meter { # keep EL306
+  init(n: Int) { Self(open(n)) }
+  release { close(self.h) }
+  fn inspect() { 3 }
+}

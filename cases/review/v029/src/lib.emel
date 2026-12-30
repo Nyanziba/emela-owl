@@ -1,0 +1,30 @@
+import Std.State.{State}
+import Std.Task.{Task}
+
+fn original(n: Int) {
+  State.run(n, || { # expect EL304
+    state <- State[Int]
+    state.get()
+  })
+}
+
+fn increment(n: Int) {
+  State.run(n, || { # keep EL304
+    state <- State[Int]
+    state.set(n + 1)
+    state.get()
+  })
+}
+
+fn fire(n: Int) -> () {
+  with work = Task.Group() {
+    _ = work.start(|| n + 1) # expect EL305
+  }
+}
+
+fn join(n: Int) -> Int {
+  with work = Task.Group() {
+    task = work.start(|| n * 2) # keep EL305
+    task.join()
+  }
+}

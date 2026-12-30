@@ -33,6 +33,7 @@ fn ratio() -> Float {
 @test
 fn changes_only_the_input() {
   assert bounded(-1, 2)
+  assert bounded(0, 2)
   assert !bounded(4, 3)
   assert apply(value: 9, f: |x: Int| x + 1) == 10
   assert normalize(4) == 8

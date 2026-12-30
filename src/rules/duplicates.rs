@@ -5,15 +5,16 @@ use std::collections::HashMap;
 use std::hash::Hash;
 
 use emela_resolve::hir::{
-    Arg, BinaryOp, DefId, ExprId, ExprKind, Literal, LocalId, LocalKind, PatId, PatKind, Res, Span,
-    Stmt, StrPart, UnaryOp,
+    Arg, BinaryOp, DefId, ExprId, ExprKind, Item, Literal, LocalId, LocalKind, PatId, PatKind, Res,
+    Span, Stmt, StrPart, UnaryOp,
 };
+use emela_syntax::ast::AstNode;
 use emela_types::{ParamKind, Row, Ty, TyParam};
 
 use super::Context;
 use super::functions::Function;
 use crate::report::{Finding, Report};
-use crate::rule::Rule::EL103;
+use crate::rule::Rule::{EL103, EL203, EL204, EL212};
 
 const MIN_WORK: usize = 3;
 
@@ -73,16 +74,113 @@ enum Part<'a> {
 
 pub(super) fn run(ctx: &Context<'_>, functions: &[Function<'_>], report: &mut Report) {
     let mut first = HashMap::<Key<'_>, (Span, DefId)>::new();
+    let mut tests = HashMap::new();
+    let mut exact_tests = HashMap::new();
+    let mut fragments = HashMap::new();
+    let mut library = HashMap::new();
+    if report.selected(EL203) {
+        for m in ctx.hir.modules.values().filter(|m| m.is_core) {
+            for &def in &m.items {
+                let Some(Item::Fn(item)) = ctx.hir.item(def) else {
+                    continue;
+                };
+                let data = &ctx.hir.defs[def];
+                if !data.is_pub || item.is_external || item.is_intrinsic {
+                    continue;
+                }
+                let (Some(at), Some(body), Some(sig)) =
+                    (data.span, item.body, ctx.types.sigs.get(def))
+                else {
+                    continue;
+                };
+                let f = Function {
+                    def,
+                    at,
+                    item,
+                    body,
+                    signature: &sig.scheme,
+                    synthetic: false,
+                    ordinary: true,
+                    decl: None,
+                };
+                if let Some((key, work)) = normalize(ctx, &f)
+                    && (work >= 2
+                        || (work >= 1
+                            && matches!(data.name.as_str(), "is_empty" | "is_some" | "is_none")))
+                {
+                    library.entry(key).or_insert_with(|| {
+                        (format!("{}.{}", m.name.segments().join("."), data.name), at)
+                    });
+                }
+            }
+        }
+    }
     let mut skipped = 0;
     for f in functions {
+        let test = ctx.tests.contains(&f.def) && report.selected(EL212);
+        if !(test || f.ordinary) {
+            continue;
+        }
         let Some((key, work)) = normalize(ctx, f) else {
-            skipped += 1;
+            if test {
+                // With/handler scopes and other unsupported lowering are only
+                // comparable as exact syntax in the same module. This retains
+                // the provider, literal arguments, and statement boundaries.
+                if let Some(body) = f.decl.as_ref().and_then(|d| d.body())
+                    && ctx
+                        .walk(f.body, false)
+                        .any(|e| matches!(ctx.kind(e), ExprKind::Assert(_) | ExprKind::Call { .. }))
+                {
+                    let key = (f.at.module, super::branches::syntax_key(body.syntax()));
+                    let at = *exact_tests.entry(key).or_insert(f.at);
+                    if at != f.at {
+                        report.push(EL212, || {
+                            Finding::lint(EL212, ctx.place(f.at))
+                                .related("earlier_test", ctx.place(at))
+                        });
+                    }
+                } else {
+                    *report.skipped.entry(EL212).or_default() += 1;
+                }
+            } else {
+                skipped += 1;
+            }
             continue;
         };
+        if test {
+            if key
+                .body
+                .iter()
+                .any(|p| matches!(p, Part::Assert | Part::Call(_)))
+            {
+                let &mut at = tests.entry(key).or_insert(f.at);
+                if at != f.at {
+                    report.push(EL212, || {
+                        Finding::lint(EL212, ctx.place(f.at)).related("earlier_test", ctx.place(at))
+                    });
+                }
+            }
+            continue;
+        }
+        if let Some((name, at)) = library.get(&key) {
+            report.push(EL203, || {
+                Finding::lint(EL203, ctx.place(f.at))
+                    .message(format!(
+                        "This implementation matches `{name}` in the Emela libraries."
+                    ))
+                    .related("library_definition", ctx.place(*at))
+            });
+        }
         if work < MIN_WORK {
             continue;
         }
         let (span, previous) = *first.entry(key).or_insert((f.at, f.def));
+        if report.selected(EL204)
+            && (previous == f.def || !report.selected(EL103))
+            && !ctx.analysis.modules.is_test(f.at.module)
+        {
+            partial(ctx, f, &mut fragments, report);
+        }
         if previous == f.def {
             continue;
         }
@@ -106,7 +204,97 @@ pub(super) fn run(ctx: &Context<'_>, functions: &[Function<'_>], report: &mut Re
             }
         });
     }
-    report.skipped.insert(EL103, skipped);
+    if report.selected(EL103) {
+        report.skipped.insert(EL103, skipped);
+    }
+    if report.selected(EL204) && skipped > 0 {
+        report.skipped.insert(EL204, skipped);
+    }
+}
+
+/// Compare fixed-size windows instead of comparing every pair of functions.
+/// Only straight-line bindings participate. Consecutive matches against the
+/// same source in the same order are emitted as one range.
+fn partial<'a>(
+    ctx: &'a Context<'a>,
+    f: &Function<'a>,
+    first: &mut HashMap<Vec<Part<'a>>, (DefId, usize, Span)>,
+    report: &mut Report,
+) {
+    let ExprKind::Block(b) = ctx.kind(f.body) else {
+        return;
+    };
+    let mut runs: Vec<(usize, DefId, usize, Span, Span)> = Vec::new();
+    for (offset, window) in b.stmts.windows(3).enumerate() {
+        let Some((key, span)) = fragment(ctx, window) else {
+            continue;
+        };
+        let (def, start, other) = *first.entry(key).or_insert((f.def, offset, span));
+        if def == f.def {
+            continue;
+        }
+        if let Some((last, old, prior, at, base)) = runs.last_mut()
+            && *last + 1 == offset
+            && *old == def
+            && *prior + 1 == start
+        {
+            *last = offset;
+            *prior = start;
+            at.range = at.range.cover(span.range);
+            base.range = base.range.cover(other.range);
+        } else {
+            runs.push((offset, def, start, span, other));
+        }
+    }
+    for (_, _, _, at, base) in runs {
+        report.push(EL204, || {
+            Finding::lint(EL204, ctx.place(at)).related("matching_statements", ctx.place(base))
+        });
+    }
+}
+
+fn fragment<'a>(ctx: &'a Context<'a>, window: &'a [Stmt]) -> Option<(Vec<Part<'a>>, Span)> {
+    let mut encoder = Encoder {
+        ctx,
+        slots: HashMap::new(),
+        body: Vec::new(),
+        work: 0,
+    };
+    let mut span: Option<Span> = None;
+    let mut external = false;
+    for s in window {
+        let Stmt::Let { pat, value, .. } = s else {
+            return None;
+        };
+        let PatKind::Bind(_) = ctx.hir.pats[*pat].kind else {
+            return None;
+        };
+        let start = ctx.hir.pats[*pat].span;
+        let at = span.get_or_insert(start);
+        at.range = at.range.cover(ctx.expr_span(*value).range);
+        encoder.body.push(Part::Let);
+        let mut pending = vec![*value];
+        while let Some(id) = pending.pop() {
+            if let Some(v) = ctx.local(id)
+                && !encoder.slots.contains_key(&v)
+            {
+                external = true;
+                encoder.slots.insert(v, encoder.slots.len());
+            }
+            if matches!(
+                ctx.kind(id),
+                ExprKind::Lambda { .. }
+                    | ExprKind::Block(_)
+                    | ExprKind::Match { .. }
+                    | ExprKind::Escape { .. }
+            ) {
+                return None;
+            }
+            encoder.expression(id, &mut pending)?;
+        }
+        encoder.pattern(*pat)?;
+    }
+    (encoder.work >= 3 && external).then_some((encoder.body, span?))
 }
 
 fn comparable(ty: &Ty) -> bool {

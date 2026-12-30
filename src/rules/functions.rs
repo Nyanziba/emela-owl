@@ -9,9 +9,9 @@ use emela_syntax::{
 };
 use emela_types::Scheme;
 
-use super::{Context, duplicates};
+use super::Context;
 use crate::report::{Finding, Report};
-use crate::rule::Rule::{EL103, EL104};
+use crate::rule::Rule::{EL104, EL205};
 
 pub(super) struct Function<'a> {
     pub def: DefId,
@@ -20,9 +20,11 @@ pub(super) struct Function<'a> {
     pub body: ExprId,
     pub signature: &'a Scheme,
     pub synthetic: bool,
+    pub ordinary: bool,
+    pub decl: Option<FnDecl>,
 }
 
-pub(super) fn run(ctx: &Context<'_>, report: &mut Report) {
+pub(super) fn collect<'a>(ctx: &'a Context<'a>) -> Vec<Function<'a>> {
     let mut fns = Vec::new();
     let mut modules: Vec<_> = ctx.trees.keys().copied().collect();
     modules.sort_by_cached_key(|&m| {
@@ -49,16 +51,13 @@ pub(super) fn run(ctx: &Context<'_>, report: &mut Report) {
             let (Some(body), Some(decl)) = (item.body, declarations.get(&at.range)) else {
                 continue;
             };
-            if data.name == "main"
-                || ctx.tests.contains(&def)
-                || item.is_external
-                || item.is_intrinsic
-                || !item.exports.is_empty()
-                || !item.entries.is_empty()
-                || decl.annotations().next().is_some()
-            {
-                continue;
-            }
+            let ordinary = data.name != "main"
+                && !ctx.tests.contains(&def)
+                && !item.is_external
+                && !item.is_intrinsic
+                && item.exports.is_empty()
+                && item.entries.is_empty()
+                && decl.annotations().next().is_none();
             // Some syntax creates implicit calls or bindings, or disappears in the HIR.
             let synthetic = decl.syntax().descendants().any(|n| match n.kind() {
                 SyntaxKind::EFFECT_ALIAS => true,
@@ -76,20 +75,17 @@ pub(super) fn run(ctx: &Context<'_>, report: &mut Report) {
                 body,
                 signature: &sig.scheme,
                 synthetic,
+                ordinary,
+                decl: Some(decl.clone()),
             });
         }
     }
-    if report.selected(EL103) {
-        duplicates::run(ctx, &fns, report);
-    }
-    if report.selected(EL104) {
-        wrappers(ctx, &fns, report);
-    }
+    fns
 }
 
 /// An adapter can give a function value a distinct role (callback, witness,
 /// etc.). Exclude any candidate used outside a callee position.
-fn used_as_values(ctx: &Context<'_>) -> HashSet<DefId> {
+pub(super) fn used_as_values(ctx: &Context<'_>) -> HashSet<DefId> {
     let mut callees = HashSet::new();
     let mut refs = Vec::new();
     for (id, expr) in ctx.hir.exprs.iter() {
@@ -116,12 +112,21 @@ fn used_as_values(ctx: &Context<'_>) -> HashSet<DefId> {
         .collect()
 }
 
-fn wrappers(ctx: &Context<'_>, functions: &[Function<'_>], report: &mut Report) {
-    let values = used_as_values(ctx);
-    let eligible: HashMap<_, _> = functions.iter().map(|f| (f.def, f)).collect();
+pub(super) fn wrappers(
+    ctx: &Context<'_>,
+    functions: &[Function<'_>],
+    values: &HashSet<DefId>,
+    report: &mut Report,
+) {
+    let eligible: HashMap<_, _> = functions
+        .iter()
+        .filter(|f| f.ordinary)
+        .map(|f| (f.def, f))
+        .collect();
     let mut edges = HashMap::new();
     for f in functions {
-        if f.synthetic
+        if !f.ordinary
+            || f.synthetic
             || ctx.hir.defs[f.def].is_pub
             || values.contains(&f.def)
             || f.item.sig.params.is_empty()
@@ -140,8 +145,19 @@ fn wrappers(ctx: &Context<'_>, functions: &[Function<'_>], report: &mut Report) 
         edges.insert(f.def, target.def);
     }
     let cycles = cycles(&edges);
+    edges.retain(|f, target| !cycles.contains(f) && !cycles.contains(target));
+    let targets: HashSet<_> = edges.values().copied().collect();
     for (&def, &target) in &edges {
-        if cycles.contains(&def) {
+        if report.selected(EL205) && (targets.contains(&def) || edges.contains_key(&target)) {
+            if !targets.contains(&def)
+                && let Some(&next) = edges.get(&target)
+            {
+                report.push(EL205, || {
+                    Finding::lint(EL205, ctx.place(eligible[&def].at))
+                        .related("forwarder", ctx.place(eligible[&target].at))
+                        .related("next_delegate", ctx.place(eligible[&next].at))
+                });
+            }
             continue;
         }
         report.push(EL104, || {

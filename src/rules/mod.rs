@@ -2,8 +2,15 @@
 //! secondary locations, are interpreted in the same source table as the compiler.
 mod branches;
 mod checks;
+pub(crate) mod diff;
 mod duplicates;
+mod effects;
+mod flow;
 mod functions;
+mod metrics;
+mod oracles;
+mod performance;
+mod quality;
 
 use emela_driver::{Analysis, Typecheck, TypedProgram};
 use emela_resolve::{
@@ -76,7 +83,8 @@ pub fn inspect(
     program: &TypedProgram,
     frontend: &Typecheck,
     report: &mut Report,
-) {
+    historical: bool,
+) -> Option<diff::Snapshot> {
     let hir = &program.hir;
     let ctx = Context {
         analysis,
@@ -94,11 +102,44 @@ pub fn inspect(
         yes: hir.prelude_def("True"),
         no: hir.prelude_def("False"),
     };
-    checks::run(&ctx, report);
-    if report.selected(Rule::EL103) || report.selected(Rule::EL104) {
-        functions::run(&ctx, report);
+    let diff = historical || report.reference.is_some();
+    let need_flow = diff || report.selected(Rule::EL104) || report.any(Rule::EL201, Rule::EL406);
+    let fns = if need_flow || report.selected(Rule::EL103) {
+        functions::collect(&ctx)
+    } else {
+        Vec::new()
+    };
+    if !historical {
+        checks::run(&ctx, report);
+        if [Rule::EL103, Rule::EL203, Rule::EL204, Rule::EL212]
+            .into_iter()
+            .any(|r| report.selected(r))
+        {
+            duplicates::run(&ctx, &fns, report);
+        }
+    }
+    let mut snapshot = None;
+    if need_flow {
+        let index = flow::Index::build(&ctx);
+        if diff {
+            snapshot = Some(diff::capture(&ctx, &fns, &index));
+            if historical {
+                return snapshot;
+            }
+        }
+        if report.selected(Rule::EL104) || report.selected(Rule::EL205) {
+            functions::wrappers(&ctx, &fns, &index.values, report);
+        }
+        quality::run(&ctx, &index, &fns, report);
+        oracles::run(&ctx, &index, &fns, report);
+        effects::run(&ctx, &index, &fns, report);
+        performance::run(&ctx, &index, &fns, report);
+    }
+    if report.complexity.is_some() || report.selected(Rule::EL407) {
+        metrics::run(&ctx, report);
     }
     if report.selected(Rule::EL005) {
         branches::run(&ctx, report);
     }
+    snapshot
 }

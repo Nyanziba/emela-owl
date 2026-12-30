@@ -9,6 +9,9 @@ fn one_representative_per_group_of_ten_thousand_functions() {
         writeln!(source, "fn copy_{i}(n: Int) {{ (n + 3) * 5 - 7 }}").unwrap();
     }
     let report = stdin(&source, &["--only", "EL103", "--limit", "1"], 0);
+    let review = stdin(&source, &["--review", "--limit", "1"], 0);
+    assert_eq!(report["diagnostics"], review["diagnostics"]);
+    assert_eq!(report["summary"], review["summary"]);
     assert_eq!(ids(&report), ["EL103"]);
     assert_eq!(report["summary"]["total"], 9_999);
     assert_eq!(report["summary"]["omitted"], 9_998);
@@ -29,9 +32,9 @@ fn nested_expressions_keep_source_positions() {
         " } else { 0 }".repeat(depth)
     );
     let report = stdin(&source, &["--review"], 1);
-    assert_eq!(ids(&report), ["EL001"]);
+    assert_eq!(ids(&report), ["EL407", "EL001"]);
     assert_eq!(
-        location(&report, 0)["start"]["byte"],
+        location(&report, 1)["start"]["byte"],
         source.find("todo()").unwrap()
     );
     assert_eq!(report["skipped"]["EL103"], 0);

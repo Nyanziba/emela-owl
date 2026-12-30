@@ -32,6 +32,8 @@
         },
         "ignored": { "$ref": "#/$defs/counts" },
         "skipped": { "$ref": "#/$defs/counts" },
+        "baseline": { "$ref": "#/$defs/baseline" },
+        "complexity": { "type": "array", "items": { "$ref": "#/$defs/metric" } },
         "summary": { "$ref": "#/$defs/summary" },
         "diagnostics": { "type": "array", "items": { "$ref": "#/$defs/diagnostic" } }
       },
@@ -53,6 +55,28 @@
   ],
   "unevaluatedProperties": false,
   "$defs": {
+    "baseline": {
+      "type": "object",
+      "description": "Local comparison with the unique merge base. Locations prefixed baseline_ refer to this commit.",
+      "required": ["reference", "commit", "external_dependencies"],
+      "properties": {
+        "reference": { "type": "string", "minLength": 1 },
+        "commit": { "type": "string", "pattern": "^[a-f0-9]{40}([a-f0-9]{24})?$" },
+        "external_dependencies": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "metric": {
+      "type": "object",
+      "required": ["location", "name", "decisions", "max_nesting"],
+      "properties": {
+        "location": { "$ref": "#/$defs/location" },
+        "name": { "type": "string" },
+        "decisions": { "$ref": "#/$defs/count" },
+        "max_nesting": { "$ref": "#/$defs/count" }
+      },
+      "additionalProperties": false
+    },
     "count": { "type": "integer", "minimum": 0 },
     "counts": {
       "type": "object",
@@ -65,6 +89,7 @@
       "required": ["id", "name", "level", "message", "hint"],
       "properties": {
         "id": { "$ref": "#/$defs/ruleId" },
+        "requires_diff": { "type": "boolean" },
         "name": { "type": "string" },
         "level": { "enum": ["warning", "review"] },
         "message": { "type": "string" },
