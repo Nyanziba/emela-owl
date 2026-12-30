@@ -1,12 +1,12 @@
 # Emela の検査用コード集
 
-全50ルールで「指摘する例」と「よく似ていても指摘しない例」を比較できます。74ファイルのうち、13ファイルは構文の見本、28ファイルは指摘と誤検知の検証用、33ファイルはコンパイラが拒否する入力です。`.emel` と `.emelx` を数えています。
+全105ルールで「指摘する例」と「よく似ていても指摘しない例」を比較できます。102ファイルのうち、13ファイルは構文の見本、56ファイルは指摘と誤検知の検証用、33ファイルはコンパイラが拒否する入力です。`.emel` と `.emelx` を数えています。
 
 構文から探す場合は **[0.29.3 の索引](v029/SYNTAX.md)** または **[0.30.0-dev の索引](next/SYNTAX.md)** を開いてください。各 `SyntaxKind` から実際のコード行へ移動できます。
 
 ## 最初に試す
 
-展開した `cases` の親ディレクトリで実行します。検査用コードだけの ZIP を使う場合は、`LINT` に手元の emela-lint 0.3.0 のパスを設定してください。`--review` は要確認を表示し、既定の警告だけで終了値を決めます。`--deny-review` は要確認でも失敗します。
+展開した `cases` の親ディレクトリで実行します。検査用コードだけの ZIP を使う場合は、`LINT` に手元の emela-lint 0.4.0 のパスを設定してください。`--review` は要確認を表示し、既定の警告だけで終了値を決めます。`--deny-review` は要確認でも失敗します。
 
 ```sh
 LINT=./dist/emela-lint-0.29
@@ -22,12 +22,36 @@ LINT=./dist/emela-lint-0.29
 | `valid` | 型検査が通り、独自の指摘も公式の警告も 0 件 | 0 |
 | `near_miss` | 44 個の `# keep` のルール指定を含むプロジェクト全体で独自の指摘 0 件 | 0 |
 | `findings` を EL105、EL106 に限定 | 関数を返すだけのテストなど 5 件と、全腕が同じ結果の `match` 4 件 | 0 |
-| `findings` を全ルールで検査 | 既定の警告 25 件と要確認 24 件。合計 49 件 | 1 |
+| `findings` を `--review` で検査 | 既定の警告 25 件と要確認 25 件。合計 50 件 | 1 |
 | `wrong_type.emel` | E3001。未完了を示す `complete` が `false` になり、同じファイルの `todo()` には独自の指摘を出さない | 2 |
 
 `common/findings` の 23 個のテストは、両版の `emela test` で全て通ります。[検証を返すだけの例](common/findings/test/incomplete.emel#L45)では `|| assert False` を呼んでいません。[実行する例](common/near_miss/src/assertions.emel#L52)では `verify()` が検証を実行します。この違いは EL105 で確認できます。
 
-## 新しい検査を試す
+## 0.4 の新しい検査を試す
+
+```sh
+"$LINT" --review cases/advanced/findings
+"$LINT" --deny-review cases/advanced/near_miss
+"$LINT" --review cases/advanced/v029
+"$LINT" --review --config cases/advanced/policy/emela-lint.toml cases/advanced/policy
+"$LINT" --deny-review --config cases/advanced/policy_ok/emela-lint.toml cases/advanced/policy_ok
+"$LINT" --explain EL601
+```
+
+最初の5行は順に36件、0件、6件、7件、0件で、全て終了値0です。開発版では3行目を `cases/advanced/next` に替えてください。各ルールの確認には `--only EL601` のように ID を指定します。検査に必要な規約が欠けている場合は終了値2です。
+
+| 見るところ | 検出例 | 反例 |
+|---|---|---|
+| 戻り値が検証に届かないテスト、期待値への複写 | [trust](advanced/findings/src/trust.emel) | [trust](advanced/near_miss/src/trust.emel) |
+| 数値範囲、ゼロ除算、添字、再帰 | [logic](advanced/findings/src/logic.emel) | [logic](advanced/near_miss/src/logic.emel) |
+| 引数の取り違え、テスト入力の特別扱い | [mistakes](advanced/findings/src/mistakes.emel) | [mistakes](advanced/near_miss/src/mistakes.emel) |
+| 値の上書き、失敗の変換、検証と利用 | [values](advanced/findings/src/values.emel) | [values](advanced/near_miss/src/values.emel) |
+| Effect の宣言、Handler の範囲 | [effects](advanced/findings/src/effects.emel) | [effects](advanced/near_miss/src/effects.emel) |
+| 依存境界、呼び出し、関数数、公開範囲 | [policy](advanced/policy) | [policy_ok](advanced/policy_ok) |
+
+版ごとの [0.29.3](advanced/v029/src) と [開発版](advanced/next/src) は、State、Task、外部ハンドルの取得と解放の例です。1つのファイル内に検出例と反例があります。
+
+## 0.3 の検査を試す
 
 ```sh
 "$LINT" --review cases/review/findings
@@ -71,6 +95,24 @@ cp cases/review/diff/changed/src/*.emel "$work/src/"
 ```
 
 最初の検査は0件です。次の検査では EL501〜EL507 が1件ずつ表示されます。たとえば `increment(9)` の期待値が10から11に変わり、実装側も変更されています。EL504 の位置は現在の期待値、`baseline_expectation` は以前の期待値、`changed_implementation` は現在の関数の宣言です。`--json` でも同じ情報を取得できます。
+
+### 0.4 の Git 比較8種類
+
+別の一時ディレクトリで、テストと引数の検証を維持した変更と、確認が必要な変更を比較します。上の例と別の `work` を使います。
+
+```sh
+work=$(mktemp -d)
+cp -R cases/advanced/diff/base/. "$work/"
+git init -q "$work"
+git -C "$work" add -A
+git -C "$work" -c user.name=Example -c user.email=test@example.invalid -c commit.gpgSign=false commit -qm base
+cp -R cases/advanced/diff/kept/. "$work/"
+"$LINT" --diff HEAD --config "$work/emela-lint.toml" --deny-review "$work"
+cp -R cases/advanced/diff/changed/. "$work/"
+"$LINT" --diff HEAD --config "$work/emela-lint.toml" "$work"
+```
+
+[検証を保った変更](advanced/diff/kept/src/lib.emel)は0件です。[確認が必要な変更](advanced/diff/changed/src/lib.emel)は EL508〜515 の8件です。実装以外の変更も [直接依存](advanced/diff/changed/Pome.toml)、[対象外のファイル](advanced/diff/changed/notes.txt)、[上限の緩和](advanced/diff/changed/emela-lint.toml) に分けて表示します。
 
 ## 既存の指摘と反例を見比べる
 
@@ -119,8 +161,8 @@ cp cases/review/diff/changed/src/*.emel "$work/src/"
 ソース一式のルートで次のコマンドを実行します。テストは CLI の JSON と終了値を読み、実際の構文木を走査します。
 
 ```sh
-cargo test --release --locked --test corpus --test variants --test review --test diff -- --nocapture
-cargo test --release --locked --no-default-features --features emela-0-29 --test corpus --test variants --test review --test diff -- --nocapture
+cargo test --release --locked --test corpus --test variants --test review --test advanced --test diff -- --nocapture
+cargo test --release --locked --no-default-features --features emela-0-29 --test corpus --test variants --test review --test advanced --test diff -- --nocapture
 ```
 
 - `valid` には型検査が通る例を置きます。通常の構文はこのグループと `legacy.emel` から数えます。索引の行番号が動いた場合は、上記コマンドの前に `EMELA_LINT_UPDATE_INDEX=1` を付けて各版の索引を更新し、差分を確認します。
