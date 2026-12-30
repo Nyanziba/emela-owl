@@ -111,3 +111,71 @@ fn project_can_lack_an_entry_and_declare_experiments() {
     .unwrap();
     assert_eq!(ids(&path(tmp.path(), &[], 1)), ["EL001"]);
 }
+
+#[test]
+fn a_locked_but_uncached_dependency_requires_preparation_and_creates_no_cache() {
+    let temp = project(&[
+        (
+            "Pome.toml",
+            r#"
+[pome]
+name = "github.com/example/app"
+version = "0.1.0"
+emela = "0.29.2"
+[dependencies]
+"github.com/example/tools" = "v0.1.0"
+"#,
+        ),
+        (
+            "Pome.lock",
+            r#"
+version = 1
+[[pome]]
+path = "github.com/example/tools"
+version = "v0.1.0"
+commit = "0123456789abcdef0123456789abcdef01234567"
+hash = "h1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+manifest = "h1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+"#,
+        ),
+        ("src/lib.emel", "fn unfinished() { todo() }"),
+    ]);
+    let root = temp.path();
+    let before = snapshots(root);
+    let cache = root.join("empty-cache");
+    let report = json(
+        cmd()
+            .env("EMELA_POME_CACHE", &cache)
+            .env("EMELA_POMEPROXY", "off")
+            .arg(root)
+            .arg("--json")
+            .output()
+            .unwrap(),
+        2,
+    );
+    assert_eq!(ids(&report), ["CLI003"]);
+    assert!(
+        report["diagnostics"][0]["message"]
+            .as_str()
+            .unwrap()
+            .contains("github.com/example/tools")
+    );
+    assert!(!cache.exists());
+    assert_eq!(before, snapshots(root));
+}
+
+#[test]
+fn library_override_follows_the_selected_compiler() {
+    let temp = tempfile::tempdir().unwrap();
+    let output = run(
+        cmd()
+            .env("EMELA_LIB_DIR", temp.path().join("missing"))
+            .args(["--json", "-"]),
+        b"fn stub() { todo() }",
+    );
+    if cfg!(feature = "emela-0-29") {
+        assert_eq!(ids(&json(output, 1)), ["EL001"]);
+    } else {
+        assert_eq!(ids(&json(output, 2)), ["E9001"]);
+    }
+}

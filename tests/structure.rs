@@ -245,3 +245,25 @@ fn a_matching_test_helper_may_be_an_independent_oracle() {
     assert_eq!(finding["location"]["path"], "test/checks.emel");
     assert_eq!(finding["related"][0]["location"]["path"], "src/lib.emel");
 }
+
+#[test]
+fn forwarding_preserves_effects_and_errors_and_excludes_cycles() {
+    let report = stdin(
+        r#"
+effect Trace {
+  fn record() -> ()
+}
+error Bad
+fn one(n: Int) -> Int { n + 1 }
+fn widened(n: Int) -> Int uses { Trace } { one(n) }
+fn can_fail(n: Int) -> Int fails Bad { one(n) }
+fn plain(n: Int) -> Int { n |> one }
+fn a(n: Int) -> Int { b(n) }
+fn b(n: Int) -> Int { a(n) }
+"#,
+        &["--only", "EL104"],
+        0,
+    );
+    assert_eq!(ids(&report), ["EL104"]);
+    assert_eq!(location(&report, 0)["start"]["line"], 9);
+}
