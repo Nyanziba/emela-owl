@@ -1,0 +1,183 @@
+#!/bin/sh
+# Generated per release by scripts/release_installer.py. The public script pins
+# both the version and the archive digests. Review it before running it.
+# Keep all side effects in main so a truncated download cannot start an install.
+
+fail() {
+    printf 'emela-lint: %s\n' "$*" >&2
+    exit 1
+}
+
+exists() {
+    [ -e "$1" ] || [ -L "$1" ]
+}
+
+choose_archive() {
+    system=$(uname -s)
+    arch=$(uname -m)
+    case "$system" in
+        Darwin)
+            os=macos
+            if [ "$arch" = x86_64 ] && [ "$(sysctl -in sysctl.proc_translated 2>/dev/null || :)" = 1 ]; then
+                arch=arm64
+            fi ;;
+        Linux) os=linux ;;
+        *) fail "Unsupported OS: $system" ;;
+    esac
+    case "$arch" in
+        aarch64|arm64) arch=arm64 ;;
+        x86_64|amd64) arch=x86_64 ;;
+        *) fail "Unsupported architecture: $arch" ;;
+    esac
+    platform="$os-$arch"
+    case "$platform" in
+        macos-arm64)  expected='@MACOS_ARM64@' ;;
+        macos-x86_64) expected='@MACOS_X86_64@' ;;
+        linux-arm64)  expected='@LINUX_ARM64@' ;;
+        linux-x86_64) expected='@LINUX_X86_64@' ;;
+    esac
+    [ "${#expected}" -eq 64 ] || fail "Use the install.sh attached to a GitHub Release."
+}
+
+cleanup() {
+    # On an interrupted first install, only remove links that we created.
+    if [ ! -L "$state/current" ]; then
+        for name in $created; do
+            file="$bin/$name"
+            if [ -L "$file" ] && [ "$(readlink "$file")" = ".emela-lint/current/$name" ]; then
+                rm -f "$file"
+            fi
+        done
+    fi
+    if [ -n "$stage" ]; then rm -rf "$stage"; fi
+    rmdir "$lock"
+}
+
+check_destination() {
+    if exists "$state"; then
+        [ -d "$state" ] && [ ! -L "$state" ] &&
+            [ -f "$state/owner" ] && [ ! -L "$state/owner" ] &&
+            [ "$(cat "$state/owner")" = "$marker" ] || fail "Unmanaged installation: $state"
+    fi
+    if exists "$state/current"; then
+        [ -L "$state/current" ] || fail "Expected a managed link: $state/current"
+        prior=$(readlink "$state/current")
+        case "$prior" in
+            *[!a-zA-Z0-9._-]*|''|.|..) fail "Unrecognized installation target" ;;
+        esac
+        [ -d "$state/$prior" ] && [ ! -L "$state/$prior" ] &&
+            [ -f "$state/$prior/.release" ] && [ ! -L "$state/$prior/.release" ] &&
+            [ "$(cat "$state/$prior/.release")" = "$prior" ] || fail "Unmanaged release: $prior"
+    fi
+    for name in emela-lint emela-lint-0.29; do
+        file="$bin/$name"
+        if exists "$file"; then
+            [ -L "$state/current" ] && [ -L "$file" ] &&
+                [ "$(readlink "$file")" = ".emela-lint/current/$name" ] ||
+                fail "Refusing to overwrite $file. Choose another EMELA_LINT_INSTALL_DIR."
+        fi
+    done
+}
+
+download() {
+    archive="emela-lint-$version-$platform.tar.gz"
+    url="https://github.com/Nyanziba/emela-lint/releases/download/v$version/$archive"
+    printf 'Downloading %s\n' "$url" >&2
+    curl -qfsSL --proto '=https' --proto-redir '=https' --retry 2 --connect-timeout 20 \
+        --max-time 300 -o "$stage/archive" "$url" || fail "Download failed"
+    if command -v sha256sum >/dev/null 2>&1; then
+        digest=$(sha256sum < "$stage/archive")
+    elif command -v shasum >/dev/null 2>&1; then
+        digest=$(shasum -a 256 < "$stage/archive")
+    else
+        fail "Install sha256sum or shasum first"
+    fi
+    [ "${digest%% *}" = "$expected" ] || fail "SHA-256 mismatch: $archive"
+    prefix="emela-lint-$version/dist"
+    (
+        cd "$stage"
+        tar -xzf archive "$prefix/emela-lint" "$prefix/emela-lint-0.29" "$prefix/THIRD-PARTY-NOTICES.txt"
+    ) || fail "Could not extract both binaries and notices"
+    payload="$stage/$prefix"
+    for name in emela-lint emela-lint-0.29 THIRD-PARTY-NOTICES.txt; do
+        [ -f "$payload/$name" ] && [ ! -L "$payload/$name" ] || fail "Invalid archive member: $name"
+    done
+    chmod 755 "$payload" "$payload/emela-lint" "$payload/emela-lint-0.29"
+    development=$("$payload/emela-lint" --version) || fail "Could not run the development frontend"
+    stable=$("$payload/emela-lint-0.29" --version) || fail "Could not run the stable frontend"
+    [ "$development" = "emela-lint $version (Emela 0.30.0-dev @NEXT@)" ] ||
+        fail "The development frontend failed its version check"
+    [ "$stable" = "emela-lint $version (Emela 0.29.3 @STABLE@)" ] ||
+        fail "The stable frontend failed its version check"
+}
+
+activate() {
+    release="v$version-$platform-$expected"
+    slot="$state/$release"
+    printf '%s\n' "$release" > "$payload/.release"
+    if exists "$slot"; then
+        [ -d "$slot" ] && [ ! -L "$slot" ] || fail "Invalid release directory: $slot"
+        for file in .release emela-lint emela-lint-0.29 THIRD-PARTY-NOTICES.txt; do
+            if [ ! -f "$slot/$file" ] || [ -L "$slot/$file" ] ||
+                ! cmp -s "$payload/$file" "$slot/$file"; then
+                fail "Existing release differs: $slot/$file"
+            fi
+        done
+        [ -x "$slot/emela-lint" ] && [ -x "$slot/emela-lint-0.29" ] || fail "Existing release is not executable"
+    else
+        mv "$payload" "$slot"
+    fi
+    ln -s "$release" "$stage/current"
+    check_destination
+    for name in emela-lint emela-lint-0.29; do
+        if ! exists "$bin/$name"; then
+            ln -s ".emela-lint/current/$name" "$bin/$name"
+            created="$created $name"
+        fi
+    done
+    # Never follow a current symlink that points to a directory. Both commands
+    # start using the verified release with one same-filesystem rename.
+    case "$system" in
+        Darwin) mv -fh "$stage/current" "$state/current" ;;
+        Linux)  mv -fT "$stage/current" "$state/current" ;;
+    esac
+}
+
+main() {
+    set -eu
+    unset CDPATH TAR_OPTIONS GZIP
+    umask 022
+    [ "$#" -eq 0 ] || fail "Set EMELA_LINT_INSTALL_DIR to choose the bin directory."
+    version='@VERSION@'
+    choose_archive
+    bin=${EMELA_LINT_INSTALL_DIR:-"${HOME:?Set HOME or EMELA_LINT_INSTALL_DIR}/.local/bin"}
+    case "$bin" in
+        /*) ;;
+        *) bin="$PWD/$bin" ;;
+    esac
+    mkdir -p "$bin"
+    bin=$(cd "$bin" && pwd -P)
+    lock="$bin/.emela-lint.install.lock"
+    state="$bin/.emela-lint"
+    marker='Nyanziba/emela-lint installer v1'
+    stage=''
+    created=''
+    mkdir "$lock" 2>/dev/null || fail "Cannot lock $lock. Check permissions or another installation."
+    trap cleanup EXIT
+    trap 'exit 1' HUP INT TERM
+    check_destination
+    if ! exists "$state"; then
+        mkdir "$state"
+        printf '%s\n' "$marker" > "$state/owner"
+    fi
+    stage=$(mktemp -d "$state/.stage.XXXXXXXX")
+    download
+    activate
+    printf 'Installed Emela Lint %s for %s in %s\n' "$version" "$platform" "$bin"
+    case ":${PATH:-}:" in
+        *":$bin:"*) ;;
+        *) printf 'Add this directory to PATH to use emela-lint and emela-lint-0.29: %s\n' "$bin" ;;
+    esac
+}
+
+main "$@"
