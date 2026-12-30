@@ -91,16 +91,22 @@ fn single_file_lints_reached_siblings_only() {
 
 #[test]
 fn project_can_lack_an_entry_and_declare_experiments() {
-    let tmp = project(&[(
-        "src/util.emel",
-        "fn check(b: Bool) {\n  ensure b instead { 0 }\n  1\n}\nfn stub() { todo() }",
-    )]);
+    let (feature, function) = if cfg!(feature = "emela-0-29") {
+        ("unsigned-int", "fn check(n: UInt) -> UInt { n }")
+    } else {
+        (
+            "ensure",
+            "fn check(b: Bool) {\n  ensure b instead { 0 }\n  1\n}",
+        )
+    };
+    let source = format!("{function}\nfn stub() {{ todo() }}");
+    let tmp = project(&[("src/util.emel", &source)]);
     path(tmp.path(), &[], 2);
-    let report = path(tmp.path(), &["--experimental-ensure"], 1);
+    let report = path(tmp.path(), &[&format!("--experimental-{feature}")], 1);
     assert_eq!(ids(&report), ["EL001"]);
     std::fs::write(
         tmp.path().join("Pome.toml"),
-        "[experimental]\nensure = true\n",
+        format!("[experimental]\n{feature} = true\n"),
     )
     .unwrap();
     assert_eq!(ids(&path(tmp.path(), &[], 1)), ["EL001"]);

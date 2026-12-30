@@ -32,7 +32,11 @@ pub fn json(output: Output, expected: i32) -> Value {
     assert_eq!(report["tool_version"], env!("CARGO_PKG_VERSION"));
     assert_eq!(
         report["emela_revision"],
-        "705452537322d06b99d1714b9aeb0614c0b1860a"
+        if cfg!(feature = "emela-0-29") {
+            "6368ef09328cc3ebc7cb4a86939706775e00f9fc"
+        } else {
+            "705452537322d06b99d1714b9aeb0614c0b1860a"
+        }
     );
     assert_eq!(report["exit_code"], expected);
     assert_eq!(report["complete"], expected != 2);

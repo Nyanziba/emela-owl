@@ -145,3 +145,12 @@ fn plain_text_help_and_catalogue() {
             .contains("--deny-review")
     );
 }
+
+#[test]
+fn long_version_identifies_the_checked_frontend() {
+    let report = stdin("fn one() { 1 }", &[], 0);
+    let version = cmd().arg("--version").output().unwrap();
+    assert!(version.status.success());
+    let version = String::from_utf8(version.stdout).unwrap();
+    assert!(version.contains(report["emela_revision"].as_str().unwrap()));
+}

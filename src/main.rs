@@ -1,4 +1,19 @@
 //! Standalone read-only linter for Emela source and tests.
+// Both builds use exactly the same rules. A 0.29 build selects the older
+// driver at compile time and never retries a failed check with another version.
+#[cfg(not(any(feature = "upstream", feature = "emela-0-29")))]
+compile_error!("Select the upstream or emela-0-29 frontend.");
+#[cfg(feature = "emela-0-29")]
+extern crate emela_driver_029 as emela_driver;
+#[cfg(feature = "emela-0-29")]
+extern crate emela_pome_029 as emela_pome;
+#[cfg(feature = "emela-0-29")]
+extern crate emela_resolve_029 as emela_resolve;
+#[cfg(feature = "emela-0-29")]
+extern crate emela_syntax_029 as emela_syntax;
+#[cfg(feature = "emela-0-29")]
+extern crate emela_types_029 as emela_types;
+
 mod frontend;
 mod report;
 mod rule;
@@ -16,11 +31,20 @@ use rule::{Level, Rule};
 
 const SCHEMA: u32 = 1;
 const VERSION: &str = env!("CARGO_PKG_VERSION");
+#[cfg(feature = "emela-0-29")]
+const EMELA_REVISION: &str = "6368ef09328cc3ebc7cb4a86939706775e00f9fc";
+#[cfg(not(feature = "emela-0-29"))]
 const EMELA_REVISION: &str = "705452537322d06b99d1714b9aeb0614c0b1860a";
+
+fn long_version() -> &'static str {
+    static LONG: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    LONG.get_or_init(|| format!("{VERSION} (Emela {EMELA_REVISION})"))
+}
 
 #[derive(Parser, Debug, Default)]
 #[command(
     version,
+    long_version = long_version(),
     about,
     after_help = "Examples:
   emela-lint --review --json .
@@ -59,7 +83,10 @@ struct Args {
     #[arg(long, value_name = "N")]
     limit: Option<NonZeroUsize>,
     /// Show the rule catalogue without loading a project
-    #[arg(long,conflicts_with_all=["path","review","deny_review","only","ignore","limit"])]
+    #[arg(
+        long,
+        conflicts_with_all = ["path", "review", "deny_review", "only", "ignore", "limit"]
+    )]
     list_rules: bool,
 }
 
