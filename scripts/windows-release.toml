@@ -1,0 +1,4 @@
+# Use with cargo --config scripts/windows-release.toml for Windows distribution.
+# MinGW can embed the build path in the names of DLL import symbols.
+[profile.release.package.emela-owl]
+strip = "symbols"

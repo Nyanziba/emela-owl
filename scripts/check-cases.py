@@ -153,7 +153,7 @@ def simplifications(emela, lint, work):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--emela", required=True, type=Path, help="path to the official Emela CLI")
-    parser.add_argument("--lint", required=True, type=Path, help="path to emela-lint")
+    parser.add_argument("--lint", required=True, type=Path, help="path to emela-owl")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--mutation-only", action="store_true", help="only demonstrate EL601")
     group.add_argument("--fix-only", action="store_true", help="only edit and test a temporary copy")
@@ -168,7 +168,7 @@ def main():
     if revision and not fingerprint[2].startswith(revision[1]):
         raise SystemExit(f"Mismatched revisions {official} and {version}")
     print(official, version, flush=True)
-    with tempfile.TemporaryDirectory(prefix="emela-lint-") as directory:
+    with tempfile.TemporaryDirectory(prefix="emela-owl-") as directory:
         work = Path(directory)
         if not (args.mutation_only or args.fix_only):
             fixtures(compiler, "v029" if fingerprint[1] == "0.29.3" else "next", work)

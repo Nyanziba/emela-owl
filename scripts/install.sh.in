@@ -4,7 +4,7 @@
 # Keep all side effects in main so a truncated download cannot start an install.
 
 fail() {
-    printf 'emela-lint: %s\n' "$*" >&2
+    printf 'emela-owl: %s\n' "$*" >&2
     exit 1
 }
 
@@ -39,12 +39,22 @@ choose_archive() {
     [ "${#expected}" -eq 64 ] || fail "Use the install.sh attached to a GitHub Release."
 }
 
+# Keep the v0.5 owner, lock and two internal filenames. The four public
+# commands share the same version switch, even on rollback with the old script.
+link_target() {
+    case "$1" in
+        emela-owl|emela-lint) printf '%s\n' .emela-lint/current/emela-lint ;;
+        emela-owl-0.29|emela-lint-0.29) printf '%s\n' .emela-lint/current/emela-lint-0.29 ;;
+        *) fail "Unknown command: $1" ;;
+    esac
+}
+
 cleanup() {
-    # On an interrupted first install, only remove links that we created.
-    if [ ! -L "$state/current" ]; then
+    # An upgrade from 0.5 may add only the two new links.
+    if [ "$switched" = no ]; then
         for name in $created; do
             file="$bin/$name"
-            if [ -L "$file" ] && [ "$(readlink "$file")" = ".emela-lint/current/$name" ]; then
+            if [ -L "$file" ] && [ "$(readlink "$file")" = "$(link_target "$name")" ]; then
                 rm -f "$file"
             fi
         done
@@ -69,19 +79,19 @@ check_destination() {
             [ -f "$state/$prior/.release" ] && [ ! -L "$state/$prior/.release" ] &&
             [ "$(cat "$state/$prior/.release")" = "$prior" ] || fail "Unmanaged release: $prior"
     fi
-    for name in emela-lint emela-lint-0.29; do
+    for name in $commands; do
         file="$bin/$name"
         if exists "$file"; then
             [ -L "$state/current" ] && [ -L "$file" ] &&
-                [ "$(readlink "$file")" = ".emela-lint/current/$name" ] ||
-                fail "Refusing to overwrite $file. Choose another EMELA_LINT_INSTALL_DIR."
+                [ "$(readlink "$file")" = "$(link_target "$name")" ] ||
+                fail "Refusing to overwrite $file. Choose another EMELA_OWL_INSTALL_DIR."
         fi
     done
 }
 
 download() {
-    archive="emela-lint-$version-$platform.tar.gz"
-    url="https://github.com/Nyanziba/emela-lint/releases/download/v$version/$archive"
+    archive="emela-owl-$version-$platform.tar.gz"
+    url="https://github.com/Nyanziba/emela-owl/releases/download/v$version/$archive"
     printf 'Downloading %s\n' "$url" >&2
     curl -qfsSL --proto '=https' --proto-redir '=https' --retry 2 --connect-timeout 20 \
         --max-time 300 -o "$stage/archive" "$url" || fail "Download failed"
@@ -93,22 +103,24 @@ download() {
         fail "Install sha256sum or shasum first"
     fi
     [ "${digest%% *}" = "$expected" ] || fail "SHA-256 mismatch: $archive"
-    prefix="emela-lint-$version/dist"
+    prefix="emela-owl-$version/dist"
     (
         cd "$stage"
-        tar -xzf archive "$prefix/emela-lint" "$prefix/emela-lint-0.29" "$prefix/THIRD-PARTY-NOTICES.txt"
+        tar -xzf archive "$prefix/emela-owl" "$prefix/emela-owl-0.29" "$prefix/THIRD-PARTY-NOTICES.txt"
     ) || fail "Could not extract both binaries and notices"
     payload="$stage/$prefix"
-    for name in emela-lint emela-lint-0.29 THIRD-PARTY-NOTICES.txt; do
+    for name in emela-owl emela-owl-0.29 THIRD-PARTY-NOTICES.txt; do
         [ -f "$payload/$name" ] && [ ! -L "$payload/$name" ] || fail "Invalid archive member: $name"
     done
-    chmod 755 "$payload" "$payload/emela-lint" "$payload/emela-lint-0.29"
-    development=$("$payload/emela-lint" --version) || fail "Could not run the development frontend"
-    stable=$("$payload/emela-lint-0.29" --version) || fail "Could not run the stable frontend"
-    [ "$development" = "emela-lint $version (Emela 0.30.0-dev @NEXT@)" ] ||
+    chmod 755 "$payload" "$payload/emela-owl" "$payload/emela-owl-0.29"
+    development=$("$payload/emela-owl" --version) || fail "Could not run the development frontend"
+    stable=$("$payload/emela-owl-0.29" --version) || fail "Could not run the stable frontend"
+    [ "$development" = "emela-owl $version (Emela 0.30.0-dev @NEXT@)" ] ||
         fail "The development frontend failed its version check"
-    [ "$stable" = "emela-lint $version (Emela 0.29.3 @STABLE@)" ] ||
+    [ "$stable" = "emela-owl $version (Emela 0.29.3 @STABLE@)" ] ||
         fail "The stable frontend failed its version check"
+    mv "$payload/emela-owl" "$payload/emela-lint"
+    mv "$payload/emela-owl-0.29" "$payload/emela-lint-0.29"
 }
 
 activate() {
@@ -129,9 +141,9 @@ activate() {
     fi
     ln -s "$release" "$stage/current"
     check_destination
-    for name in emela-lint emela-lint-0.29; do
+    for name in $commands; do
         if ! exists "$bin/$name"; then
-            ln -s ".emela-lint/current/$name" "$bin/$name"
+            ln -s "$(link_target "$name")" "$bin/$name"
             created="$created $name"
         fi
     done
@@ -141,16 +153,18 @@ activate() {
         Darwin) mv -fh "$stage/current" "$state/current" ;;
         Linux)  mv -fT "$stage/current" "$state/current" ;;
     esac
+    switched=yes
 }
 
 main() {
     set -eu
     unset CDPATH TAR_OPTIONS GZIP
     umask 022
-    [ "$#" -eq 0 ] || fail "Set EMELA_LINT_INSTALL_DIR to choose the bin directory."
+    [ "$#" -eq 0 ] || fail "Set EMELA_OWL_INSTALL_DIR to choose the bin directory."
     version='@VERSION@'
+    commands='emela-owl emela-owl-0.29 emela-lint emela-lint-0.29'
     choose_archive
-    bin=${EMELA_LINT_INSTALL_DIR:-"${HOME:?Set HOME or EMELA_LINT_INSTALL_DIR}/.local/bin"}
+    bin=${EMELA_OWL_INSTALL_DIR:-${EMELA_LINT_INSTALL_DIR:-"${HOME:?Set HOME or EMELA_OWL_INSTALL_DIR}/.local/bin"}}
     case "$bin" in
         /*) ;;
         *) bin="$PWD/$bin" ;;
@@ -162,6 +176,7 @@ main() {
     marker='Nyanziba/emela-lint installer v1'
     stage=''
     created=''
+    switched=no
     mkdir "$lock" 2>/dev/null || fail "Cannot lock $lock. Check permissions or another installation."
     trap cleanup EXIT
     trap 'exit 1' HUP INT TERM
@@ -173,10 +188,10 @@ main() {
     stage=$(mktemp -d "$state/.stage.XXXXXXXX")
     download
     activate
-    printf 'Installed Emela Lint %s for %s in %s\n' "$version" "$platform" "$bin"
+    printf 'Installed Emela Owl %s for %s in %s\n' "$version" "$platform" "$bin"
     case ":${PATH:-}:" in
         *":$bin:"*) ;;
-        *) printf 'Add this directory to PATH to use emela-lint and emela-lint-0.29: %s\n' "$bin" ;;
+        *) printf 'Add this directory to PATH to use emela-owl and emela-owl-0.29: %s\n' "$bin" ;;
     esac
 }
 
