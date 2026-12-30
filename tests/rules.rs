@@ -246,3 +246,12 @@ fn checked() {
     let recovery_only = stdin(source, &["--only", "EL101"], 0);
     assert_eq!(ids(&recovery_only), ["EL101"]);
 }
+
+#[test]
+fn explicit_branch_selection_does_not_require_the_todo_rule() {
+    let src = "fn f(b: Bool) -> Int { if b { todo() } else { todo() } }";
+    let default = stdin(src, &[], 1);
+    assert_eq!(ids(&default), ["EL001", "EL001"]);
+    let branches = stdin(src, &["--only", "EL005"], 1);
+    assert_eq!(ids(&branches), ["EL005"]);
+}

@@ -10,24 +10,15 @@ use std::collections::HashSet;
 
 use super::Context;
 use crate::report::{Finding, Place, Report};
-use crate::rule::Rule::EL005;
+use crate::rule::Rule::{EL001, EL005};
 
 pub(super) fn run(ctx: &Context<'_>, report: &mut Report) {
-    let mut stubs = HashSet::new();
-    for (_, expr) in ctx.hir.exprs.iter() {
-        if let ExprKind::If {
-            then_branch,
-            else_branch: Some(other),
-            ..
-        } = &expr.kind
-            && ctx
-                .sole_expr(*then_branch)
-                .is_some_and(|id| ctx.is_todo(id))
-            && ctx.sole_expr(*other).is_some_and(|id| ctx.is_todo(id))
-        {
-            stubs.insert(expr.span);
-        }
-    }
+    // Suppress the redundant warning only when the stub rule is selected.
+    let stubs = if report.selected(EL001) {
+        stub_branches(ctx)
+    } else {
+        HashSet::new()
+    };
     for (&module, root) in &ctx.trees {
         for branch in root.descendants().filter_map(IfExpr::cast) {
             let (Some(a), Some(Expr::BlockExpr(b))) = (branch.then_branch(), branch.else_branch())
@@ -54,6 +45,25 @@ pub(super) fn run(ctx: &Context<'_>, report: &mut Report) {
             }
         }
     }
+}
+
+fn stub_branches(ctx: &Context<'_>) -> HashSet<emela_resolve::hir::Span> {
+    let mut stubs = HashSet::new();
+    for (_, expr) in ctx.hir.exprs.iter() {
+        if let ExprKind::If {
+            then_branch,
+            else_branch: Some(other),
+            ..
+        } = &expr.kind
+            && ctx
+                .sole_expr(*then_branch)
+                .is_some_and(|id| ctx.is_todo(id))
+            && ctx.sole_expr(*other).is_some_and(|id| ctx.is_todo(id))
+        {
+            stubs.insert(expr.span);
+        }
+    }
+    stubs
 }
 
 // Keep node boundaries: removing just the whitespace from text would also

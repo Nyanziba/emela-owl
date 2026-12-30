@@ -154,3 +154,15 @@ fn long_version_identifies_the_checked_frontend() {
     let version = String::from_utf8(version.stdout).unwrap();
     assert!(version.contains(report["emela_revision"].as_str().unwrap()));
 }
+
+#[test]
+fn untrusted_paths_cannot_add_terminal_escapes_or_diagnostic_lines() {
+    let dir = tempfile::tempdir().unwrap();
+    let filename = dir.path().join("bad\u{1b}[31m\nname.emel");
+    let output = cmd().arg(filename).output().unwrap();
+    assert_eq!(output.status.code(), Some(2));
+    let text = String::from_utf8(output.stdout).unwrap();
+    assert!(!text.contains('\u{1b}'));
+    assert!(!text.contains("\nname.emel"));
+    assert!(text.contains("Inspection incomplete."));
+}
