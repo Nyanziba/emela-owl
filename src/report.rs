@@ -11,7 +11,7 @@ use crate::rule::{Level, Rule};
 use crate::{Args, EMELA_REVISION, SCHEMA, VERSION};
 use std::path::PathBuf;
 
-#[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Serialize)]
+#[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize)]
 pub struct Position {
     pub line: u32,
     pub column: usize,
@@ -30,7 +30,7 @@ impl Position {
     }
 }
 
-#[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Serialize)]
+#[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize)]
 pub struct Place {
     pub path: String,
     pub start: Option<Position>,
@@ -88,6 +88,10 @@ pub struct Finding {
     pub hint: String,
     pub location: Option<Place>,
     pub related: Vec<Related>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fingerprint: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub status: Option<crate::baseline::Status>,
 }
 
 impl Finding {
@@ -102,6 +106,8 @@ impl Finding {
             hint: d.hint.to_owned(),
             location: Some(location),
             related: Vec::new(),
+            fingerprint: None,
+            status: None,
         }
     }
 
@@ -142,6 +148,8 @@ impl Finding {
             hint: hint.into(),
             location: None,
             related: Vec::new(),
+            fingerprint: None,
+            status: None,
         }
     }
 
@@ -178,6 +186,8 @@ impl Finding {
             hint,
             location,
             related,
+            fingerprint: None,
+            status: None,
         }
     }
 }
@@ -198,7 +208,7 @@ pub struct Complexity {
 }
 
 #[derive(Default, Serialize)]
-struct Summary {
+pub(crate) struct Summary {
     total: usize,
     blocking: usize,
     review: usize,
@@ -214,6 +224,8 @@ pub struct Inputs {
     pub config_path: Option<PathBuf>,
     pub policy: crate::config::Config,
     pub explicitly_selected: bool,
+    pub collect_keys: bool,
+    pub compare_git: bool,
 }
 
 #[derive(Serialize)]
@@ -236,7 +248,9 @@ pub struct Report {
     pub baseline: Option<Baseline>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub complexity: Option<Vec<Complexity>>,
-    summary: Summary,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub comparison: Option<crate::baseline::Comparison>,
+    pub(crate) summary: Summary,
     pub diagnostics: Vec<Finding>,
     #[serde(skip)]
     deny_review: bool,
@@ -292,12 +306,18 @@ impl Report {
                 policy: args.policy.clone(),
                 config_path: args.config.clone(),
                 explicitly_selected: !args.only.is_empty(),
+                collect_keys: args.new_only
+                    || args.baseline.is_some()
+                    || args.write_baseline.is_some()
+                    || args.sarif,
+                compare_git: args.new_only && args.baseline.is_none() && args.diff.is_some(),
                 ..Inputs::default()
             },
             ignored: args.ignore.iter().map(|r| (*r, 0)).collect(),
             skipped: BTreeMap::new(),
             reference: args.diff.clone(),
             baseline: None,
+            comparison: None,
             complexity: args.complexity.then(Vec::new),
             note_no_diff: args.diff.is_none() && review && args.only.is_empty(),
             summary: Summary::default(),
@@ -340,7 +360,11 @@ impl Report {
     }
 
     pub fn baseline_errors(&mut self, other: Report) {
-        for mut d in other.diagnostics {
+        for mut d in other
+            .diagnostics
+            .into_iter()
+            .filter(|d| d.level == Level::Error)
+        {
             d.message = format!("Baseline: {}", d.message);
             if let Some(at) = d.location.take() {
                 d = d.related("baseline_error", at);
@@ -372,10 +396,7 @@ impl Report {
         self.diagnostics.push(error);
     }
 
-    pub fn finish(&mut self, limit: Option<usize>) {
-        if let Some(rows) = &mut self.complexity {
-            rows.sort_by(|a, b| a.location.cmp(&b.location));
-        }
+    pub fn sort(&mut self) {
         self.diagnostics.sort_by(|a, b| {
             (&a.location, a.id, &a.related, &a.message).cmp(&(
                 &b.location,
@@ -384,7 +405,15 @@ impl Report {
                 &b.message,
             ))
         });
+    }
+
+    pub fn finish(&mut self, limit: Option<usize>) {
+        self.sort();
+        if let Some(rows) = &mut self.complexity {
+            rows.sort_by(|a, b| a.location.cmp(&b.location));
+        }
         let s = &mut self.summary;
+        *s = Summary::default();
         s.total = self.diagnostics.len();
         for d in &self.diagnostics {
             s.blocking += usize::from(d.blocking);
@@ -446,7 +475,22 @@ impl Report {
                 )?;
             }
         }
+        if let Some(c) = &self.comparison {
+            writeln!(
+                out,
+                "Compared with {} — {} new, {} existing, {} resolved, {} unassessed, {} suppressed",
+                safe(&c.source),
+                c.new,
+                c.existing,
+                c.resolved,
+                c.unassessed,
+                c.suppressed
+            )?;
+        }
         for d in &self.diagnostics {
+            if let Some(status) = &d.status {
+                write!(out, "[{}] ", status.label())?;
+            }
             if let Some(at) = &d.location {
                 write!(out, "{}: ", at.text())?;
             }

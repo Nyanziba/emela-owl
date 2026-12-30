@@ -17,12 +17,15 @@ extern crate emela_types_029 as emela_types;
 
 #[cfg(feature = "emela-0-29")]
 extern crate emela_lsp_029 as emela_lsp;
+mod baseline;
 mod config;
 mod frontend;
 mod git;
+mod output;
 mod report;
 mod rule;
 mod rules;
+mod sarif;
 
 use std::ffi::OsString;
 use std::io::{self, Write};
@@ -102,6 +105,21 @@ struct Args {
     /// Show at most N diagnostics without changing counts or exit status
     #[arg(long, value_name = "N")]
     limit: Option<NonZeroUsize>,
+    /// Explain a single rule with its verified example and counterexample
+    #[arg(long,value_name="ID", conflicts_with_all=["list_rules","path","only","ignore","config","review","ai_review","deny_review","diff","complexity","limit"])]
+    explain: Option<Rule>,
+    /// Save counts of selected complete static findings before the display limit
+    #[arg(long,value_name="FILE", conflicts_with_all=["list_rules","explain","baseline","new_only"])]
+    write_baseline: Option<PathBuf>,
+    /// Compare with a saved static report and show added, existing and resolved counts
+    #[arg(long,value_name="FILE", conflicts_with_all=["list_rules","explain"])]
+    baseline: Option<PathBuf>,
+    /// Only display and gate new findings (with --baseline or --diff)
+    #[arg(long,conflicts_with_all=["list_rules","explain"])]
+    new_only: bool,
+    /// Emit one SARIF 2.1.0 log
+    #[arg(long,conflicts_with_all=["json","list_rules","explain"])]
+    sarif: bool,
     /// Read explicit project policy from a TOML file
     #[arg(long, value_name = "FILE", conflicts_with = "list_rules")]
     config: Option<PathBuf>,
@@ -115,15 +133,34 @@ struct Args {
     list_rules: bool,
 }
 
-fn catalogue(out: &mut impl Write, json: bool) -> io::Result<()> {
-    let rules = Rule::ALL.iter().map(|r| r.describe());
+fn catalogue(out: &mut impl Write, json: bool, explain: Option<Rule>) -> io::Result<()> {
+    let rules = Rule::ALL
+        .iter()
+        .filter(|&&r| explain.is_none_or(|x| x == r))
+        .map(|r| r.describe());
+    let rows: &[(&str, &str, &str, usize, &str)] =
+        include!(concat!(env!("OUT_DIR"), "/examples.rs"));
+    let examples = rows
+        .iter()
+        .filter(|row| explain.is_some_and(|r| r.describe().id == row.0));
     if json {
-        let value = serde_json::json!({
+        let mut value = serde_json::json!({
             "schema_version": SCHEMA,
             "tool_version": VERSION,
             "emela_revision": EMELA_REVISION,
             "rules": rules.collect::<Vec<_>>(),
         });
+        if explain.is_some() {
+            value["examples"] = serde_json::Value::Array(
+                examples
+                    .map(|(_, kind, file, line, code)| {
+                        serde_json::json!({
+                            "kind":kind,"path":file,"line":line,"source":code
+                        })
+                    })
+                    .collect(),
+            );
+        }
         serde_json::to_writer(&mut *out, &value)?;
         writeln!(out)
     } else {
@@ -140,6 +177,18 @@ fn catalogue(out: &mut impl Write, json: bool) -> io::Result<()> {
                 "{}  {group:7}  {}\n  {}\n  help: {}",
                 r.id, r.name, r.message, r.hint
             )?;
+            if let Some(key) = r.id.parse::<Rule>().ok().and_then(Rule::config_key) {
+                writeln!(out, "  requires --config with {key}")?;
+            }
+            if r.requires_project {
+                writeln!(out, "  requires a Pome project")?;
+            }
+        }
+        for (_, kind, file, line, code) in examples {
+            writeln!(out, "  {kind}  {file}:{line}")?;
+            for row in code.lines() {
+                writeln!(out, "    {row}")?;
+            }
         }
         Ok(())
     }
@@ -150,6 +199,7 @@ fn invoke(out: &mut impl Write) -> io::Result<u8> {
     let mut experimental = Vec::new();
     let mut options = true;
     let mut json = false;
+    let mut as_sarif = false;
     let args: Vec<OsString> = std::env::args_os()
         .filter(|arg| {
             if arg == "--" {
@@ -157,6 +207,7 @@ fn invoke(out: &mut impl Write) -> io::Result<u8> {
             }
             if options {
                 json |= arg == "--json";
+                as_sarif |= arg == "--sarif";
                 if let Some(name) = arg
                     .to_str()
                     .and_then(|s| s.strip_prefix(emela_driver::FLAG_PREFIX))
@@ -184,14 +235,30 @@ fn invoke(out: &mut impl Write) -> io::Result<u8> {
                 "See --help and --list-rules.",
             ));
             report.finish(None);
-            report.write(out, json)?;
+            if as_sarif && !json {
+                sarif::write(out, &report)?;
+            } else {
+                report.write(out, json)?;
+            }
             return Ok(report.exit_code);
         }
     };
-    if args.list_rules {
-        catalogue(out, args.json)?;
+    if args.list_rules || args.explain.is_some() {
+        catalogue(out, args.json, args.explain)?;
         return Ok(0);
     }
+    let mut report = inspect(&mut args, &experimental, &emela_driver::OsFs);
+    baseline::process(&args, &mut report);
+    report.finish(args.limit.map(NonZeroUsize::get));
+    if args.sarif {
+        sarif::write(out, &report)?;
+    } else {
+        report.write(out, args.json)?;
+    }
+    Ok(report.exit_code)
+}
+
+fn inspect(args: &mut Args, experimental: &[String], fs: &dyn emela_driver::FileSystem) -> Report {
     let policy_error = match config::load(&args.config) {
         Ok(policy) => {
             args.review |= policy.review;
@@ -200,13 +267,19 @@ fn invoke(out: &mut impl Write) -> io::Result<u8> {
         }
         Err(e) => Some(config::invalid(e)),
     };
-    let mut report = Report::new(&args);
+    let mut report = Report::new(args);
     let path = args
         .path
         .as_deref()
         .unwrap_or_else(|| std::path::Path::new("."));
     if let Some(e) = policy_error {
         report.fail(e);
+    } else if args.new_only && args.baseline.is_none() && args.diff.is_none() {
+        report.fail(Finding::error(
+            "CLI001",
+            "--new-only needs --baseline or --diff.",
+            "Provide a saved report or local Git ref.",
+        ));
     } else if let Some(key) = args.only.iter().find_map(|r| args.policy.missing(*r)) {
         report.fail(config::invalid(format!(
             "selected rule requires --config with {key}"
@@ -224,11 +297,9 @@ fn invoke(out: &mut impl Write) -> io::Result<u8> {
             "Specify the project or an Emela file in its working tree.",
         ));
     } else {
-        frontend::inspect(path, experimental, &mut report);
+        frontend::inspect(fs, path, experimental.to_vec(), &mut report);
     }
-    report.finish(args.limit.map(NonZeroUsize::get));
-    report.write(out, args.json)?;
-    Ok(report.exit_code)
+    report
 }
 
 fn main() -> ExitCode {
@@ -249,6 +320,26 @@ fn main() -> ExitCode {
                 eprintln!("emela-lint: {err}");
             }
             ExitCode::from(2)
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn every_rule_ships_both_examples_for_this_frontend() {
+        let rows: &[(&str, &str, &str, usize, &str)] =
+            include!(concat!(env!("OUT_DIR"), "/examples.rs"));
+        for rule in Rule::ALL {
+            let id = rule.describe().id;
+            for kind in ["example", "counterexample"] {
+                assert!(
+                    rows.iter()
+                        .any(|r| r.0 == id && r.1 == kind && !r.4.trim().is_empty()),
+                    "{id} {kind}"
+                );
+            }
         }
     }
 }

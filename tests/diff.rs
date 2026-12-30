@@ -715,3 +715,27 @@ fn removal_of_policy_is_detected_without_executing_the_previous_settings() {
     assert_eq!(ids(&r), ["EL515"]);
     assert!(location(&r, 0).is_null());
 }
+
+#[test]
+fn new_only_compares_static_findings_to_git_but_keeps_change_rules() {
+    let temp = repo(&[(
+        "src/lib.emel",
+        "fn old(){ todo() }\npub fn lost(n: Int) { n + 3 }",
+    )]);
+    let root = temp.path();
+    let old = "# header\nfn old(){ todo() }\nfn added(){ todo() }\n";
+    fs::write(root.join("src/lib.emel"), old).unwrap();
+    let r = lint(root, &["--new-only"], 1);
+    assert_eq!(r["comparison"]["existing"], 1);
+    assert_eq!(r["comparison"]["new"], 1);
+    assert_eq!(r["comparison"]["suppressed"], 1);
+    assert!(ids(&r).contains(&"EL001"));
+    assert!(ids(&r).iter().any(|id| id.starts_with("EL5")));
+    let unchanged = lint(root, &["--only", "EL001", "--new-only", "--limit", "1"], 1);
+    assert_eq!(location(&unchanged, 0)["start"]["line"], 3);
+    fs::write(root.join("src/lib.emel"), "fn old(){ todo() }").unwrap();
+    let r = lint(root, &["--new-only"], 0);
+    assert!(ids(&r).iter().all(|id| id.starts_with("EL5")));
+    assert!(!ids(&r).is_empty());
+    lint(root, &["--new-only", "--deny-review"], 1);
+}

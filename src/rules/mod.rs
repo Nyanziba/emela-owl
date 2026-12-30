@@ -9,6 +9,7 @@ mod duplicates;
 mod effects;
 mod flow;
 mod functions;
+mod identity;
 mod lifetime;
 mod logic;
 mod metrics;
@@ -119,7 +120,7 @@ pub fn inspect(
     } else {
         Vec::new()
     };
-    if !historical {
+    if !historical || report.inputs.collect_keys {
         checks::run(&ctx, report);
         if [Rule::EL103, Rule::EL203, Rule::EL204, Rule::EL212]
             .into_iter()
@@ -133,7 +134,7 @@ pub fn inspect(
         let index = flow::Index::build(&ctx);
         if diff {
             snapshot = Some(diff::capture(&ctx, &fns, &index));
-            if historical {
+            if historical && !report.inputs.collect_keys {
                 return snapshot;
             }
         }
@@ -159,6 +160,9 @@ pub fn inspect(
     }
     if report.selected(Rule::EL005) {
         branches::run(&ctx, report);
+    }
+    if report.inputs.collect_keys {
+        identity::attach(&ctx, report);
     }
     snapshot
 }

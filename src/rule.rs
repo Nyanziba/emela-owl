@@ -23,7 +23,7 @@ pub struct Description {
 
 macro_rules! catalogue {
     ($($id:ident, $level:ident, $name:literal, $message:literal, $hint:literal;)*) => {
-        #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, serde::Deserialize)]
         pub enum Rule { $($id,)* }
 
         impl Rule {

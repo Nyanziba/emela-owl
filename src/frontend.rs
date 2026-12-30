@@ -3,7 +3,7 @@
 use std::io::{self, Read};
 use std::path::Path;
 
-use emela_driver::{self as driver, FileSystem, Input, MemoryFiles, OsFs, SourceDb, Typecheck};
+use emela_driver::{self as driver, FileSystem, Input, MemoryFiles, SourceDb, Typecheck};
 use emela_pome::fetch::{
     Fetcher,
     config::Config,
@@ -21,7 +21,7 @@ impl Transport for Offline {
     }
 }
 
-pub fn inspect(path: &Path, experimental: Vec<String>, report: &mut Report) {
+pub fn inspect(fs: &dyn FileSystem, path: &Path, experimental: Vec<String>, report: &mut Report) {
     if path == Path::new("-") {
         let mut src = String::new();
         if let Err(e) = io::stdin().read_to_string(&mut src) {
@@ -41,7 +41,7 @@ pub fn inspect(path: &Path, experimental: Vec<String>, report: &mut Report) {
             false,
         );
     } else {
-        let Some((input, current)) = check(&OsFs, path, experimental.clone(), report, false) else {
+        let Some((input, current)) = check(fs, path, experimental.clone(), report, false) else {
             return;
         };
         let Some(reference) = report.reference.clone() else {
@@ -72,6 +72,12 @@ pub fn inspect(path: &Path, experimental: Vec<String>, report: &mut Report) {
             return;
         }
         let mut historical = Report::new(&crate::Args::default());
+        if report.inputs.compare_git {
+            historical.active_rules.clone_from(&report.active_rules);
+            historical.inputs.policy.clone_from(&report.inputs.policy);
+            historical.inputs.collect_keys = true;
+            historical.ignored = report.ignored.keys().map(|r| (*r, 0)).collect();
+        }
         let target = if input.single_file {
             input.entry.as_deref().unwrap_or(&input.base)
         } else {
@@ -86,7 +92,10 @@ pub fn inspect(path: &Path, experimental: Vec<String>, report: &mut Report) {
                 if old_input.single_file == input.single_file && old_input.base == input.base =>
             {
                 rules::diff::policy::compare(&git, &historical, report);
-                rules::diff::compare(old, current, report)
+                rules::diff::compare(old, current, report);
+                if report.inputs.compare_git && report.complete {
+                    crate::baseline::against_git(&historical, report);
+                }
             }
             Some(_) => report.fail(Finding::error(
                 "GIT002",
@@ -181,7 +190,7 @@ fn check(
     #[cfg(not(feature = "emela-0-29"))]
     let mut frontend = {
         let lib_dir = driver::lib_dir(|name| std::env::var_os(name));
-        let library = match driver::Library::load(&OsFs, lib_dir.as_deref()) {
+        let library = match driver::Library::load(&driver::OsFs, lib_dir.as_deref()) {
             Ok(lib) => lib,
             Err(errors) => {
                 let sources = SourceDb::new();
