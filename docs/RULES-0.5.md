@@ -1,21 +1,21 @@
-# Emela Lint 0.5 の検査
+# Emela Owl で使える 0.5 の追加検査
 
-新たに追加した7ルールはすべて要確認です。通常は確認の材料として表示し、`--deny-review` がある場合だけ終了値1の対象にします。従来の警告6種類は引き続き終了値1の対象です。例のコマンドは CLI を PATH に置き、リポジトリまたは配布アーカイブのルートで実行します。安定版を使う場合は `emela-lint-0.29` に読み替えてください。
+新たに追加した7ルールはすべて要確認です。通常は確認の材料として表示し、`--deny-review` がある場合だけ終了値1の対象にします。従来の警告6種類は引き続き終了値1の対象です。例のコマンドは CLI を PATH に置き、リポジトリまたは配布アーカイブのルートで実行します。安定版を使う場合は `emela-owl-0.29` に読み替えてください。
 
 ## 公式警告を一緒に確認する
 
 ```sh
-emela-lint --review --official cases/integration/official
-emela-lint-0.29 --review --official cases/integration/official
-emela-lint --deny-official --json cases/integration/clean
+emela-owl --review --official cases/integration/official
+emela-owl-0.29 --review --official cases/integration/official
+emela-owl --deny-official --json cases/integration/clean
 ```
 
 [テストの例](../cases/integration/official/src/lib.emel)では `fee(3)` の結果を捨て、定数だけを比較しています。[修正例](../cases/integration/clean/src/lib.emel)では計算結果を直接検証します。
 
 | 実行ファイル | `official.mode` | テストの例で得られる診断 |
 |---|---|---|
-| `emela-lint` | `lint` | 公式 W3003 と独自の EL601 |
-| `emela-lint-0.29` | `check` | 独自の EL601。0.29.3 には公式 lint 段階がありません |
+| `emela-owl` | `lint` | 公式 W3003 と独自の EL601 |
+| `emela-owl-0.29` | `check` | 独自の EL601。0.29.3 には公式 lint 段階がありません |
 | どちらも公式警告を指定しない場合 | `off` | `--review` で EL601。コンパイルエラーは常に表示します |
 
 開発版は組み込んだ [Emela の lint 処理](https://github.com/emela-lang/emela/blob/705452537322d06b99d1714b9aeb0614c0b1860a/spec/tooling/commands.md#L260-L277) で検査します。公式のコマンドや仕様に独自のルールを追加する必要はありません。`--official` では同じ解析結果を使い、元の警告コード、位置、ラベル、補足を `source = "emela"` で表示します。対象の解析に失敗したときは終了値2になり、追加の解析を省くことがあります。`official.ran` は指定した公式処理を呼び出せたかを示します。
@@ -27,8 +27,8 @@ emela-lint --deny-official --json cases/integration/clean
 ## 公開 API の互換性
 
 ```sh
-emela-lint --diff HEAD --only EL516,EL517,EL518 .
-emela-lint --review --official --diff main --json .
+emela-owl --diff HEAD --only EL516,EL517,EL518 .
+emela-owl --review --official --diff main --json .
 ```
 
 `HEAD` はコミット前の検査に、`main` はそのブランチとの共通祖先からの比較に使います。コミット後に同じブランチと比較すると `baseline.is_head` が `true` になり、未コミットの変更だけが対象になります。比較元と現在のコードを個別に型検査し、どちらかが壊れているときは互換性の結果を出しません。
@@ -67,9 +67,9 @@ JSON の `api_replay`、SARIF の `runs[0].properties.apiReplay` で確認でき
 `--audit-suppressions` を指定するか、`--config` で `[[exception]]` を含むファイルを指定すると、要確認も含めて検査し、実際の除外状況を集計します。`[[exception]]` は理由や期限の記録です。この設定だけでは指摘を隠しません。
 
 ```sh
-emela-lint --audit-suppressions --ignore EL001 cases/integration/audit
-emela-lint --ignore EL001 --config cases/integration/audit/expired.toml cases/integration/audit
-emela-lint --ignore EL001 --config cases/integration/audit/approved.toml cases/integration/audit
+emela-owl --audit-suppressions --ignore EL001 cases/integration/audit
+emela-owl --ignore EL001 --config cases/integration/audit/expired.toml cases/integration/audit
+emela-owl --ignore EL001 --config cases/integration/audit/approved.toml cases/integration/audit
 ```
 
 [例のコード](../cases/integration/audit/src/lib.emel)には `todo()` が2件あります。最初のコマンドは未承認の除外を、次は[期限切れの例](../cases/integration/audit/expired.toml)の4つの問題を表示します。最後は[理由、期限、上限を指定した例](../cases/integration/audit/approved.toml)で、除外2件と監査の指摘0件を確認できます。`--ignore EL001` を外すと元の警告2件が出ます。
@@ -103,7 +103,7 @@ max_count = 2
 ### AI が変更した例外も比較する
 
 ```sh
-emela-lint --audit-suppressions --config emela-lint.toml --diff main \
+emela-owl --audit-suppressions --config emela-owl.toml --diff main \
   --baseline lint-baseline.json --new-only --official --json .
 ```
 

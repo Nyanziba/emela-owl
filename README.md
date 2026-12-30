@@ -1,38 +1,63 @@
-# emela-lint
+# Emela Owl
 
 AI が書いた変更をレビューに出す前に、**何を検証できていないか、どこに仮実装や重複が残ったか**を調べる Emela 用の独立 CLI です。Emela 本体の構文解析・名前解決・型検査を使います。実行時に AI やネットワークは不要です。対象コードを実行せず、作者を推定しません。ソースを変更する CLI 操作は `--fix` だけです。
 
-**0.5.0 では公開 API の変更と検査除外を確認する7種類を追加し、全112ルールになりました。** 既定の警告は6種類、任意の要確認は106種類です。`--official` で公式の警告も同時に読めます。[新しい検査の例と反例](docs/RULES-0.5.md) ・ [0.4 の検査一覧](docs/RULES-0.4.md) ・ [0.3 の検査一覧](docs/RULES-0.3.md)
+**v0.6.0 で名前を Emela Owl に変更し、Windows x64 に対応しました。** 公式の `emela lint` と併用できます。独自の検査は112種類で、既定の警告6種類と任意の要確認106種類があります。`--official` を加えると公式の警告も一度に読めます。[公開 API・検査除外の例と反例](docs/RULES-0.5.md) ・ [0.4 の検査一覧](docs/RULES-0.4.md) ・ [0.3 の検査一覧](docs/RULES-0.3.md)
 
 ## インストール
 
-macOS と Linux の arm64、x86_64 で、両方の解析器をまとめてインストールできます。実行には `sh`、`curl`、`tar`、`sha256sum` または `shasum` が必要です。
+### Windows x64
+
+Windows PowerShell 5.1 以降で実行します。ZIP を手動で展開する場合は [Windows 版](https://github.com/Nyanziba/emela-owl/releases/download/v0.6.0/emela-owl-0.6.0-windows-x86_64.zip) の `dist` フォルダーから起動できます。
+
+```powershell
+$installer = Join-Path $env:TEMP "emela-owl-$([guid]::NewGuid()).ps1"
+curl.exe -qfsSL --proto '=https' --proto-redir '=https' https://github.com/Nyanziba/emela-owl/releases/latest/download/install.ps1 -o $installer
+if ($LASTEXITCODE -ne 0) { throw 'Download failed' }
+& $installer
+$env:Path = "$env:LOCALAPPDATA\Programs\Emela Owl\bin;$env:Path"
+emela-owl --version
+emela-owl-0.29 --version
+```
+
+### macOS・Linux
+
+arm64 と x86_64 に対応しています。
 
 ```sh
-curl -qfsSL --proto '=https' --proto-redir '=https' https://github.com/Nyanziba/emela-lint/releases/latest/download/install.sh | sh
+curl -qfsSL --proto '=https' --proto-redir '=https' https://github.com/Nyanziba/emela-owl/releases/latest/download/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
-emela-lint --version
-emela-lint-0.29 --version
+emela-owl --version
+emela-owl-0.29 --version
 ```
+
+どちらの手順も GitHub Release のスクリプトを実行し、アーカイブの SHA-256 と2つの解析器の版を確認します。上の PATH 設定は現在のシェルだけに有効です。事前の内容確認、オフライン導入、CI での版固定については [導入・更新・削除](docs/INSTALL.md) と [v0.6.0 の配布物](https://github.com/Nyanziba/emela-owl/releases/tag/v0.6.0) を参照してください。
+
+### プロジェクトに合う解析器を選ぶ
 
 | コマンド | 組み込んだ Emela | `--official` の処理 |
 |---|---|---|
-| `emela-lint` | 0.30.0-dev | 公式 `lint` の警告を含める |
-| `emela-lint-0.29` | 0.29.3 | この版で利用できる公式 `check` の警告を含める |
+| `emela-owl` | 0.30.0-dev | 公式 `lint` の警告を含める |
+| `emela-owl-0.29` | 0.29.3 | この版で利用できる公式 `check` の警告を含める |
 
-プロジェクトのルートで `emela-lint --official --review .` を実行します。コミット前の公開 API 変更を見るには `--diff HEAD`、検査除外を調べるには `--audit-suppressions` を加えます。
+プロジェクトのルートで `emela-owl --official --review .` を実行します。コミット前の公開 API 変更を見るには `--diff HEAD`、検査除外を調べるには `--audit-suppressions` を加えます。
 
-既定の導入先は `$HOME/.local/bin` です。シェル設定は変更しません。上のコマンドは GitHub Release から取得したスクリプトを実行します。事前に内容を確認する場合や CI で版を固定する場合は、[v0.5.0 の配布物](https://github.com/Nyanziba/emela-lint/releases/tag/v0.5.0)と[導入、更新、削除の手順](docs/INSTALL.md)を参照してください。アーカイブの SHA-256 は版ごとのスクリプトに固定しています。
+### v0.5.0 からの移行
+
+- 旧コマンド `emela-lint` と `emela-lint-0.29` も引き続き使えます。既存の CI は段階的に移行できます。
+- `--config emela-lint.toml` と保存済みの基準ファイルはそのまま使えます。JSON 第3版の診断元と SARIF の `tool.driver.name` は引き続き `emela-lint` です。
+- VS Code 拡張は表示名を **Emela Owl** に変更しました。拡張 ID と `emelaLint.*` の設定は引き継ぎます。LSP の独自診断元は新コマンドで `emela-owl`、旧コマンドで `emela-lint` です。
+- Git のリモートは `git remote set-url origin https://github.com/Nyanziba/emela-owl.git` で更新できます。旧版のファイルは [v0.5.0](https://github.com/Nyanziba/emela-owl/releases/tag/v0.5.0) に残しています。
 
 ## 使う場面から探す
 
 | やりたいこと | 使い方 |
 |---|---|
-| 公式の警告と EL を同時に読む | `emela-lint --official --review --json .` |
-| API を使っていた以前のコードを再検査する | `emela-lint --diff HEAD --only EL516,EL517,EL518 .` |
+| 公式の警告と EL を同時に読む | `emela-owl --official --review --json .` |
+| API を使っていた以前のコードを再検査する | `emela-owl --diff HEAD --only EL516,EL517,EL518 .` |
 | 検査を除外した根拠と期限を調べる | [検査除外の監査](docs/RULES-0.5.md#検査除外の監査) |
-| コミット前の変更で増えた指摘を調べる | `emela-lint --review --diff HEAD --new-only .` |
-| 検出理由と直し方を調べる | `emela-lint --explain EL601` |
+| コミット前の変更で増えた指摘を調べる | `emela-owl --review --diff HEAD --new-only .` |
+| 検出理由と直し方を調べる | `emela-owl --explain EL601` |
 | 修正案を確認してから適用する | [`--fix-dry-run` と `--fix`](docs/TOOLING.md#修正案を確認してから適用する) |
 | 既存の指摘を記録し、新規分だけを CI で使う | [基準ファイルと SARIF](docs/TOOLING.md#基準ファイルと比較する) |
 | 独自の依存ルール、公開範囲、変更範囲を決める | [TOML 設定](docs/TOOLING.md#プロジェクト規約を指定する) |
@@ -40,18 +65,18 @@ emela-lint-0.29 --version
 
 ## まず試す
 
-以下のサンプルは OS 別の配布アーカイブを展開したディレクトリで実行します。curl で導入済みなら、リポジトリを取得し、コマンドの `./dist/` を省略して実行できます。`dist/emela-lint-0.29` は Emela 0.29.3 向け、`dist/emela-lint` は 0.30.0 開発版向けです。ソースから作る場合は[ビルド手順](#ソースからビルドする)を使ってください。
+以下のサンプルは OS 別の配布アーカイブを展開したディレクトリで実行します。curl で導入済みなら、リポジトリを取得し、コマンドの `./dist/` を省略して実行できます。`dist/emela-owl-0.29` は Emela 0.29.3 向け、`dist/emela-owl` は 0.30.0 開発版向けです。ソースから作る場合は[ビルド手順](#ソースからビルドする)を使ってください。
 
-VS Code から使う場合は、コマンドパレットの **Extensions: Install from VSIX...** で `dist/emela-lint-0.5.0-darwin-arm64.vsix` を選びます。解析器を同梱しています。初期値は 0.30.0-dev です。0.29.3 を使う場合はユーザー設定の `emelaLint.frontend` を `0.29.3` にしてください。外部 CLI を使う場合は汎用版の `dist/emela-lint-0.5.0-universal.vsix` を選びます。[設定と使い方](editors/vscode/README.md)に詳しい手順があります。
+VS Code から使う場合は、コマンドパレットの **Extensions: Install from VSIX...** で Windows x64 では `dist/emela-owl-0.6.0-win32-x64.vsix`、Apple Silicon では `dist/emela-owl-0.6.0-darwin-arm64.vsix` を選びます。どちらも解析器を同梱しています。初期値は 0.30.0-dev です。0.29.3 を使う場合はユーザー設定の `emelaLint.frontend` を `0.29.3` にしてください。外部 CLI を使う場合は汎用版の `dist/emela-owl-0.6.0-universal.vsix` を選びます。[設定と使い方](editors/vscode/README.md)に詳しい手順があります。
 
 ```sh
-./dist/emela-lint-0.29 --review examples/before
-./dist/emela-lint-0.29 --deny-review examples/after
+./dist/emela-owl-0.29 --review examples/before
+./dist/emela-owl-0.29 --deny-review examples/after
 ```
 
 1つ目は警告 6 件と要確認 4 件を出し、終了値は 1 です。2つ目は指摘 0 件、終了値 0 です。どちらも公式の `emela test` では 4 件のテストが成功します。
 
-[修正前のテスト](examples/before/test/checkout.emel)の `Lib.quote(1, False) == 141` は、実際には `140 == 141` です。False を返して正常に終了するので、この間違いでテストは落ちません。EL004 はこの比較の位置と、検証する方法を示します。[修正後のテスト](examples/after/test/checkout.emel)は料金の仕様から求めた期待値を `assert` で確かめます。[今回の検証結果](docs/VERIFICATION-0.5.md)と[前版の検証結果](docs/VERIFICATION-0.4.md)も参照してください。
+[修正前のテスト](examples/before/test/checkout.emel)の `Lib.quote(1, False) == 141` は、実際には `140 == 141` です。False を返して正常に終了するので、この間違いでテストは落ちません。EL004 はこの比較の位置と、検証する方法を示します。[修正後のテスト](examples/after/test/checkout.emel)は料金の仕様から求めた期待値を `assert` で確かめます。[今回の検証結果](docs/VERIFICATION-0.6.md)と[前版の検証結果](docs/VERIFICATION-0.5.md)も参照してください。
 
 ## AI が書いたテストで何を検証できるか
 
@@ -69,9 +94,9 @@ fn detached() {
 この検証は `fee` の結果を使いません。実装を `n * 3` に変えても成功します。EL601 は捨てた呼び出しに印を付けます。仕様が「入力の2倍」であれば `assert fee(3) == 6` で結果を直接検証できます。
 
 ```sh
-./dist/emela-lint-0.29 --review cases/advanced/findings
-./dist/emela-lint-0.29 --deny-review cases/advanced/near_miss
-./dist/emela-lint-0.29 --explain EL601
+./dist/emela-owl-0.29 --review cases/advanced/findings
+./dist/emela-owl-0.29 --deny-review cases/advanced/near_miss
+./dist/emela-owl-0.29 --explain EL601
 ```
 
 1つ目は要確認36件、2つ目は0件で、どちらも終了値0です。3つ目はソース一式がない環境でも、実際に検査した例と反例を表示します。
@@ -79,7 +104,7 @@ fn detached() {
 ## 自動修正を試す
 
 ```sh
-./dist/emela-lint-0.29 --fix-dry-run examples/simplify.emel
+./dist/emela-owl-0.29 --fix-dry-run examples/simplify.emel
 ```
 
 [送料と割引を扱う例](examples/simplify.emel)に対して、5か所の差分を表示します。元のファイルは変わりません。[一時コピーへの適用手順](docs/TOOLING.md#修正案を確認してから適用する)では、適用後の修正候補が0件になることも確認できます。
@@ -89,9 +114,9 @@ fn detached() {
 [検査用コード集](cases/README.md)は全112ルールに、指摘すべき例とよく似た正常例を用意しています。構文名から例を探すには [Emela 0.29.3](cases/v029/SYNTAX.md) と [0.30.0-dev](cases/next/SYNTAX.md) の索引を使えます。
 
 ```sh
-./dist/emela-lint-0.29 --review cases/review/findings
-./dist/emela-lint-0.29 --deny-review cases/review/near_miss
-./dist/emela-lint --ai-review --json --complexity cases/review/next
+./dist/emela-owl-0.29 --review cases/review/findings
+./dist/emela-owl-0.29 --deny-review cases/review/near_miss
+./dist/emela-owl --ai-review --json --complexity cases/review/next
 ```
 
 1つ目は0.3 の共通の指摘28件で終了値0、2つ目は指摘0件で終了値0です。3つ目は開発版の `State`、`Task`、外部リソースの使用例で3件を返します。0.29.3 版では `cases/review/v029` を指定します。差分の7件は[一時リポジトリで比較する手順](cases/README.md#git-の検査を試す)で確認できます。
@@ -99,9 +124,9 @@ fn detached() {
 従来の検査も試せます。
 
 ```sh
-./dist/emela-lint-0.29 --deny-review cases/common/near_miss
-./dist/emela-lint-0.29 --only EL105,EL106 cases/common/findings
-./dist/emela-lint-0.29 --review --json cases/common/findings
+./dist/emela-owl-0.29 --deny-review cases/common/near_miss
+./dist/emela-owl-0.29 --only EL105,EL106 cases/common/findings
+./dist/emela-owl-0.29 --review --json cases/common/findings
 ```
 
 1 つ目は独自の指摘 0 件です。2 つ目は、検証を実行しないテスト 5 件と、全ての腕が同じ単純な値を返す `match` 4 件を表示します。3 つ目は既定の警告 25 件と要確認 25 件を JSON で返し、終了値は 1 です。どちらのビルドでも共通の例を検査できます。
@@ -120,11 +145,11 @@ python3 compiler-cases/verify.py --issue 1634 --targets all
 ## プロジェクトに使う
 
 ```sh
-./dist/emela-lint-0.29 --review --json /path/to/pome
-./dist/emela-lint-0.29 --review --diff main --complexity --json /path/to/pome
-./dist/emela-lint-0.29 --only EL103,EL104 /path/to/pome
-./dist/emela-lint-0.29 --list-rules
-printf '@test\nfn check_price() { 1 == 2 }\n' | ./dist/emela-lint-0.29 --json -
+./dist/emela-owl-0.29 --review --json /path/to/pome
+./dist/emela-owl-0.29 --review --diff main --complexity --json /path/to/pome
+./dist/emela-owl-0.29 --only EL103,EL104 /path/to/pome
+./dist/emela-owl-0.29 --list-rules
+printf '@test\nfn check_price() { 1 == 2 }\n' | ./dist/emela-owl-0.29 --json -
 ```
 
 - パスを省略するとカレントディレクトリから Pome を探します。プロジェクトのソースとテストを調べます。依存先、core、std は独自の指摘から除外します。
@@ -180,7 +205,7 @@ EL103 は、演算、呼び出し、分岐、束縛の合計が 3 個以上の�
 
 ## AI と CI の扱い
 
-以下は規約ファイルを指定しない Pome での件数です。規約が必要な6件は、[必要な設定](docs/TOOLING.md#プロジェクト規約を指定する)を加えると有効になります。全112件を使うには `--review --diff main --config emela-lint.toml --audit-suppressions` と6種類の設定が必要です。公式の警告はこの件数に含みません。
+以下は規約ファイルを指定しない Pome での件数です。規約が必要な6件は、[必要な設定](docs/TOOLING.md#プロジェクト規約を指定する)を加えると有効になります。全112件を使うには `--review --diff main --config emela-owl.toml --audit-suppressions` と6種類の設定が必要です。公式の警告はこの件数に含みません。
 
 | 指定 | 検査するルール | 終了値 1 にする指摘 |
 |---|---|---|
@@ -212,12 +237,12 @@ Git が必要なのは `--diff` を指定したときだけです。チェック
 
 `--review` 単独では人向けに差分未実施と表示し、JSON の `active_rules` から差分規則を除きます。`--only` に EL5xx を1件でも含めるときは `--diff` も必要です。`baseline.commit` が実際に比較したコミットです。`baseline.is_head` が `true` の場合は未コミット分だけを比較しています。`related` の `baseline_` で始まる役割はその時点の位置です。ファイルごと削除された場合、現在側の `location` は `null` です。
 
-CI で JSON を保存しても終了値を保つ例です。`EMELA_LINT` にはビルド済みのバイナリのパスを設定し、検査対象のルートで実行します。
+CI で JSON を保存しても終了値を保つ例です。`EMELA_OWL` にはビルド済みのバイナリのパスを設定し、検査対象のルートで実行します。
 
 ```sh
 status=0
-"$EMELA_LINT" --review --json . > emela-lint.json || status=$?
-cat emela-lint.json
+"$EMELA_OWL" --review --json . > emela-owl.json || status=$?
+cat emela-owl.json
 exit "$status"
 ```
 
@@ -235,8 +260,10 @@ Rust 1.95.0 と Cargo で動作確認しました。初回は Git と crates.io 
 ```sh
 mkdir -p dist
 cargo build --release --locked --no-default-features --features emela-0-29
+cp target/release/emela-owl dist/emela-owl-0.29
 cp target/release/emela-lint dist/emela-lint-0.29
 cargo build --release --locked
+cp target/release/emela-owl dist/emela-owl
 cp target/release/emela-lint dist/emela-lint
 ```
 
@@ -247,4 +274,4 @@ cp target/release/emela-lint dist/emela-lint
 
 検査できるのはコードに表れている事実です。テストの期待値が仕様に合うか、仕様が漏れていないか、著者が AI かどうかは判定できません。EL005 は離れた分岐や `match` の腕を比較しません。EL006 はテスト内の直接の検証とその前の式、`if` の条件、`match` の対象と各腕のガードを調べます。別の関数やラムダは追跡しません。EL103 は部分的に似た処理を拾いません。`with`、効果の別名、`for`、`ensure`、マークアップ、未解決の型など、安全に照合できない関数を見送ります。構文索引の網羅範囲と、各ルールが判定できる範囲は異なります。書き込みは `--fix` を指定したときの限定的な修正だけです。EL518 は同じ Pome 内で解決できた以前の参照を使い、変更のあった利用側は1回8ファイルまで再検査します。外部利用者や実行結果の互換性は保証しません。
 
-[0.5 の設計と Claude レビュー](docs/REVIEW-0.5.md) ・ [0.5 の検証手順と結果](docs/VERIFICATION-0.5.md) ・ [4 言語での実測](docs/SURVEY.md) ・ [初版の設計](docs/DESIGN.md) ・ [0.3 の設計とレビュー](docs/REVIEW-0.3.md) ・ [0.4 の設計と Claude レビュー](docs/REVIEW-0.4.md) ・ [0.4 の検証手順と結果](docs/VERIFICATION-0.4.md)
+[0.6 の移行と検証結果](docs/VERIFICATION-0.6.md) ・ [0.5 の設計と Claude レビュー](docs/REVIEW-0.5.md) ・ [0.5 の検証手順と結果](docs/VERIFICATION-0.5.md) ・ [4 言語での実測](docs/SURVEY.md) ・ [初版の設計](docs/DESIGN.md) ・ [0.3 の設計とレビュー](docs/REVIEW-0.3.md) ・ [0.4 の設計と Claude レビュー](docs/REVIEW-0.4.md) ・ [0.4 の検証手順と結果](docs/VERIFICATION-0.4.md)

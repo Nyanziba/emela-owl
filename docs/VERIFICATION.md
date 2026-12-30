@@ -108,5 +108,5 @@ cargo test --release --locked --no-default-features --features emela-0-29
 各版の debug と release で同じ 44 件を実行した。単一ファイル、標準入力、Pome、テスト、依存、ライブラリ、実験機能、エラー、非 ASCII 文字と CRLF を含む位置、出力順、無視・表示制限と終了値を含む。依存のキャッシュがない場合のエラーと、ソース・ロックファイルの内容が変わらないことも確認した。
 
 - 同形の関数 10,000 件を与え、最初の実装を参照する 9,999 件を数えた。`--limit 1` でも 9,998 件の省略と総数が残る。入れ子の `if` は debug で 200 段、release で 1,000 段を検査した。追加で 1,000 重の括弧と 1,000 項を加える式も release で処理できた。任意の深さを保証するものではない。
-- Python の jsonschema 4.26.0 で [Draft 2020-12 のスキーマ](https://github.com/Nyanziba/emela-lint/blob/c9552a8023e6ece45178e0d8572a1b7e63814506/docs/report.schema.json)を検証した。実プロジェクトの 192 文書（2 版 × 48 件 × 2 モード）と、ルール一覧、検査例、異常系、選択・除外・件数制限など 127 文書の計 319 文書が適合した。
+- Python の jsonschema 4.26.0 で [Draft 2020-12 のスキーマ](https://github.com/Nyanziba/emela-owl/blob/c9552a8023e6ece45178e0d8572a1b7e63814506/docs/report.schema.json)を検証した。実プロジェクトの 192 文書（2 版 × 48 件 × 2 モード）と、ルール一覧、検査例、異常系、選択・除外・件数制限など 127 文書の計 319 文書が適合した。
 - `summary.total` と表示数・省略数の整合、`complete`・`summary.blocking` と終了値の整合を確認した。作業ディレクトリを変えて同じ Pome を検査した統合テストでは JSON がバイト単位で一致した。

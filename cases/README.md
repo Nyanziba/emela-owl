@@ -6,10 +6,10 @@
 
 ## 最初に試す
 
-展開した `cases` の親ディレクトリで実行します。検査用コードだけの ZIP を使う場合は、`LINT` に手元の emela-lint 0.5.0 のパスを設定してください。`--review` は要確認を表示し、既定の警告だけで終了値を決めます。`--deny-review` は要確認でも失敗します。
+展開した `cases` の親ディレクトリで実行します。検査用コードだけの ZIP を使う場合は、`LINT` に手元の Emela Owl 0.6.0 のパスを設定してください。`--review` は要確認を表示し、既定の警告だけで終了値を決めます。`--deny-review` は要確認でも失敗します。
 
 ```sh
-LINT=./dist/emela-lint-0.29
+LINT=./dist/emela-owl-0.29
 "$LINT" --deny-review cases/common/valid
 "$LINT" --deny-review cases/common/near_miss
 "$LINT" --only EL105,EL106 cases/common/findings
@@ -176,9 +176,9 @@ cp -R cases/advanced/diff/changed/. "$work/"
 `common` と、使う版に合うディレクトリを選びます。各プロジェクトの `Pome.toml` が実験機能を有効にします。`invalid` は不正な入力を **1 ファイルずつ** 試すためのディレクトリです。[共通 24 件](common/invalid)、[安定版専用 3 件](v029/invalid)、[開発版専用 6 件](next/invalid) を用意しています。
 
 ```sh
-./dist/emela-lint-0.29 --review cases/v029/findings
-./dist/emela-lint --review cases/next/findings
-./dist/emela-lint --experimental-markup --json cases/next/invalid/markup_close.emelx
+./dist/emela-owl-0.29 --review cases/v029/findings
+./dist/emela-owl --review cases/next/findings
+./dist/emela-owl --experimental-markup --json cases/next/invalid/markup_close.emelx
 ```
 
 [旧構文の例](common/legacy.emel)の W4401 と、[失敗しない式への escape](common/near_miss/src/recovery.emel#L12) の W3201 は意図した公式警告です。構文の網羅は、固定した 2 版で構文木に現れるノード・トークンの種類について測っています。型や演算の組み合わせ、全ての実行経路、各ルールの検知率はこの数に含めません。
