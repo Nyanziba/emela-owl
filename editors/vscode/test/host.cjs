@@ -45,12 +45,19 @@ const timer = setTimeout(() => {
   console.error('VS Code extension test timed out.');
   processUnderTest.kill();
 }, 90000);
-processUnderTest.once('exit', code => {
+processUnderTest.once('close', code => {
   clearTimeout(timer);
   const success = fs.existsSync(path.join(tmp, 'passed'));
   if (success && code === 0) {
-    console.log('VS Code host OK — Emela ' + version);
-    fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 4 });
+    // On Windows, helpers may still hold profile files after Code exits.
+    fs.rm(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }, error => {
+      if (error) {
+        console.error('VS Code profile cleanup failed.', error);
+        process.exitCode = 1;
+        return;
+      }
+      console.log('VS Code host OK — Emela ' + version);
+    });
   } else {
     console.error('VS Code host failed. Test logs at ' + tmp);
     process.exitCode = 1;

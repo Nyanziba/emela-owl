@@ -46,7 +46,20 @@ async function run() {
   const review = await waitFor(() => diagnostics().find(d => d.code === 'EL619'), 'review diagnostic');
   assert.equal(review.severity, vscode.DiagnosticSeverity.Information);
   assert.equal(doc.getText(review.range), 'if b { True } else { False }');
-  const fixes = await vscode.commands.executeCommand('vscode.executeCodeActionProvider', doc.uri, review.range, 'quickfix');
+  // VS Code cancels an in-flight query when another provider registers.
+  // Only repeat the lookup on the same document version, never the edit.
+  const versionAtReview = doc.version;
+  const fixes = await waitFor(async () => {
+    assert.equal(doc.version, versionAtReview);
+    try {
+      return await vscode.commands.executeCommand('vscode.executeCodeActionProvider', doc.uri, review.range, 'quickfix');
+    } catch (error) {
+      if (error instanceof vscode.CancellationError ||
+          (error?.name === 'Canceled' && error?.message === 'Canceled')) return undefined;
+      throw error;
+    }
+  }, 'quick fix query to complete');
+  assert.equal(doc.version, versionAtReview);
   const fix = fixes.find(f => f.title.includes('EL619'));
   assert.ok(fix?.edit, 'Missing verified quick fix');
   assert.ok(await vscode.workspace.applyEdit(fix.edit));
