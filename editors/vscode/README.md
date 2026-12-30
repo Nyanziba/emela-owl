@@ -1,0 +1,45 @@
+# Emela Lint for VS Code
+
+Emela のテストや実装に残った仮実装、重複、条件の矛盾、検証漏れなどを編集中に表示します。Emela の構文解析と型検査はローカルで動きます。AI サービスへの送信、依存のダウンロード、プロジェクトのコード実行は行いません。
+
+## インストール
+
+1. 信頼できる配布元の VSIX を用意します。macOS の Apple Silicon 用には Emela 0.29.3 と 0.30.0-dev の解析器を同梱しています。汎用版では対象のマシンに CLI を用意し、ユーザー設定の `emelaLint.serverPath` に絶対パスを指定します。
+2. コマンドパレットで **Extensions: Install from VSIX...** を選び、VSIX を開きます。VS Code 1.85 以降が対象です。
+3. 信頼済みのワークスペースで `.emel` または `.emelx` を開きます。Pome では先にプロジェクトが必要とする依存を準備してください。開いているファイルの未保存の内容も検査します。
+4. **問題** パネルで `emela-lint` を確認します。ステータスバーに解析器の版が出ます。クリックすると出力を開けます。
+
+公式の Emela 拡張と併用できます。こちらは構文色分けや整形を登録しません。制限モードと仮想ワークスペースでは無効です。リモート接続では、ワークスペースが動くマシンに合った CLI とそのマシンのユーザー設定を使います。
+
+## 診断と修正
+
+```emela
+fn ready(active: Bool) { if active { True } else { False } }
+```
+
+この例では EL619 が表示されます。クイックフィックスを選ぶと `fn ready(active: Bool) { active }` にできます。候補は EL207 の末尾の一時変数、EL309 の一部の `Option.map`、EL619 の真偽値の冗長な式です。編集バッファで再検査した変更だけを提示し、適用と保存はエディタに任せます。保存時に自動修正を実行する設定は追加しません。
+
+## 設定
+
+| キー | 初期値 | 内容 |
+|---|---|---|
+| `emelaLint.enabled` | `true` | エディタの検査を有効化 |
+| `emelaLint.review` | `true` | 要確認を情報として表示。無効にすると既定の警告が中心になります |
+| `emelaLint.frontend` | `0.30.0-dev` | `0.29.3` に切り替え可能。ユーザー設定で指定 |
+| `emelaLint.serverPath` | 空 | ユーザー指定の実行ファイルを優先。空の場合は同梱版、次に PATH の `emela-lint` または `emela-lint-0.29` を検索 |
+| `emelaLint.configPath` | 空 | TOML の絶対パス。全フォルダーに同じ設定を適用。ユーザー設定で指定 |
+| `emelaLint.compilerDiagnostics` | `auto` | 公式拡張を検出するとコンパイラの個別エラーの重複を避けます。`show` と `hide` でも選択可能 |
+
+実行ファイルと規約ファイルのパスはリポジトリ内の設定から読みません。`serverPath` を指定した場合はその実行ファイルが使う版で固定されます。リポジトリごとに方針が異なる場合はウィンドウを分けるか、CLI の `--config` で指定してください。
+
+## 困ったとき
+
+- **Emela Lint: Show Output** でサーバーの版と起動エラーを確認できます。変更後に **Emela Lint: Restart Language Server** で再起動できます。
+- `LINT_INCOMPLETE` が出た場合は、コンパイラエラー、依存、ファイルの同期状態を確認してください。正しい版で `emela check` を実行し、必要ならファイルを開き直します。
+- Git 比較や基準ファイルとの比較は CLI で行います。`emela-lint --review --diff HEAD --new-only .` はコミット前の確認に使えます。
+
+## ソースからの検証
+
+Node.js 24.19.0 と npm 11 で検証しました。このディレクトリで `npm ci --ignore-scripts`、`npm test`、`npm run build` を実行します。`npm run package` は VSIX を生成します。`bin/` を空にすると外部 CLI を利用する汎用版です。
+
+実エディタでのテストは `VSCODE_EXECUTABLE` に本体実行ファイル、`EMELA_LINT_BIN` に対象の CLI、`EMELA_LINT_FRONTEND` に `0.29.3` または `0.30.0-dev` を指定して `npm run test:host` を実行します。使い捨てのプロファイルとサンプルに限定して、未保存の変更、診断、修正提案、取り消し、再起動を試します。

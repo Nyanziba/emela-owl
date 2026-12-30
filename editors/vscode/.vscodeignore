@@ -1,0 +1,8 @@
+**
+!package.json
+!README.md
+!out/extension.cjs
+!out/THIRD-PARTY-NOTICES.txt
+!bin/emela-lint
+!bin/emela-lint-0.29
+!bin/THIRD-PARTY-NOTICES.txt

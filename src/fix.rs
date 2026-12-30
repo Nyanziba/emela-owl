@@ -80,7 +80,7 @@ fn checked_path(path: &Path) -> Result<(), String> {
         if ["/tmp", "/var", "/etc"].iter().any(|s| {
             p == Path::new(s)
                 && p.canonicalize()
-                    .is_ok_and(|abs| abs == PathBuf::from(format!("/private{s}")))
+                    .is_ok_and(|abs| abs == Path::new(&format!("/private{s}")))
         }) {
             continue;
         }

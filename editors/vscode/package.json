@@ -1,0 +1,79 @@
+{
+  "name": "emela-lint",
+  "displayName": "Emela Lint",
+  "description": "Static review of Emela code and tests with local diagnostics and verified quick fixes.",
+  "publisher": "emela-lint",
+  "version": "0.4.0",
+  "private": true,
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Linters", "Programming Languages"],
+  "extensionKind": ["workspace"],
+  "activationEvents": ["onLanguage:emela", "onStartupFinished"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": false },
+    "virtualWorkspaces": { "supported": false }
+  },
+  "main": "./out/extension.cjs",
+  "contributes": {
+    "commands": [
+      { "command": "emelaLint.restart", "title": "Emela Lint: Restart Language Server" },
+      { "command": "emelaLint.showOutput", "title": "Emela Lint: Show Output" }
+    ],
+    "configuration": {
+      "title": "Emela Lint",
+      "properties": {
+        "emelaLint.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show lint diagnostics for open Emela source files."
+        },
+        "emelaLint.review": {
+          "type": "boolean",
+          "default": true,
+          "description": "Include optional review findings as information."
+        },
+        "emelaLint.frontend": {
+          "scope": "machine",
+          "type": "string",
+          "enum": ["0.30.0-dev", "0.29.3"],
+          "default": "0.30.0-dev",
+          "description": "Select the bundled frontend or PATH command. An explicit server path takes precedence."
+        },
+        "emelaLint.serverPath": {
+          "scope": "machine",
+          "type": "string",
+          "default": "",
+          "description": "Absolute path to an emela-lint executable on this machine. Leave empty for the bundled binary or PATH."
+        },
+        "emelaLint.configPath": {
+          "scope": "machine",
+          "type": "string",
+          "default": "",
+          "description": "Absolute path to a TOML lint policy. Applies to all workspace folders."
+        },
+        "emelaLint.compilerDiagnostics": {
+          "type": "string",
+          "enum": ["auto", "show", "hide"],
+          "default": "auto",
+          "description": "In auto mode, avoid duplicate compiler errors when the official Emela extension is installed."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node --test test/*.test.cjs",
+    "test:host": "node test/host.cjs",
+    "vscode:prepublish": "npm run build",
+    "package": "vsce package --no-dependencies --allow-missing-repository --skip-license"
+  },
+  "dependencies": {
+    "vscode-languageclient": "9.0.1"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2"
+  }
+}

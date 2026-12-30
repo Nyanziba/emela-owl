@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "emela-lint saved static findings, version 1",
+  "type": "object",
+  "required": ["version", "emela_revision", "entries"],
+  "properties": {
+    "version": { "const": 1 },
+    "emela_revision": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "entries": {
+      "type": "array",
+      "uniqueItems": true,
+      "description": "One entry per static rule and fingerprint. The reader also checks identities, counts and the exact frontend revision.",
+      "items": {
+        "type": "object",
+        "required": ["id", "fingerprint", "count"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^EL[0-46-9][0-9]{2}$" },
+          "fingerprint": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "count": { "type": "integer", "minimum": 1 }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

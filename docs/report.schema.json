@@ -12,7 +12,8 @@
     {
       "required": ["rules"],
       "properties": {
-        "rules": { "type": "array", "items": { "$ref": "#/$defs/rule" } }
+        "rules": { "type": "array", "items": { "$ref": "#/$defs/rule" } },
+        "examples": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/example" } }
       }
     },
     {
@@ -37,6 +38,8 @@
         "ignored": { "$ref": "#/$defs/counts" },
         "skipped": { "$ref": "#/$defs/counts" },
         "baseline": { "$ref": "#/$defs/baseline" },
+        "comparison": { "$ref": "#/$defs/comparison" },
+        "fixes": { "$ref": "#/$defs/fixes" },
         "complexity": { "type": "array", "items": { "$ref": "#/$defs/metric" } },
         "summary": { "$ref": "#/$defs/summary" },
         "diagnostics": { "type": "array", "items": { "$ref": "#/$defs/diagnostic" } }
@@ -70,6 +73,45 @@
       },
       "additionalProperties": false
     },
+    "comparison": {
+      "type": "object",
+      "description": "Counts of selected static findings before --new-only. Unassessed counts are unmatched entries for rules with skipped functions.",
+      "required": ["source", "new", "existing", "resolved", "unassessed", "suppressed"],
+      "properties": {
+        "source": { "type": "string" },
+        "new": { "$ref": "#/$defs/count" },
+        "existing": { "$ref": "#/$defs/count" },
+        "resolved": { "$ref": "#/$defs/count" },
+        "unassessed": { "$ref": "#/$defs/count" },
+        "suppressed": { "$ref": "#/$defs/count" }
+      },
+      "additionalProperties": false
+    },
+    "fixes": {
+      "type": "object",
+      "required": ["applied", "changes", "before", "after", "files", "written", "patch"],
+      "properties": {
+        "applied": { "type": "boolean" },
+        "changes": { "$ref": "#/$defs/count" },
+        "before": { "$ref": "#/$defs/count" },
+        "after": { "$ref": "#/$defs/count" },
+        "files": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+        "written": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+        "patch": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "example": {
+      "type": "object",
+      "required": ["kind", "path", "line", "source"],
+      "properties": {
+        "kind": { "enum": ["example", "counterexample"] },
+        "path": { "type": "string" },
+        "line": { "type": "integer", "minimum": 1 },
+        "source": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
     "metric": {
       "type": "object",
       "required": ["location", "name", "decisions", "max_nesting"],
@@ -90,7 +132,7 @@
     "ruleId": { "type": "string", "pattern": "^EL[0-9]{3}$" },
     "rule": {
       "type": "object",
-      "required": ["id", "name", "level", "message", "hint"],
+      "required": ["id", "name", "level", "message", "hint", "requires_config", "requires_diff", "requires_project"],
       "properties": {
         "id": { "$ref": "#/$defs/ruleId" },
         "requires_diff": { "type": "boolean" },
@@ -105,7 +147,7 @@
     },
     "summary": {
       "type": "object",
-      "description": "Counts after --ignore and before --limit. A blocking diagnostic can also count as a review or error.",
+      "description": "Counts after --ignore and --new-only and before --limit. A blocking diagnostic can also count as a review or error.",
       "required": ["total", "blocking", "review", "errors", "omitted"],
       "properties": {
         "total": { "$ref": "#/$defs/count" },
@@ -160,6 +202,8 @@
         "source": { "enum": ["emela-lint", "emela", "cli"] },
         "level": { "enum": ["warning", "review", "error"] },
         "blocking": { "type": "boolean" },
+        "fingerprint": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "status": { "enum": ["new", "existing"] },
         "message": { "type": "string" },
         "hint": { "type": "string" },
         "location": { "oneOf": [{ "$ref": "#/$defs/location" }, { "type": "null" }] },

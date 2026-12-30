@@ -1,3 +1,8 @@
 target/
 /dist/
 .DS_Store
+/editors/vscode/node_modules/
+/editors/vscode/out/
+/editors/vscode/bin/
+/editors/vscode/*.vsix
+/editors/vscode/.vscode-test/
