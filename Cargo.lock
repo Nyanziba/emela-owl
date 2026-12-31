@@ -327,19 +327,19 @@ name = "emela-codegen-c"
 version = "0.29.3"
 source = "git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc#6368ef09328cc3ebc7cb4a86939706775e00f9fc"
 dependencies = [
- "emela-core 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc)",
- "emela-lir 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc)",
+ "emela-core 0.29.3",
+ "emela-lir 0.29.3",
  "la-arena",
  "rustc-hash 2.1.5",
 ]
 
 [[package]]
 name = "emela-codegen-c"
-version = "0.29.3"
-source = "git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a#705452537322d06b99d1714b9aeb0614c0b1860a"
+version = "0.30.0"
+source = "git+https://github.com/emela-lang/emela.git?rev=3d7eee3ac63d50dbd083239ddead5fd4cc35393a#3d7eee3ac63d50dbd083239ddead5fd4cc35393a"
 dependencies = [
- "emela-core 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a)",
- "emela-lir 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a)",
+ "emela-core 0.30.0",
+ "emela-lir 0.30.0",
  "la-arena",
  "rustc-hash 2.1.5",
 ]
@@ -349,15 +349,15 @@ name = "emela-codegen-js"
 version = "0.29.3"
 source = "git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc#6368ef09328cc3ebc7cb4a86939706775e00f9fc"
 dependencies = [
- "emela-core 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc)",
+ "emela-core 0.29.3",
 ]
 
 [[package]]
 name = "emela-codegen-js"
-version = "0.29.3"
-source = "git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a#705452537322d06b99d1714b9aeb0614c0b1860a"
+version = "0.30.0"
+source = "git+https://github.com/emela-lang/emela.git?rev=3d7eee3ac63d50dbd083239ddead5fd4cc35393a#3d7eee3ac63d50dbd083239ddead5fd4cc35393a"
 dependencies = [
- "emela-core 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a)",
+ "emela-core 0.30.0",
 ]
 
 [[package]]
@@ -365,8 +365,8 @@ name = "emela-codegen-wasm"
 version = "0.29.3"
 source = "git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc#6368ef09328cc3ebc7cb4a86939706775e00f9fc"
 dependencies = [
- "emela-core 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc)",
- "emela-lir 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc)",
+ "emela-core 0.29.3",
+ "emela-lir 0.29.3",
  "la-arena",
  "rustc-hash 2.1.5",
  "wasm-encoder",
@@ -376,11 +376,11 @@ dependencies = [
 
 [[package]]
 name = "emela-codegen-wasm"
-version = "0.29.3"
-source = "git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a#705452537322d06b99d1714b9aeb0614c0b1860a"
+version = "0.30.0"
+source = "git+https://github.com/emela-lang/emela.git?rev=3d7eee3ac63d50dbd083239ddead5fd4cc35393a#3d7eee3ac63d50dbd083239ddead5fd4cc35393a"
 dependencies = [
- "emela-core 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a)",
- "emela-lir 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a)",
+ "emela-core 0.30.0",
+ "emela-lir 0.30.0",
  "la-arena",
  "rustc-hash 2.1.5",
  "wasm-encoder",
@@ -394,19 +394,19 @@ name = "emela-core"
 version = "0.29.3"
 source = "git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc#6368ef09328cc3ebc7cb4a86939706775e00f9fc"
 dependencies = [
- "emela-resolve 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc)",
- "emela-types 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc)",
+ "emela-resolve 0.29.3",
+ "emela-types 0.29.3",
  "la-arena",
  "rustc-hash 2.1.5",
 ]
 
 [[package]]
 name = "emela-core"
-version = "0.29.3"
-source = "git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a#705452537322d06b99d1714b9aeb0614c0b1860a"
+version = "0.30.0"
+source = "git+https://github.com/emela-lang/emela.git?rev=3d7eee3ac63d50dbd083239ddead5fd4cc35393a#3d7eee3ac63d50dbd083239ddead5fd4cc35393a"
 dependencies = [
- "emela-resolve 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a)",
- "emela-types 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a)",
+ "emela-resolve 0.30.0",
+ "emela-types 0.30.0",
  "la-arena",
  "rustc-hash 2.1.5",
 ]
@@ -417,16 +417,16 @@ version = "0.29.3"
 source = "git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc#6368ef09328cc3ebc7cb4a86939706775e00f9fc"
 dependencies = [
  "ariadne",
- "emela-codegen-c 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc)",
- "emela-codegen-js 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc)",
- "emela-codegen-wasm 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc)",
- "emela-core 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc)",
- "emela-fmt 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc)",
- "emela-lir 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc)",
- "emela-pome 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc)",
- "emela-resolve 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc)",
- "emela-syntax 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc)",
- "emela-types 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc)",
+ "emela-codegen-c 0.29.3",
+ "emela-codegen-js 0.29.3",
+ "emela-codegen-wasm 0.29.3",
+ "emela-core 0.29.3",
+ "emela-fmt 0.29.3",
+ "emela-lir 0.29.3",
+ "emela-pome 0.29.3",
+ "emela-resolve 0.29.3",
+ "emela-syntax 0.29.3",
+ "emela-types 0.29.3",
  "la-arena",
  "line-index",
  "pulldown-cmark",
@@ -438,20 +438,20 @@ dependencies = [
 
 [[package]]
 name = "emela-driver"
-version = "0.29.3"
-source = "git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a#705452537322d06b99d1714b9aeb0614c0b1860a"
+version = "0.30.0"
+source = "git+https://github.com/emela-lang/emela.git?rev=3d7eee3ac63d50dbd083239ddead5fd4cc35393a#3d7eee3ac63d50dbd083239ddead5fd4cc35393a"
 dependencies = [
  "ariadne",
- "emela-codegen-c 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a)",
- "emela-codegen-js 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a)",
- "emela-codegen-wasm 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a)",
- "emela-core 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a)",
- "emela-fmt 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a)",
- "emela-lir 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a)",
- "emela-pome 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a)",
- "emela-resolve 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a)",
- "emela-syntax 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a)",
- "emela-types 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a)",
+ "emela-codegen-c 0.30.0",
+ "emela-codegen-js 0.30.0",
+ "emela-codegen-wasm 0.30.0",
+ "emela-core 0.30.0",
+ "emela-fmt 0.30.0",
+ "emela-lir 0.30.0",
+ "emela-pome 0.30.0",
+ "emela-resolve 0.30.0",
+ "emela-syntax 0.30.0",
+ "emela-types 0.30.0",
  "la-arena",
  "line-index",
  "pulldown-cmark",
@@ -467,17 +467,17 @@ name = "emela-fmt"
 version = "0.29.3"
 source = "git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc#6368ef09328cc3ebc7cb4a86939706775e00f9fc"
 dependencies = [
- "emela-syntax 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc)",
+ "emela-syntax 0.29.3",
  "pretty",
  "rowan",
 ]
 
 [[package]]
 name = "emela-fmt"
-version = "0.29.3"
-source = "git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a#705452537322d06b99d1714b9aeb0614c0b1860a"
+version = "0.30.0"
+source = "git+https://github.com/emela-lang/emela.git?rev=3d7eee3ac63d50dbd083239ddead5fd4cc35393a#3d7eee3ac63d50dbd083239ddead5fd4cc35393a"
 dependencies = [
- "emela-syntax 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a)",
+ "emela-syntax 0.30.0",
  "pretty",
  "rowan",
 ]
@@ -487,17 +487,17 @@ name = "emela-lir"
 version = "0.29.3"
 source = "git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc#6368ef09328cc3ebc7cb4a86939706775e00f9fc"
 dependencies = [
- "emela-core 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc)",
+ "emela-core 0.29.3",
  "la-arena",
  "rustc-hash 2.1.5",
 ]
 
 [[package]]
 name = "emela-lir"
-version = "0.29.3"
-source = "git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a#705452537322d06b99d1714b9aeb0614c0b1860a"
+version = "0.30.0"
+source = "git+https://github.com/emela-lang/emela.git?rev=3d7eee3ac63d50dbd083239ddead5fd4cc35393a#3d7eee3ac63d50dbd083239ddead5fd4cc35393a"
 dependencies = [
- "emela-core 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a)",
+ "emela-core 0.30.0",
  "la-arena",
  "rustc-hash 2.1.5",
 ]
@@ -507,9 +507,9 @@ name = "emela-lsp"
 version = "0.29.3"
 source = "git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc#6368ef09328cc3ebc7cb4a86939706775e00f9fc"
 dependencies = [
- "emela-driver 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc)",
- "emela-pome 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc)",
- "emela-resolve 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc)",
+ "emela-driver 0.29.3",
+ "emela-pome 0.29.3",
+ "emela-resolve 0.29.3",
  "line-index",
  "lsp-server",
  "lsp-types",
@@ -519,12 +519,12 @@ dependencies = [
 
 [[package]]
 name = "emela-lsp"
-version = "0.29.3"
-source = "git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a#705452537322d06b99d1714b9aeb0614c0b1860a"
+version = "0.30.0"
+source = "git+https://github.com/emela-lang/emela.git?rev=3d7eee3ac63d50dbd083239ddead5fd4cc35393a#3d7eee3ac63d50dbd083239ddead5fd4cc35393a"
 dependencies = [
- "emela-driver 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a)",
- "emela-pome 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a)",
- "emela-resolve 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a)",
+ "emela-driver 0.30.0",
+ "emela-pome 0.30.0",
+ "emela-resolve 0.30.0",
  "line-index",
  "lsp-server",
  "lsp-types",
@@ -537,18 +537,18 @@ name = "emela-owl"
 version = "0.6.0"
 dependencies = [
  "clap",
- "emela-driver 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc)",
- "emela-driver 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a)",
- "emela-lsp 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc)",
- "emela-lsp 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a)",
- "emela-pome 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc)",
- "emela-pome 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a)",
- "emela-resolve 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc)",
- "emela-resolve 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a)",
- "emela-syntax 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc)",
- "emela-syntax 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a)",
- "emela-types 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc)",
- "emela-types 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a)",
+ "emela-driver 0.29.3",
+ "emela-driver 0.30.0",
+ "emela-lsp 0.29.3",
+ "emela-lsp 0.30.0",
+ "emela-pome 0.29.3",
+ "emela-pome 0.30.0",
+ "emela-resolve 0.29.3",
+ "emela-resolve 0.30.0",
+ "emela-syntax 0.29.3",
+ "emela-syntax 0.30.0",
+ "emela-types 0.29.3",
+ "emela-types 0.30.0",
  "line-index",
  "lsp-server",
  "lsp-types",
@@ -583,8 +583,8 @@ dependencies = [
 
 [[package]]
 name = "emela-pome"
-version = "0.29.3"
-source = "git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a#705452537322d06b99d1714b9aeb0614c0b1860a"
+version = "0.30.0"
+source = "git+https://github.com/emela-lang/emela.git?rev=3d7eee3ac63d50dbd083239ddead5fd4cc35393a#3d7eee3ac63d50dbd083239ddead5fd4cc35393a"
 dependencies = [
  "base64",
  "ed25519-dalek",
@@ -603,7 +603,7 @@ name = "emela-resolve"
 version = "0.29.3"
 source = "git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc#6368ef09328cc3ebc7cb4a86939706775e00f9fc"
 dependencies = [
- "emela-syntax 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc)",
+ "emela-syntax 0.29.3",
  "indexmap",
  "la-arena",
  "rowan",
@@ -613,10 +613,10 @@ dependencies = [
 
 [[package]]
 name = "emela-resolve"
-version = "0.29.3"
-source = "git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a#705452537322d06b99d1714b9aeb0614c0b1860a"
+version = "0.30.0"
+source = "git+https://github.com/emela-lang/emela.git?rev=3d7eee3ac63d50dbd083239ddead5fd4cc35393a#3d7eee3ac63d50dbd083239ddead5fd4cc35393a"
 dependencies = [
- "emela-syntax 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a)",
+ "emela-syntax 0.30.0",
  "indexmap",
  "la-arena",
  "rowan",
@@ -635,8 +635,8 @@ dependencies = [
 
 [[package]]
 name = "emela-syntax"
-version = "0.29.3"
-source = "git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a#705452537322d06b99d1714b9aeb0614c0b1860a"
+version = "0.30.0"
+source = "git+https://github.com/emela-lang/emela.git?rev=3d7eee3ac63d50dbd083239ddead5fd4cc35393a#3d7eee3ac63d50dbd083239ddead5fd4cc35393a"
 dependencies = [
  "logos",
  "rowan",
@@ -647,7 +647,7 @@ name = "emela-types"
 version = "0.29.3"
 source = "git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc#6368ef09328cc3ebc7cb4a86939706775e00f9fc"
 dependencies = [
- "emela-resolve 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=6368ef09328cc3ebc7cb4a86939706775e00f9fc)",
+ "emela-resolve 0.29.3",
  "ena",
  "la-arena",
  "rowan",
@@ -657,10 +657,10 @@ dependencies = [
 
 [[package]]
 name = "emela-types"
-version = "0.29.3"
-source = "git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a#705452537322d06b99d1714b9aeb0614c0b1860a"
+version = "0.30.0"
+source = "git+https://github.com/emela-lang/emela.git?rev=3d7eee3ac63d50dbd083239ddead5fd4cc35393a#3d7eee3ac63d50dbd083239ddead5fd4cc35393a"
 dependencies = [
- "emela-resolve 0.29.3 (git+https://github.com/emela-lang/emela.git?rev=705452537322d06b99d1714b9aeb0614c0b1860a)",
+ "emela-resolve 0.30.0",
  "ena",
  "la-arena",
  "rowan",

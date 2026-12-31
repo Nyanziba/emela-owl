@@ -20,7 +20,7 @@ function Assert-OwlCommands {
         $exe = Join-Path $bin $name
         $version = & $exe --version
         $label = if ($name.StartsWith('emela-owl')) { 'emela-owl' } else { 'emela-lint' }
-        $pin = if ($name.EndsWith('-0.29.exe')) { '0.29.3' } else { '0.30.0-dev' }
+        $pin = if ($name.EndsWith('-0.29.exe')) { '0.29.3' } else { '0.30.0' }
         if ($LASTEXITCODE -ne 0 -or -not $version.StartsWith("$label ") -or -not $version.Contains(" (Emela $pin ")) {
             throw "Wrong version: $version"
         }

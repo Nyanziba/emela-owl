@@ -47,7 +47,7 @@ const VERSION: &str = env!("CARGO_PKG_VERSION");
 #[cfg(feature = "emela-0-29")]
 const EMELA_REVISION: &str = "6368ef09328cc3ebc7cb4a86939706775e00f9fc";
 #[cfg(not(feature = "emela-0-29"))]
-const EMELA_REVISION: &str = "705452537322d06b99d1714b9aeb0614c0b1860a";
+const EMELA_REVISION: &str = "3d7eee3ac63d50dbd083239ddead5fd4cc35393a";
 
 // The installer and archives can use one executable for both command names.
 // Keep the original --version prefix and LSP identity for old invocations.
@@ -72,7 +72,7 @@ fn long_version() -> &'static str {
     let frontend = if cfg!(feature = "emela-0-29") {
         "0.29.3"
     } else {
-        "0.30.0-dev"
+        "0.30.0"
     };
     LONG.get_or_init(|| format!("{VERSION} (Emela {frontend} {EMELA_REVISION})"))
 }

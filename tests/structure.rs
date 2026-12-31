@@ -131,28 +131,28 @@ fn matches_preserve_patterns_guards_and_scoped_bindings() {
     let src = r#"
 fn one(v: Option[Int]) {
   v match {
-    Some(n) if n > 3 -> n * 7
+    Some(n) where n > 3 -> n * 7
     Some(_) -> 0
     None -> 1
   }
 }
 fn twin(z: Option[Int]) {
   z match {
-    Some(k) if k > 3 -> k * 7
+    Some(k) where k > 3 -> k * 7
     Some(_) -> 0
     None -> 1
   }
 }
 fn changed_guard(z: Option[Int]) {
   z match {
-    Some(k) if k < 3 -> k * 7
+    Some(k) where k < 3 -> k * 7
     Some(_) -> 0
     None -> 1
   }
 }
 fn changed_pattern(z: Option[Int]) {
   z match {
-    Some(k) if k > 3 -> k * 7
+    Some(k) where k > 3 -> k * 7
     None -> 0
     Some(_) -> 1
   }

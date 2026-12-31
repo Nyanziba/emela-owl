@@ -1,6 +1,6 @@
 # Emela Owl を編集と CI に使う
 
-例は対象 Pome のルートで、手元の版に合う `emela-owl` が PATH にあるものとします。配布物の `dist/emela-owl` は 0.30.0-dev、`dist/emela-owl-0.29` は 0.29.3 です。どちらも単独で動作します。[Windows・macOS・Linux の導入と更新](INSTALL.md)に対応しています。
+例は対象 Pome のルートで、手元の版に合う `emela-owl` が PATH にあるものとします。[このソースからビルド](../README.md#ソースからビルドする)すると、`dist/emela-owl` は 0.30.0、`dist/emela-owl-0.29` は 0.29.3 になります。配布済みの Owl v0.6.0 は既定で 0.30.0-dev を使います。[Windows・macOS・Linux の導入と更新](INSTALL.md)も参照してください。
 
 ## 最初の検査
 
@@ -31,7 +31,7 @@ emela-owl --review --deny-official --diff main .
 emela-owl --deny-review --audit-suppressions --diff main --config emela-owl.toml .
 ```
 
-`--official` は開発版で公式 lint、0.29.3 で公式 check の警告を `source = "emela"` として表示します。公式警告で失敗するのは `--deny-official` を指定したときです。独自の要確認の扱いは `--deny-review` で指定します。通常の EL の絞り込みや保存基準で公式警告は隠れません。
+`--official` は 0.30.0 で公式 lint、0.29.3 で公式 check の警告を `source = "emela"` として表示します。公式警告で失敗するのは `--deny-official` を指定したときです。独自の要確認の扱いは `--deny-review` で指定します。通常の EL の絞り込みや保存基準で公式警告は隠れません。
 
 `--audit-suppressions` は `--ignore` と `--baseline FILE --new-only` による実際の除外を数えます。`--config` で `[[exception]]` を読み込んでも監査が有効になります。例外自体は指摘を除外しません。監査の EL701〜704 は基準や `--ignore` で除外できず、監査中は EL515 も除外できません。[例外の設定と CI での検証](RULES-0.5.md#検査除外の監査)を参照してください。
 

@@ -162,7 +162,16 @@ fn long_version_identifies_the_checked_frontend() {
     let version = cmd().arg("--version").output().unwrap();
     assert!(version.status.success());
     let version = String::from_utf8(version.stdout).unwrap();
-    assert!(version.contains(report["emela_revision"].as_str().unwrap()));
+    let frontend = if cfg!(feature = "emela-0-29") {
+        "0.29.3"
+    } else {
+        "0.30.0"
+    };
+    let revision = report["emela_revision"].as_str().unwrap();
+    assert!(
+        version.contains(&format!("(Emela {frontend} {revision})")),
+        "{version}"
+    );
 }
 
 #[test]

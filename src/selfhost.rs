@@ -285,6 +285,9 @@ fn syntax(source: &str) -> Option<SyntaxNode> {
         let range = std::ops::Range::<usize>::from(token.range);
         let word = &source[range.clone()];
         match (prev, token.kind) {
+            // A keyword in 0.30, still a function name in selfhost's checker.
+            #[cfg(not(feature = "emela-0-29"))]
+            (_, PROVIDE_KW) => adapted.replace_range(range, "xrovide"),
             (Some(DOT), UPPER_NAME) => adapted.replace_range(range, &"x".repeat(word.len())),
             (Some(DOT2), UNDERSCORE) => adapted.replace_range(range, "x"),
             (_, ERROR_TOKEN)
@@ -351,6 +354,12 @@ mod tests {
                 assert_eq!(report.diagnostics[0].id, "SH003");
             }
         }
+    }
+
+    #[test]
+    fn selfhost_keeps_provide_as_an_identifier() {
+        let text = "fn provide(n: Int) -> Int { n }\nfn next() -> Int { provide(2) }\n";
+        assert_eq!(syntax(text).unwrap().to_string(), text);
     }
 
     #[test]

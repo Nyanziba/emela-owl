@@ -81,33 +81,47 @@ fn collect_kinds(file: &Path, valid: bool, kinds: &mut BTreeSet<SyntaxKind>) {
     kinds.extend(root.descendants_with_tokens().map(|it| it.kind()));
 }
 
+// The parser keeps a USE_EXPR node for the migration diagnostic in 0.30.
+fn invalid_only(kind: SyntaxKind) -> bool {
+    matches!(kind, AS_KW | RESERVED_KW | ERROR_TOKEN | ERROR)
+        || (kind == USE_EXPR && !cfg!(feature = "emela-0-29"))
+}
+
 // Only typechecked, lint-clean programs may contribute to this set. A parser
 // that merely recovers an expected node from invalid input must not count.
 #[test]
 fn covers_the_pinned_grammar_in_working_examples() {
     let mut seen = BTreeSet::new();
     for root in roots("valid") {
-        let report = path(&root, &["--deny-review"], 0);
-        assert!(ids(&report).is_empty(), "{root:?}: {report}");
-        assert_eq!(report["compiler_warnings"], 0, "{root:?}");
+        let report = path(&root, &["--deny-review", "--official"], 0);
+        // The common examples still exercise 0.29's option-error-operators
+        // switch and handler syntax. 0.30 reports three migration warnings.
+        let expected: &[&str] =
+            if !cfg!(feature = "emela-0-29") && root == cases().join("common/valid") {
+                &["W2304", "W4004", "W4004"]
+            } else {
+                &[]
+            };
+        assert_eq!(ids(&report), expected, "{root:?}: {report}");
+        assert_eq!(report["compiler_warnings"], expected.len(), "{root:?}");
         let files = sources(&root);
         assert_eq!(report["files"], files.len(), "unloaded module in {root:?}");
         for file in files {
             collect_kinds(&file, true, &mut seen);
         }
     }
-    // The two pins both accept `use E` as an expression but flag it W4401.
-    let legacy = cases().join("common/legacy.emel");
-    let report = path(&legacy, &["--deny-review"], 0);
-    assert_eq!(report["compiler_warnings"], 1);
-    assert!(ids(&report).is_empty());
-    collect_kinds(&legacy, true, &mut seen);
+    #[cfg(feature = "emela-0-29")]
+    {
+        let legacy = cases().join("common/legacy.emel");
+        let report = path(&legacy, &["--deny-review", "--official"], 0);
+        assert_eq!(ids(&report), ["W4401"]);
+        collect_kinds(&legacy, true, &mut seen);
+    }
 
-    // EOF is lookahead, __LAST is a sentinel. These four kinds can only
-    // appear in invalid programs and are required by the recovery test.
+    // EOF is lookahead, __LAST is a sentinel.
     let expected: BTreeSet<_> = (0..__LAST as u16)
         .map(SyntaxKind::from_raw)
-        .filter(|k| !matches!(k, EOF | AS_KW | RESERVED_KW | ERROR_TOKEN | ERROR))
+        .filter(|&k| k != EOF && !invalid_only(k))
         .collect();
     let nodes = seen.range(ROOT..).count();
     println!(
@@ -153,7 +167,17 @@ fn invalid_files_fail_individually_and_cover_error_recovery() {
             collect_kinds(&file, false, &mut seen);
         }
     }
-    for kind in [AS_KW, RESERVED_KW, ERROR_TOKEN, ERROR] {
+    #[cfg(not(feature = "emela-0-29"))]
+    {
+        let legacy = cases().join("common/legacy.emel");
+        let report = path(&legacy, &["--deny-review"], 2);
+        assert_eq!(ids(&report), ["E4410"]);
+        collect_kinds(&legacy, false, &mut seen);
+    }
+    for kind in (0..__LAST as u16)
+        .map(SyntaxKind::from_raw)
+        .filter(|&k| invalid_only(k))
+    {
         assert!(seen.contains(&kind), "missing invalid case: {kind:?}");
     }
 }
@@ -299,11 +323,14 @@ fn detects_only_marked_findings_including_version_specific_syntax() {
 #[test]
 fn syntax_index_links_to_the_actual_examples() {
     let mut entries = BTreeMap::new();
-    let valid = roots("valid")
-        .flat_map(|root| sources(&root))
-        .chain([cases().join("common/legacy.emel")]);
+    let valid = roots("valid").flat_map(|root| sources(&root));
     let invalid = roots("invalid").flat_map(|root| sources(&root));
-    for (file, broken) in valid.map(|p| (p, false)).chain(invalid.map(|p| (p, true))) {
+    let legacy = (cases().join("common/legacy.emel"), invalid_only(USE_EXPR));
+    for (file, broken) in valid
+        .map(|p| (p, false))
+        .chain([legacy])
+        .chain(invalid.map(|p| (p, true)))
+    {
         let text = fs::read_to_string(&file).unwrap();
         let lines = line_index::LineIndex::new(&text);
         let rel = file
@@ -314,7 +341,7 @@ fn syntax_index_links_to_the_actual_examples() {
             .replace('\\', "/");
         for elem in parse(&file, &text).syntax().descendants_with_tokens() {
             let kind = elem.kind();
-            if broken != matches!(kind, AS_KW | RESERVED_KW | ERROR_TOKEN | ERROR) {
+            if broken != invalid_only(kind) {
                 continue;
             }
             entries.entry(kind).or_insert_with(|| {
@@ -326,7 +353,7 @@ fn syntax_index_links_to_the_actual_examples() {
     let version = if cfg!(feature = "emela-0-29") {
         "0.29.3"
     } else {
-        "0.30.0-dev"
+        "0.30.0"
     };
     let mut page = format!(
         "# Emela {version} の構文索引\n\n[検査例の使い方](../README.md)に戻る\n\n各行のリンクは、この種類が実際に現れるコードを開きます。通常の構文は型検査を通った例から選びました。`EOF` と `__LAST` は構文木に出現しないため除外しています。\n"
@@ -338,7 +365,7 @@ fn syntax_index_links_to_the_actual_examples() {
         let mut rows = Vec::new();
         for (&kind, link) in &entries {
             let group = match kind {
-                AS_KW | RESERVED_KW | ERROR_TOKEN | ERROR => 2,
+                _ if invalid_only(kind) => 2,
                 _ if kind < ROOT => 1,
                 _ => 0,
             };

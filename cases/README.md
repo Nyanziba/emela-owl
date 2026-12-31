@@ -2,7 +2,7 @@
 
 全112ルールで「指摘する例」と「よく似ていても指摘しない例」を比較できます。111ファイルのうち、13ファイルは構文の見本、65ファイルは指摘と誤検知の検証用、33ファイルはコンパイラが拒否する入力です。`.emel` と `.emelx` を数えています。
 
-構文から探す場合は **[0.29.3 の索引](v029/SYNTAX.md)** または **[0.30.0-dev の索引](next/SYNTAX.md)** を開いてください。各 `SyntaxKind` から実際のコード行へ移動できます。
+構文から探す場合は **[0.29.3 の索引](v029/SYNTAX.md)** または **[0.30.0 の索引](next/SYNTAX.md)** を開いてください。各 `SyntaxKind` から実際のコード行へ移動できます。
 
 ## 最初に試す
 
@@ -19,7 +19,7 @@ LINT=./dist/emela-owl-0.29
 
 | 対象 | 確かめられること | 終了値 |
 |---|---|---:|
-| `valid` | 型検査が通り、独自の指摘も公式の警告も 0 件 | 0 |
+| `valid` | 0.29.3 で型検査が通り、独自の指摘も公式の警告も 0 件 | 0 |
 | `near_miss` | 44 個の `# keep` のルール指定を含むプロジェクト全体で独自の指摘 0 件 | 0 |
 | `findings` を EL105、EL106 に限定 | 関数を返すだけのテストなど 5 件と、全腕が同じ結果の `match` 4 件 | 0 |
 | `findings` を `--review` で検査 | 既定の警告 25 件と要確認 25 件。合計 50 件 | 1 |
@@ -36,7 +36,7 @@ LINT=./dist/emela-owl-0.29
 "$LINT" --ignore EL001 --config cases/integration/audit/approved.toml cases/integration/audit
 ```
 
-最初の例は EL601 を出し、開発版では公式 W3003 も表示します。2番目は0件です。続く例は `todo()` 2件を除外します。期限切れの設定で EL701〜704、適切な理由と期限を付けた設定で0件を確認できます。
+最初の例は EL601 を出し、0.30.0 では公式 W3003 も表示します。2番目は0件です。続く例は `todo()` 2件を除外します。期限切れの設定で EL701〜704、適切な理由と期限を付けた設定で0件を確認できます。
 
 ### 以前の利用側を検査する
 
@@ -65,7 +65,7 @@ cp cases/integration/api/kept/src/*.emel "$work/src/"
 "$LINT" --explain EL601
 ```
 
-最初の5行は順に36件、0件、6件、7件、0件で、全て終了値0です。開発版では3行目を `cases/advanced/next` に替えてください。各ルールの確認には `--only EL601` のように ID を指定します。検査に必要な規約が欠けている場合は終了値2です。
+最初の5行は順に36件、0件、6件、7件、0件で、全て終了値0です。0.30.0 では3行目を `cases/advanced/next` に替えてください。各ルールの確認には `--only EL601` のように ID を指定します。検査に必要な規約が欠けている場合は終了値2です。
 
 | 見るところ | 検出例 | 反例 |
 |---|---|---|
@@ -76,7 +76,7 @@ cp cases/integration/api/kept/src/*.emel "$work/src/"
 | Effect の宣言、Handler の範囲 | [effects](advanced/findings/src/effects.emel) | [effects](advanced/near_miss/src/effects.emel) |
 | 依存境界、呼び出し、関数数、公開範囲 | [policy](advanced/policy) | [policy_ok](advanced/policy_ok) |
 
-版ごとの [0.29.3](advanced/v029/src) と [開発版](advanced/next/src) は、State、Task、外部ハンドルの取得と解放の例です。1つのファイル内に検出例と反例があります。
+版ごとの [0.29.3](advanced/v029/src) と [0.30.0](advanced/next/src) は、State、Task、外部ハンドルの取得と解放の例です。1つのファイル内に検出例と反例があります。
 
 ## 0.3 の検査を試す
 
@@ -86,7 +86,7 @@ cp cases/integration/api/kept/src/*.emel "$work/src/"
 "$LINT" --review --complexity --json cases/review/v029
 ```
 
-順に、要確認28件、指摘なし、要確認3件と関数ごとの計測値が返ります。すべて終了値0です。1つ目の `--review` を `--deny-review` に替えると同じ28件で終了値1になります。開発版のバイナリでは3行目に `cases/review/next` を指定します。
+順に、要確認28件、指摘なし、要確認3件と関数ごとの計測値が返ります。すべて終了値0です。1つ目の `--review` を `--deny-review` に替えると同じ28件で終了値1になります。0.30.0 版では3行目に `cases/review/next` を指定します。
 
 | 主な内容 | 指摘する例 | 指摘しない例 |
 |---|---|---|
@@ -97,10 +97,10 @@ cp cases/integration/api/kept/src/*.emel "$work/src/"
 
 各版の専用例では、同じファイルに `# expect` と `# keep` を並べています。
 
-| 主な内容 | 0.29.3 | 0.30.0-dev |
+| 主な内容 | 0.29.3 | 0.30.0 |
 |---|---|---|
 | State、Task | [State.run、Task.Group](review/v029/src/lib.emel) | [State、Tasks](review/next/src/lib.emel) |
-| 外部リソースの解放 | [0.29.3 の例](review/v029/src/resource.emel) | [開発版の例](review/next/src/resource.emel) |
+| 外部リソースの解放 | [0.29.3 の例](review/v029/src/resource.emel) | [0.30.0 の例](review/next/src/resource.emel) |
 
 共通の検査例では `emela test` が9件とも成功しても、同じ実装を期待値の計算に使うテストや、結果を捨てるヘルパーなどが残ります。
 
@@ -171,9 +171,9 @@ cp -R cases/advanced/diff/changed/. "$work/"
 | `fail`、`escape`、実験的な `!`・`?`・`?T?` | [recovery.emel](common/valid/src/recovery.emel) |
 | インポート、公開 API、`@entry`、`@export` と外部テスト | [lib.emel](common/valid/src/lib.emel)、[adapter.emel](common/valid/src/adapter.emel)、[public.emel](common/valid/test/public.emel) |
 | 0.29.3 の `UInt` と `resume` | [v029/valid](v029/valid/src/lib.emel)、[指摘 2 件](v029/findings/src/old.emel) |
-| 開発版の `pure fn`、`by`、`ensure`、`for`、`break`、ハンドラ、マークアップ | [lib.emel](next/valid/src/lib.emel)、[operation.emel](next/valid/src/operation.emel)、[page.emelx](next/valid/src/page.emelx)、[指摘 5 件](next/findings/src) |
+| 0.30.0 の `pure fn`、`by`、`ensure`、`for`、`break`、`dyn handler`、`provide`、`scoped with`、マークアップ | [lib.emel](next/valid/src/lib.emel)、[operation.emel](next/valid/src/operation.emel)、[page.emelx](next/valid/src/page.emelx)、[指摘 5 件](next/findings/src) |
 
-`common` と、使う版に合うディレクトリを選びます。各プロジェクトの `Pome.toml` が実験機能を有効にします。`invalid` は不正な入力を **1 ファイルずつ** 試すためのディレクトリです。[共通 24 件](common/invalid)、[安定版専用 3 件](v029/invalid)、[開発版専用 6 件](next/invalid) を用意しています。
+`common` と、使う版に合うディレクトリを選びます。各プロジェクトの `Pome.toml` が実験機能を有効にします。`invalid` は不正な入力を **1 ファイルずつ** 試すためのディレクトリです。[共通 24 件](common/invalid)、[0.29.3 専用 3 件](v029/invalid)、[0.30.0 専用 6 件](next/invalid) を用意しています。
 
 ```sh
 ./dist/emela-owl-0.29 --review cases/v029/findings
@@ -181,7 +181,11 @@ cp -R cases/advanced/diff/changed/. "$work/"
 ./dist/emela-owl --experimental-markup --json cases/next/invalid/markup_close.emelx
 ```
 
-[旧構文の例](common/legacy.emel)の W4401 と、[失敗しない式への escape](common/near_miss/src/recovery.emel#L12) の W3201 は意図した公式警告です。構文の網羅は、固定した 2 版で構文木に現れるノード・トークンの種類について測っています。型や演算の組み合わせ、全ての実行経路、各ルールの検知率はこの数に含めません。
+0.30.0 の索引には、通常の構文ノード 117 種類、トークン 86 種類、不正入力と構文回復 5 種類があります。[スナップショットの例](next/valid/src/operation.emel#L25)では、`dyn handler` と `provide` で値を保持し、`scoped with` でブロックの残りから読み出します。
+
+0.30.0 で `common/valid` を確認すると、安定化した `option-error-operators` の指定に W2304 が 1 件、[旧ハンドラ構文](common/valid/src/effects.emel)に W4004 が 2 件出ます。[旧構文の例](common/legacy.emel)にある `use Scale` 式は、0.29.3 で W4401、0.30.0 でエラー E4410 になります。[失敗しない式への escape](common/near_miss/src/recovery.emel#L12) の W3201 は意図した公式警告です。
+
+構文の網羅は、固定した 2 版で構文木に現れるノード・トークンの種類について測っています。型や演算の組み合わせ、全ての実行経路、各ルールの検知率はこの数に含めません。
 
 ## 例を追加して検証する
 
@@ -192,7 +196,7 @@ cargo test --release --locked --test corpus --test variants --test review --test
 cargo test --release --locked --no-default-features --features emela-0-29 --test corpus --test variants --test review --test advanced --test diff -- --nocapture
 ```
 
-- `valid` には型検査が通る例を置きます。通常の構文はこのグループと `legacy.emel` から数えます。索引の行番号が動いた場合は、上記コマンドの前に `EMELA_LINT_UPDATE_INDEX=1` を付けて各版の索引を更新し、差分を確認します。
+- `valid` には型検査が通る例を置きます。通常の構文はこのグループから数え、0.29.3 では `legacy.emel` も含めます。索引の行番号が動いた場合は、上記コマンドの前に `EMELA_LINT_UPDATE_INDEX=1` を付けて各版の索引を更新し、差分を確認します。
 - `findings` には指摘範囲の先頭行に `# expect EL001` のように書きます。ファイル名、行、ID、重複数を照合します。表記が文字列やマークアップの本文に現れてもコメント扱いしません。
 - `near_miss` には残したい行に `# keep EL103` のように書きます。全ルールの反例が揃っていることとプロジェクト全体の独自の指摘が 0 件であることを確認します。`# keep` は警告を抑制する指示ではありません。
 - `invalid` では先頭行を `# error E3001` のようにします。指定したエラーが含まれること、独自診断が混入しないこと、終了値が 2 であることを確かめます。

@@ -17,3 +17,20 @@ fn resolves_an_operation() {
     assert run() == 13
   }
 }
+
+effect Revision {
+  fn current() -> Int
+}
+
+dyn handler Snapshot(number: Int) -> Revision {
+  provide {
+    fn current() { number }
+  }
+}
+
+@test
+fn the_snapshot_is_visible_to_the_rest_of_the_block() {
+  scoped with Snapshot(7)
+  revision <- Revision
+  assert revision.current() == 7
+}

@@ -33,6 +33,12 @@ test('no execution in restricted or virtual workspaces and machine-only executab
   }
 });
 
+test('default to the official Emela 0.30 release and keep 0.29 selectable', () => {
+  const frontend = manifest.contributes.configuration.properties['emelaLint.frontend'];
+  assert.equal(frontend.default, '0.30.0');
+  assert.deepEqual(frontend.enum, ['0.30.0', '0.29.3']);
+});
+
 test('workspace settings cannot choose executables or a policy file', t => {
   const dir = root(t);
   const bundled = executable(path.join(dir, 'bin'), 'emela-owl');
