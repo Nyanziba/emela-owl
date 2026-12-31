@@ -157,6 +157,23 @@ printf '@test\nfn check_price() { 1 == 2 }\n' | ./dist/emela-owl-0.29 --json -
 - 依存はローカル置換と既存のキャッシュ（`EMELA_POME_CACHE` または `~/.emela/pomes`）から読みます。必要な依存は検査の前にプロジェクト側で `emela pome install` などで用意します。実験機能は Pome の設定と `--experimental-<name>` に従います。
 - `--version` が示す Emela の版をプロジェクトと合わせます。0.30.0 開発版では `EMELA_LIB_DIR` を参照し、0.29.3 では同梱ライブラリを使います。PATH 上の `emela` による自動切替はありません。
 
+## selfhost の asm と専用の標準ライブラリ
+
+`--selfhost ROOT` で、使用するコンパイラと標準ライブラリを明示します。**信頼できる ROOT だけを指定してください。** Node.js で `ROOT/seed/emelac.mjs` を実行します。検査対象のリポジトリからコンパイラを自動選択することはありません。
+
+```sh
+# 信頼するコンパイラのルートと検査対象のディレクトリを別々に指定
+emela-owl --selfhost ../emela-selfhost --review --complexity ../emela-ir
+# 同じルートにコンパイラとライブラリが揃っている場合
+emela-owl --selfhost ../emela-ir --review --json --limit 5 ../emela-ir
+```
+
+- `emelac test` に `--lib ROOT/lib --opt-profile dev` を渡します。`Pome.toml` の `[build].target = "asm"` を selfhost が解釈し、`Std.Bytes.byte_at` などの関数もそのライブラリで型検査します。出力先は一時ディレクトリです。テスト用バイナリは実行せず、検査後に破棄します。
+- 引数にプロジェクトのディレクトリか `Pome.toml` を渡すと、`src/` と `test/` 以下のモジュールを検査します。単独の `.emel` ファイルは独立した Main として扱います。プロジェクト内の別モジュールを import する場合はディレクトリを指定します。
+- Owl の検査は同一分岐の EL005 と、`--review` 時の制御フローの複雑さ EL407 です。`--complexity` で各関数の値も表示できます。selfhost からは公式コンパイラの型付き中間表現を取得できないため、ほかの規則は `unavailable_rules` に記録します。差分、修正、公式 lint、監視、LSP との併用はできません。
+- JSON では `selfhost.compiler_passed` がコンパイル成功を示します。Owl の構文解析を適用できなかったファイルは `selfhost.syntax_skipped` で確認できます。全ファイルの検査が必要な CI では、この配列が空であることも確認してください。検査環境の不備（SH001）、コンパイル失敗（SH002）、全ファイルの構文解析不可（SH003）は終了値 2 です。
+- 実際のコンパイラを使う結合テストは `EMELA_SELFHOST_ROOT=../emela-ir cargo test --locked --test selfhost -- --include-ignored` で実行できます。
+
 ## 何が見つかるか
 
 | 0.5.0 の追加分 | 確認する内容 | 代表的な例 |

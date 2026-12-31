@@ -20,29 +20,31 @@ pub(super) fn run(ctx: &Context<'_>, report: &mut Report) {
         HashSet::new()
     };
     for (&module, root) in &ctx.trees {
-        for branch in root.descendants().filter_map(IfExpr::cast) {
-            let (Some(a), Some(Expr::BlockExpr(b))) = (branch.then_branch(), branch.else_branch())
-            else {
-                continue;
-            };
-            if stubs.contains(&emela_resolve::hir::Span {
-                module,
-                range: branch.syntax().text_range(),
-            }) {
-                continue;
-            }
-            if shape(a.syntax()).eq(shape(b.syntax())) {
-                let place = |n: &SyntaxNode| {
-                    Place::span(
-                        &ctx.analysis.sources,
-                        emela_driver::Span::new(ctx.analysis.files[module], n.text_range()),
-                    )
-                };
-                report.push(EL005, || {
-                    Finding::lint(EL005, place(b.syntax()))
-                        .related("other_branch", place(a.syntax()))
-                });
-            }
+        inspect_tree(
+            root,
+            report,
+            |range| ctx.place(emela_resolve::hir::Span { module, range }),
+            |range| stubs.contains(&emela_resolve::hir::Span { module, range }),
+        );
+    }
+}
+
+pub(super) fn inspect_tree(
+    root: &SyntaxNode,
+    report: &mut Report,
+    place: impl Fn(rowan::TextRange) -> Place,
+    is_stub: impl Fn(rowan::TextRange) -> bool,
+) {
+    for branch in root.descendants().filter_map(IfExpr::cast) {
+        let (Some(a), Some(Expr::BlockExpr(b))) = (branch.then_branch(), branch.else_branch())
+        else {
+            continue;
+        };
+        if !is_stub(branch.syntax().text_range()) && shape(a.syntax()).eq(shape(b.syntax())) {
+            report.push(EL005, || {
+                Finding::lint(EL005, place(b.syntax().text_range()))
+                    .related("other_branch", place(a.syntax().text_range()))
+            });
         }
     }
 }

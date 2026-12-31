@@ -36,6 +36,15 @@
           },
           "additionalProperties": false
         },
+        "selfhost": {
+          "type": "object",
+          "required": ["compiler_passed", "syntax_skipped"],
+          "properties": {
+            "compiler_passed": { "type": "boolean" },
+            "syntax_skipped": { "type": "array", "items": { "type": "string" } }
+          },
+          "additionalProperties": false
+        },
         "api_replay": {
           "type": "object",
           "required": ["candidates", "unchanged", "replayed", "limit", "failed", "unassessed", "details"],
