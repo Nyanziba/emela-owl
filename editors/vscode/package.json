@@ -49,8 +49,8 @@
         "emelaLint.frontend": {
           "scope": "machine",
           "type": "string",
-          "enum": ["0.30.0-dev", "0.29.3"],
-          "default": "0.30.0-dev",
+          "enum": ["0.30.0", "0.29.3"],
+          "default": "0.30.0",
           "description": "Select the bundled frontend or PATH command. An explicit server path takes precedence."
         },
         "emelaLint.serverPath": {

@@ -4,7 +4,7 @@ Emela のテストや実装に残った仮実装、重複、条件の矛盾、�
 
 ## インストール
 
-1. [GitHub Release](https://github.com/Nyanziba/emela-owl/releases/latest) から 実行環境に合う VSIX を選びます。Windows x64 用の `win32-x64.vsix` と Apple Silicon 用の `darwin-arm64.vsix` には、Emela 0.29.3 と 0.30.0-dev の解析器が入っています。外部 CLI を使う場合は `universal.vsix` を選びます。汎用版では[導入手順](https://github.com/Nyanziba/emela-owl/blob/main/docs/INSTALL.md)に従って対象マシンに CLI を用意します。PATH から見つからない場合は、ユーザー設定の `emelaLint.serverPath` に絶対パスを指定します。
+1. [GitHub Release](https://github.com/Nyanziba/emela-owl/releases/latest) から 実行環境に合う VSIX を選びます。Windows x64 用の `win32-x64.vsix` と Apple Silicon 用の `darwin-arm64.vsix` には解析器が同梱されます。公開済みの Owl 0.6.0 は Emela 0.30.0 開発版と 0.29.3 に対応しています。このソースからビルドした版は Emela 0.30.0 正式版と 0.29.3 に対応しています。外部 CLI を使う場合は `universal.vsix` を選びます。汎用版では[導入手順](https://github.com/Nyanziba/emela-owl/blob/main/docs/INSTALL.md)に従って対象マシンに CLI を用意します。PATH から見つからない場合は、ユーザー設定の `emelaLint.serverPath` に絶対パスを指定します。
 2. コマンドパレットで **Extensions: Install from VSIX...** を選び、VSIX を開きます。VS Code 1.85 以降が対象です。
 3. 信頼済みのワークスペースで `.emel` または `.emelx` を開きます。Pome では先にプロジェクトが必要とする依存を準備してください。開いているファイルの未保存の内容も検査します。
 4. **問題** パネルで `emela-owl` を確認します。ステータスバーに解析器の版が出ます。クリックすると出力を開けます。
@@ -27,7 +27,7 @@ fn ready(active: Bool) { if active { True } else { False } }
 |---|---|---|
 | `emelaLint.enabled` | `true` | エディタの検査を有効化 |
 | `emelaLint.review` | `true` | 要確認を情報として表示。無効にすると既定の警告が中心になります |
-| `emelaLint.frontend` | `0.30.0-dev` | `0.29.3` に切り替え可能。ユーザー設定で指定 |
+| `emelaLint.frontend` | `0.30.0` | `0.29.3` に切り替え可能。ユーザー設定で指定 |
 | `emelaLint.serverPath` | 空 | ユーザー指定の実行ファイルを優先。空の場合は同梱版、次に PATH の `emela-owl` または `emela-owl-0.29` を検索。同じ版の新名が見つからない場合は旧名も検索 |
 | `emelaLint.configPath` | 空 | TOML の絶対パス。全フォルダーに同じ設定を適用。ユーザー設定で指定 |
 | `emelaLint.official` | `false` | 開発版で公式 lint、0.29.3 で公式 check の警告を表示 |
@@ -47,4 +47,4 @@ fn ready(active: Bool) { if active { True } else { False } }
 
 Node.js 24.19.0 と npm 11 で検証しました。このディレクトリで `npm ci --ignore-scripts`、`npm test`、`npm run build` を実行します。`npm run package` は VSIX を生成します。`bin/` を空にすると外部 CLI を利用する汎用版です。CLI 同梱版は `bin/` に `emela-owl`、`emela-owl-0.29`（Windows では両方に `.exe` を付与）、`THIRD-PARTY-NOTICES.txt` を用意して `npm run package -- --target win32-x64` または `npm run package -- --target darwin-arm64` を実行します。
 
-実エディタでのテストは `VSCODE_EXECUTABLE` に本体実行ファイル、`EMELA_LINT_BIN` に対象の CLI、`EMELA_LINT_FRONTEND` に `0.29.3` または `0.30.0-dev` を指定して `npm run test:host` を実行します。使い捨てのプロファイルとサンプルに限定して、未保存の変更、診断、修正提案、取り消し、再起動を試します。
+実エディタでのテストは `VSCODE_EXECUTABLE` に本体実行ファイル、`EMELA_LINT_BIN` に対象の CLI、`EMELA_LINT_FRONTEND` に `0.29.3` または `0.30.0` を指定して `npm run test:host` を実行します。使い捨てのプロファイルとサンプルに限定して、未保存の変更、診断、修正提案、取り消し、再起動を試します。

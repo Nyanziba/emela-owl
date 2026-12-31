@@ -12,7 +12,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'emela-owl-host-'));
 const extension = process.env.EMELA_LINT_EXTENSION || path.resolve(__dirname, '..');
 const data = path.join(tmp, 'data');
 const workspace = path.join(tmp, 'workspace');
-const version = process.env.EMELA_LINT_FRONTEND || '0.30.0-dev';
+const version = process.env.EMELA_LINT_FRONTEND || '0.30.0';
 const settings = {
   'telemetry.telemetryLevel': 'off',
   'update.mode': 'none',

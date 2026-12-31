@@ -6,6 +6,8 @@ AI が書いた変更をレビューに出す前に、**何を検証できてい
 
 ## インストール
 
+**Emela [v0.30.0 正式版](https://github.com/emela-lang/emela/releases/tag/v0.30.0) や selfhost を使う場合は、[このソースからビルド](#ソースからビルドする)してください。** 配布済みの Owl v0.6.0 は Emela 0.30.0-dev と 0.29.3 を同梱し、`--selfhost` には対応していません。
+
 ### Windows x64
 
 Windows PowerShell 5.1 以降で実行します。ZIP を手動で展開する場合は [Windows 版](https://github.com/Nyanziba/emela-owl/releases/download/v0.6.0/emela-owl-0.6.0-windows-x86_64.zip) の `dist` フォルダーから起動できます。
@@ -37,7 +39,7 @@ emela-owl-0.29 --version
 
 | コマンド | 組み込んだ Emela | `--official` の処理 |
 |---|---|---|
-| `emela-owl` | 0.30.0-dev | 公式 `lint` の警告を含める |
+| `emela-owl` | 0.30.0（このソースからビルドした場合） | 公式 `lint` の警告を含める |
 | `emela-owl-0.29` | 0.29.3 | この版で利用できる公式 `check` の警告を含める |
 
 プロジェクトのルートで `emela-owl --official --review .` を実行します。コミット前の公開 API 変更を見るには `--diff HEAD`、検査除外を調べるには `--audit-suppressions` を加えます。
@@ -65,9 +67,9 @@ emela-owl-0.29 --version
 
 ## まず試す
 
-以下のサンプルは OS 別の配布アーカイブを展開したディレクトリで実行します。curl で導入済みなら、リポジトリを取得し、コマンドの `./dist/` を省略して実行できます。`dist/emela-owl-0.29` は Emela 0.29.3 向け、`dist/emela-owl` は 0.30.0 開発版向けです。ソースから作る場合は[ビルド手順](#ソースからビルドする)を使ってください。
+以下のサンプルは `dist/` と `cases/` があるディレクトリで実行します。正式版 0.30.0 を使う場合は[ビルド手順](#ソースからビルドする)に従ってください。CLI を PATH に追加済みなら、コマンドの `./dist/` を省略できます。
 
-VS Code から使う場合は、コマンドパレットの **Extensions: Install from VSIX...** で Windows x64 では `dist/emela-owl-0.6.0-win32-x64.vsix`、Apple Silicon では `dist/emela-owl-0.6.0-darwin-arm64.vsix` を選びます。どちらも解析器を同梱しています。初期値は 0.30.0-dev です。0.29.3 を使う場合はユーザー設定の `emelaLint.frontend` を `0.29.3` にしてください。外部 CLI を使う場合は汎用版の `dist/emela-owl-0.6.0-universal.vsix` を選びます。[設定と使い方](editors/vscode/README.md)に詳しい手順があります。
+VS Code から使う場合は、コマンドパレットの **Extensions: Install from VSIX...** で Windows x64 では `dist/emela-owl-0.6.0-win32-x64.vsix`、Apple Silicon では `dist/emela-owl-0.6.0-darwin-arm64.vsix` を選びます。どちらも解析器を同梱しています。v0.6.0 の VSIX の初期値は 0.30.0-dev です。0.29.3 を使う場合はユーザー設定の `emelaLint.frontend` を `0.29.3` にしてください。外部 CLI を使う場合は汎用版の `dist/emela-owl-0.6.0-universal.vsix` を選びます。[設定と使い方](editors/vscode/README.md)に詳しい手順があります。
 
 ```sh
 ./dist/emela-owl-0.29 --review examples/before
@@ -111,7 +113,7 @@ fn detached() {
 
 ## 検査の境界を試す
 
-[検査用コード集](cases/README.md)は全112ルールに、指摘すべき例とよく似た正常例を用意しています。構文名から例を探すには [Emela 0.29.3](cases/v029/SYNTAX.md) と [0.30.0-dev](cases/next/SYNTAX.md) の索引を使えます。
+[検査用コード集](cases/README.md)は全112ルールに、指摘すべき例とよく似た正常例を用意しています。構文名から例を探すには [Emela 0.29.3](cases/v029/SYNTAX.md) と [0.30.0](cases/next/SYNTAX.md) の索引を使えます。
 
 ```sh
 ./dist/emela-owl-0.29 --review cases/review/findings
@@ -119,7 +121,7 @@ fn detached() {
 ./dist/emela-owl --ai-review --json --complexity cases/review/next
 ```
 
-1つ目は0.3 の共通の指摘28件で終了値0、2つ目は指摘0件で終了値0です。3つ目は開発版の `State`、`Task`、外部リソースの使用例で3件を返します。0.29.3 版では `cases/review/v029` を指定します。差分の7件は[一時リポジトリで比較する手順](cases/README.md#git-の検査を試す)で確認できます。
+1つ目は0.3 の共通の指摘28件で終了値0、2つ目は指摘0件で終了値0です。3つ目は 0.30.0 の `State`、`Task`、外部リソースの使用例で3件を返します。0.29.3 版では `cases/review/v029` を指定します。差分の7件は[一時リポジトリで比較する手順](cases/README.md#git-の検査を試す)で確認できます。
 
 従来の検査も試せます。
 
@@ -155,7 +157,24 @@ printf '@test\nfn check_price() { 1 == 2 }\n' | ./dist/emela-owl-0.29 --json -
 - パスを省略するとカレントディレクトリから Pome を探します。プロジェクトのソースとテストを調べます。依存先、core、std は独自の指摘から除外します。
 - 単一ファイルを指定すると、そのファイルから import で到達する隣接モジュールも対象になります。`-` は UTF-8 の標準入力を独立した `stdin.emel` として扱います。複数モジュールの変更には Pome のディレクトリを渡してください。
 - 依存はローカル置換と既存のキャッシュ（`EMELA_POME_CACHE` または `~/.emela/pomes`）から読みます。必要な依存は検査の前にプロジェクト側で `emela pome install` などで用意します。実験機能は Pome の設定と `--experimental-<name>` に従います。
-- `--version` が示す Emela の版をプロジェクトと合わせます。0.30.0 開発版では `EMELA_LIB_DIR` を参照し、0.29.3 では同梱ライブラリを使います。PATH 上の `emela` による自動切替はありません。
+- `--version` が示す Emela の版をプロジェクトと合わせます。0.30.0 では `EMELA_LIB_DIR` を参照し、0.29.3 では同梱ライブラリを使います。PATH 上の `emela` による自動切替はありません。
+
+## selfhost の asm と専用の標準ライブラリ
+
+`--selfhost ROOT` で、使用するコンパイラと標準ライブラリを明示します。**信頼できる ROOT だけを指定してください。** Node.js で `ROOT/seed/emelac.mjs` を実行します。検査対象のリポジトリからコンパイラを自動選択することはありません。
+
+```sh
+# 信頼するコンパイラのルートと検査対象のディレクトリを別々に指定
+emela-owl --selfhost ../emela-selfhost --review --complexity ../emela-ir
+# 同じルートにコンパイラとライブラリが揃っている場合
+emela-owl --selfhost ../emela-ir --review --json --limit 5 ../emela-ir
+```
+
+- `emelac test` に `--lib ROOT/lib --opt-profile dev` を渡します。`Pome.toml` の `[build].target = "asm"` を selfhost が解釈し、`Std.Bytes.byte_at` などの関数もそのライブラリで型検査します。出力先は一時ディレクトリです。テスト用バイナリは実行せず、検査後に破棄します。
+- 引数にプロジェクトのディレクトリか `Pome.toml` を渡すと、`src/` と `test/` 以下のモジュールを検査します。単独の `.emel` ファイルは独立した Main として扱います。プロジェクト内の別モジュールを import する場合はディレクトリを指定します。
+- Owl の検査は同一分岐の EL005 と、`--review` 時の制御フローの複雑さ EL407 です。`--complexity` で各関数の値も表示できます。selfhost からは公式コンパイラの型付き中間表現を取得できないため、ほかの規則は `unavailable_rules` に記録します。差分、修正、公式 lint、監視、LSP との併用はできません。
+- JSON では `selfhost.compiler_passed` がコンパイル成功を示します。Owl の構文解析を適用できなかったファイルは `selfhost.syntax_skipped` で確認できます。全ファイルの検査が必要な CI では、この配列が空であることも確認してください。検査環境の不備（SH001）、コンパイル失敗（SH002）、全ファイルの構文解析不可（SH003）は終了値 2 です。
+- 実際のコンパイラを使う結合テストは `EMELA_SELFHOST_ROOT=../emela-ir cargo test --locked --test selfhost -- --include-ignored` で実行できます。
 
 ## 何が見つかるか
 
@@ -268,7 +287,7 @@ cp target/release/emela-lint dist/emela-lint
 ```
 
 - 0.29.3 版は [6368ef0](https://github.com/emela-lang/emela/commit/6368ef09328cc3ebc7cb4a86939706775e00f9fc) に固定しています。
-- 既定の開発版は [7054525](https://github.com/emela-lang/emela/commit/705452537322d06b99d1714b9aeb0614c0b1860a) に固定しています。
+- 既定の 0.30.0 版は [3d7eee3](https://github.com/emela-lang/emela/commit/3d7eee3ac63d50dbd083239ddead5fd4cc35393a) に固定しています。`./dist/emela-owl --version` で組み込んだ Emela の版とコミットを確認できます。
 
 ## 限界と設計資料
 

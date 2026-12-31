@@ -41,12 +41,12 @@ line-index = "0.1"
 rowan = "0.17"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-emela-driver = { optional = true, git = "https://github.com/emela-lang/emela.git", rev = "705452537322d06b99d1714b9aeb0614c0b1860a" }
-emela-lsp = { optional = true, git = "https://github.com/emela-lang/emela.git", rev = "705452537322d06b99d1714b9aeb0614c0b1860a" }
-emela-pome = { optional = true, git = "https://github.com/emela-lang/emela.git", rev = "705452537322d06b99d1714b9aeb0614c0b1860a", default-features = false }
-emela-resolve = { optional = true, git = "https://github.com/emela-lang/emela.git", rev = "705452537322d06b99d1714b9aeb0614c0b1860a" }
-emela-syntax = { optional = true, git = "https://github.com/emela-lang/emela.git", rev = "705452537322d06b99d1714b9aeb0614c0b1860a" }
-emela-types = { optional = true, git = "https://github.com/emela-lang/emela.git", rev = "705452537322d06b99d1714b9aeb0614c0b1860a" }
+emela-driver = { optional = true, git = "https://github.com/emela-lang/emela.git", rev = "3d7eee3ac63d50dbd083239ddead5fd4cc35393a" }
+emela-lsp = { optional = true, git = "https://github.com/emela-lang/emela.git", rev = "3d7eee3ac63d50dbd083239ddead5fd4cc35393a" }
+emela-pome = { optional = true, git = "https://github.com/emela-lang/emela.git", rev = "3d7eee3ac63d50dbd083239ddead5fd4cc35393a", default-features = false }
+emela-resolve = { optional = true, git = "https://github.com/emela-lang/emela.git", rev = "3d7eee3ac63d50dbd083239ddead5fd4cc35393a" }
+emela-syntax = { optional = true, git = "https://github.com/emela-lang/emela.git", rev = "3d7eee3ac63d50dbd083239ddead5fd4cc35393a" }
+emela-types = { optional = true, git = "https://github.com/emela-lang/emela.git", rev = "3d7eee3ac63d50dbd083239ddead5fd4cc35393a" }
 
 emela-driver-029 = { package = "emela-driver", optional = true, git = "https://github.com/emela-lang/emela.git", rev = "6368ef09328cc3ebc7cb4a86939706775e00f9fc" }
 emela-lsp-029 = { package = "emela-lsp", optional = true, git = "https://github.com/emela-lang/emela.git", rev = "6368ef09328cc3ebc7cb4a86939706775e00f9fc" }

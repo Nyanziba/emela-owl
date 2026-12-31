@@ -35,7 +35,7 @@ async function run() {
   await waitFor(() => diagnostics().find(d => d.code === 'EL001'), 'EL alongside official diagnostics');
   const official = () => vscode.languages.getDiagnostics(doc.uri)
     .find(d => d.source === 'emela' && d.code === 'W3003');
-  if (process.env.EMELA_LINT_FRONTEND === '0.30.0-dev') {
+  if (process.env.EMELA_LINT_FRONTEND === '0.30.0') {
     const warning = await waitFor(official, 'official lint');
     assert.equal(warning.severity, vscode.DiagnosticSeverity.Warning);
     assert.equal(doc.getText(warning.range), 'price');

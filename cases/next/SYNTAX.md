@@ -1,10 +1,10 @@
-# Emela 0.30.0-dev の構文索引
+# Emela 0.30.0 の構文索引
 
 [検査例の使い方](../README.md)に戻る
 
 各行のリンクは、この種類が実際に現れるコードを開きます。通常の構文は型検査を通った例から選びました。`EOF` と `__LAST` は構文木に出現しないため除外しています。
 
-## 構文ノード（115 種類）
+## 構文ノード（117 種類）
 
 | SyntaxKind | 該当箇所 |
 |---|---|
@@ -26,6 +26,7 @@
 | `DELEGATION` | [next/valid/src/lib.emel L17](../next/valid/src/lib.emel#L17) |
 | `DERIVE_CLAUSE` | [common/valid/src/parcel.emel L2](../common/valid/src/parcel.emel#L2) |
 | `DIVERT_EXPR` | [common/valid/src/recovery.emel L17](../common/valid/src/recovery.emel#L17) |
+| `DYN_MARK` | [next/valid/src/operation.emel L25](../next/valid/src/operation.emel#L25) |
 | `EFFECT_ALIAS` | [common/valid/src/effects.emel L34](../common/valid/src/effects.emel#L34) |
 | `EFFECT_DECL` | [common/valid/src/effects.emel L1](../common/valid/src/effects.emel#L1) |
 | `EFFECT_LABEL` | [common/valid/src/effects.emel L5](../common/valid/src/effects.emel#L5) |
@@ -90,12 +91,14 @@
 | `PATH` | [common/valid/src/adapter.emel L3](../common/valid/src/adapter.emel#L3) |
 | `PAT_ARG_LIST` | [common/valid/src/recovery.emel L12](../common/valid/src/recovery.emel#L12) |
 | `PREFIX_EXPR` | [common/valid/src/calculation.emel L2](../common/valid/src/calculation.emel#L2) |
+| `PROVIDE_EXPR` | [next/valid/src/operation.emel L26](../next/valid/src/operation.emel#L26) |
 | `PURE_MARK` | [next/valid/src/lib.emel L4](../next/valid/src/lib.emel#L4) |
 | `REJOIN_EXPR` | [common/valid/src/recovery.emel L21](../common/valid/src/recovery.emel#L21) |
 | `REST_EXPR` | [common/valid/src/values.emel L37](../common/valid/src/values.emel#L37) |
 | `REST_PAT` | [common/valid/src/values.emel L14](../common/valid/src/values.emel#L14) |
 | `RET_TYPE` | [common/valid/src/adapter.emel L3](../common/valid/src/adapter.emel#L3) |
 | `ROOT` | [common/valid/src/adapter.emel L1](../common/valid/src/adapter.emel#L1) |
+| `SCOPED_WITH` | [next/valid/src/operation.emel L33](../next/valid/src/operation.emel#L33) |
 | `SELF_TYPE` | [common/valid/src/parcel.emel L14](../common/valid/src/parcel.emel#L14) |
 | `SPREAD_ARG` | [common/valid/src/parcel.emel L28](../common/valid/src/parcel.emel#L28) |
 | `STRING` | [common/valid/src/adapter.emel L2](../common/valid/src/adapter.emel#L2) |
@@ -115,7 +118,6 @@
 | `UNIT_PAT` | [common/valid/src/values.emel L42](../common/valid/src/values.emel#L42) |
 | `UNIT_TYPE` | [common/valid/src/values.emel L40](../common/valid/src/values.emel#L40) |
 | `USES_CLAUSE` | [common/valid/src/adapter.emel L3](../common/valid/src/adapter.emel#L3) |
-| `USE_EXPR` | [common/legacy.emel L12](../common/legacy.emel#L12) |
 | `VARIANT_LIST` | [common/valid/src/values.emel L4](../common/valid/src/values.emel#L4) |
 | `VARIANT_PAT` | [common/valid/src/recovery.emel L12](../common/valid/src/recovery.emel#L12) |
 | `VARIANT` | [common/valid/src/values.emel L5](../common/valid/src/values.emel#L5) |
@@ -124,7 +126,7 @@
 | `WITH_BY` | [common/valid/src/effects.emel L51](../common/valid/src/effects.emel#L51) |
 | `WITH_EXPR` | [common/valid/src/effects.emel L39](../common/valid/src/effects.emel#L39) |
 
-## トークン（85 種類）
+## トークン（86 種類）
 
 | SyntaxKind | 該当箇所 |
 |---|---|
@@ -190,6 +192,7 @@
 | `PIPE_GT` | [common/valid/src/calculation.emel L15](../common/valid/src/calculation.emel#L15) |
 | `PIPE` | [common/valid/src/calculation.emel L16](../common/valid/src/calculation.emel#L16) |
 | `PLUS` | [common/valid/src/calculation.emel L13](../common/valid/src/calculation.emel#L13) |
+| `PROVIDE_KW` | [next/valid/src/operation.emel L26](../next/valid/src/operation.emel#L26) |
 | `PUB_KW` | [common/valid/src/adapter.emel L3](../common/valid/src/adapter.emel#L3) |
 | `QUESTION` | [common/valid/src/recovery.emel L21](../common/valid/src/recovery.emel#L21) |
 | `R_BRACE` | [common/valid/src/adapter.emel L3](../common/valid/src/adapter.emel#L3) |
@@ -214,7 +217,7 @@
 | `WHITESPACE` | [common/valid/src/adapter.emel L2](../common/valid/src/adapter.emel#L2) |
 | `WITH_KW` | [common/valid/src/effects.emel L39](../common/valid/src/effects.emel#L39) |
 
-## 不正入力と構文回復（4 種類）
+## 不正入力と構文回復（5 種類）
 
 | SyntaxKind | 該当箇所 |
 |---|---|
@@ -222,3 +225,4 @@
 | `ERROR_TOKEN` | [common/invalid/bad_token.emel L2](../common/invalid/bad_token.emel#L2) |
 | `ERROR` | [common/invalid/bad_token.emel L2](../common/invalid/bad_token.emel#L2) |
 | `RESERVED_KW` | [common/invalid/reserved_name.emel L2](../common/invalid/reserved_name.emel#L2) |
+| `USE_EXPR` | [common/legacy.emel L12](../common/legacy.emel#L12) |

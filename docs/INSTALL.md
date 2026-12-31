@@ -2,9 +2,11 @@
 
 [GitHub Releases](https://github.com/Nyanziba/emela-owl/releases) からインストーラーまたは OS 別のアーカイブを選べます。どちらにも2つの解析器が入ります。検査時に Rust、外部の `emela` コマンド、AI サービスは不要です。Pome の依存は事前に用意してください。`--diff` には Git と比較元の履歴が必要です。
 
+Emela 0.30.0 正式版と `--selfhost` を使うには[このリポジトリのソースからビルド](../README.md#ソースからビルドする)してください。配布済みの Owl v0.6.0 の既定版は Emela 0.30.0-dev です。`emela-owl --version` で組み込んだ Emela の版を確認できます。
+
 | 使う Emela | コマンド | 移行用の旧名 | `--official` で表示する警告 |
 |---|---|---|---|
-| 0.30.0-dev | `emela-owl` | `emela-lint` | 公式 `lint` |
+| 0.30.0 | `emela-owl` | `emela-lint` | 公式 `lint` |
 | 0.29.3 | `emela-owl-0.29` | `emela-lint-0.29` | 公式 `check` |
 
 公式の `emela lint` は従来どおり使えます。Emela Owl の実行ファイルには Windows で `.exe` が付きます。

@@ -36,6 +36,19 @@ pub fn project_module(analysis: &Analysis, module: ModuleId) -> bool {
     !analysis.modules.is_core(module) && !analysis.modules.is_dependency(module)
 }
 
+pub(crate) fn inspect_syntax(
+    root: &SyntaxNode,
+    report: &mut Report,
+    place: impl Fn(rowan::TextRange) -> Place,
+) {
+    if report.selected(Rule::EL005) {
+        branches::inspect_tree(root, report, &place, |_| false);
+    }
+    if report.selected(Rule::EL407) || report.complexity.is_some() {
+        metrics::inspect_tree(root, report, place);
+    }
+}
+
 struct Context<'a> {
     analysis: &'a Analysis,
     hir: &'a Program,

@@ -113,12 +113,12 @@ download() {
         [ -f "$payload/$name" ] && [ ! -L "$payload/$name" ] || fail "Invalid archive member: $name"
     done
     chmod 755 "$payload" "$payload/emela-owl" "$payload/emela-owl-0.29"
-    development=$("$payload/emela-owl" --version) || fail "Could not run the development frontend"
-    stable=$("$payload/emela-owl-0.29" --version) || fail "Could not run the stable frontend"
-    [ "$development" = "emela-owl $version (Emela 0.30.0-dev @NEXT@)" ] ||
-        fail "The development frontend failed its version check"
-    [ "$stable" = "emela-owl $version (Emela 0.29.3 @STABLE@)" ] ||
-        fail "The stable frontend failed its version check"
+    frontend030=$("$payload/emela-owl" --version) || fail "Could not run the 0.30 frontend"
+    frontend029=$("$payload/emela-owl-0.29" --version) || fail "Could not run the 0.29 frontend"
+    [ "$frontend030" = "emela-owl $version (Emela 0.30.0 @NEXT@)" ] ||
+        fail "The 0.30 frontend failed its version check"
+    [ "$frontend029" = "emela-owl $version (Emela 0.29.3 @STABLE@)" ] ||
+        fail "The 0.29 frontend failed its version check"
     mv "$payload/emela-owl" "$payload/emela-lint"
     mv "$payload/emela-owl-0.29" "$payload/emela-lint-0.29"
 }

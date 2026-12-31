@@ -26,7 +26,7 @@ def archive(directory, version, broken=False, link=False, bad_alias=False):
     prefix = "emela-owl-" + version
     path = directory / f"{prefix}-{TARGETS[0]}.tar.gz"
     with tarfile.open(path, "w:gz") as tar:
-        versions = (f"0.30.0-dev {PINS['NEXT']}", f"0.29.3 {PINS['STABLE']}")
+        versions = (f"0.30.0 {PINS['NEXT']}", f"0.29.3 {PINS['STABLE']}")
         for i, name in enumerate(FILES):
             data = b"Third party notices\n"
             if i < 2:
@@ -97,7 +97,8 @@ class Installer(unittest.TestCase):
             self.assertTrue((directory / name).is_symlink())
             line = subprocess.check_output([directory / name, "--version"], text=True)
             command = name.removesuffix("-0.29")
-            self.assertTrue(line.startswith(f"{command} {version} (Emela "), line)
+            frontend = f"0.29.3 {PINS['STABLE']}" if name.endswith("-0.29") else f"0.30.0 {PINS['NEXT']}"
+            self.assertEqual(line.strip(), f"{command} {version} (Emela {frontend})")
             self.assertEqual((directory / name).resolve().parent, (state / "current").resolve())
         self.assertTrue((state / "current" / FILES[2]).is_file())
         self.assertFalse((directory / ".emela-lint.install.lock").exists())
@@ -298,8 +299,8 @@ class Packages(unittest.TestCase):
                         z.writestr(start + "../outside", b"danger")
                 if mode == "ok":
                     script = render_windows(root, "0.6.0", PINS)
-                    self.assertIn(PINS["NEXT"], script)
-                    self.assertIn(PINS["STABLE"], script)
+                    self.assertIn(f"0.30.0 {PINS['NEXT']}", script)
+                    self.assertIn(f"0.29.3 {PINS['STABLE']}", script)
                     self.assertNotIn("@WINDOWS_X86_64@", script)
                 else:
                     with self.assertRaises(ValueError, msg=mode):

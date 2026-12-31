@@ -15,8 +15,8 @@ function Install-EmelaOwl {
     $ErrorActionPreference = 'Stop'
     $version = '@VERSION@'
     $digest = '@WINDOWS_X86_64@'
-    $development = '0.30.0-dev @NEXT@'
-    $stable = '0.29.3 @STABLE@'
+    $frontend030 = '0.30.0 @NEXT@'
+    $frontend029 = '0.29.3 @STABLE@'
     $owner = 'Nyanziba/emela-owl Windows installer v1'
     $marker = '.emela-owl.json'
     $executables = @('emela-owl.exe', 'emela-owl-0.29.exe', 'emela-lint.exe', 'emela-lint-0.29.exe')
@@ -99,7 +99,7 @@ function Install-EmelaOwl {
             $hashes[$file] = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash
             if ($file -notin $executables) { continue }
             $name = if ($file.StartsWith('emela-owl')) { 'emela-owl' } else { 'emela-lint' }
-            $pin = if ($file.EndsWith('-0.29.exe')) { $stable } else { $development }
+            $pin = if ($file.EndsWith('-0.29.exe')) { $frontend029 } else { $frontend030 }
             $actual = & $exe --version
             if ($LASTEXITCODE -ne 0 -or $actual -isnot [string] -or $actual -cne "$name $version (Emela $pin)") {
                 throw "Version check failed: $file"

@@ -272,6 +272,8 @@ pub struct Report {
     pub compiler_warnings: usize,
     pub official: Official,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub selfhost: Option<crate::selfhost::Coverage>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub audit: Option<crate::audit::Audit>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub api_replay: Option<crate::rules::diff::replay::Coverage>,
@@ -358,6 +360,7 @@ impl Report {
             exit_code: 0,
             files: 0,
             compiler_warnings: 0,
+            selfhost: args.selfhost.as_ref().map(|_| Default::default()),
             official: Official {
                 mode: args.official_mode(),
                 ran: false,
@@ -396,8 +399,11 @@ impl Report {
             comparison: None,
             fixes: None,
             complexity: args.complexity.then(Vec::new),
-            note_no_diff: args.diff.is_none() && review && args.only.is_empty(),
-            note_no_official: review && args.official_mode() == "off",
+            note_no_diff: args.selfhost.is_none()
+                && args.diff.is_none()
+                && review
+                && args.only.is_empty(),
+            note_no_official: args.selfhost.is_none() && review && args.official_mode() == "off",
             summary: Summary::default(),
             diagnostics: Vec::new(),
             deny_review: args.deny_review,
@@ -514,6 +520,9 @@ impl Report {
         if json {
             serde_json::to_writer(&mut *out, self)?;
             return writeln!(out);
+        }
+        if let Some(coverage) = &self.selfhost {
+            coverage.write(out)?;
         }
         if self.official.mode != "off" {
             let state = if self.official.ran {

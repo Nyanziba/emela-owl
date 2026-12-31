@@ -29,6 +29,7 @@ mod report;
 mod rule;
 mod rules;
 mod sarif;
+mod selfhost;
 mod watch;
 
 use std::ffi::OsString;
@@ -46,7 +47,7 @@ const VERSION: &str = env!("CARGO_PKG_VERSION");
 #[cfg(feature = "emela-0-29")]
 const EMELA_REVISION: &str = "6368ef09328cc3ebc7cb4a86939706775e00f9fc";
 #[cfg(not(feature = "emela-0-29"))]
-const EMELA_REVISION: &str = "705452537322d06b99d1714b9aeb0614c0b1860a";
+const EMELA_REVISION: &str = "3d7eee3ac63d50dbd083239ddead5fd4cc35393a";
 
 // The installer and archives can use one executable for both command names.
 // Keep the original --version prefix and LSP identity for old invocations.
@@ -71,7 +72,7 @@ fn long_version() -> &'static str {
     let frontend = if cfg!(feature = "emela-0-29") {
         "0.29.3"
     } else {
-        "0.30.0-dev"
+        "0.30.0"
     };
     LONG.get_or_init(|| format!("{VERSION} (Emela {frontend} {EMELA_REVISION})"))
 }
@@ -84,6 +85,7 @@ fn long_version() -> &'static str {
     about,
     after_help = "Examples:
   emela-owl --review --json .
+  emela-owl --selfhost /trusted/emela-selfhost --review --complexity .
   emela-owl --official --review --json .
   emela-owl --audit-suppressions --config emela-owl.toml --diff main .
   emela-owl --review --diff main --new-only --complexity .
@@ -106,6 +108,14 @@ Compiler errors are incomplete here. Only --deny-official gates official warning
 struct Args {
     /// Pome, source file, or - for one isolated UTF-8 module [default: .]
     path: Option<PathBuf>,
+    /// Run Node on ROOT/seed/emelac.mjs with ROOT/lib and syntax checks EL005/EL407.
+    /// Specify only a trusted toolchain. Project tests are compiled, never executed.
+    #[arg(long, value_name = "ROOT", conflicts_with_all = [
+        "lsp", "watch", "diff", "baseline", "write_baseline", "new_only", "official",
+        "deny_official", "fix", "fix_dry_run", "list_rules", "explain", "config",
+        "audit_suppressions", "sarif",
+    ])]
+    selfhost: Option<PathBuf>,
     /// Emit one machine-readable document
     #[arg(long)]
     json: bool,
@@ -407,6 +417,8 @@ fn inspect(args: &mut Args, experimental: &[String], fs: &dyn emela_driver::File
         .unwrap_or_else(|| std::path::Path::new("."));
     if let Some(e) = policy_error {
         report.fail(e);
+    } else if let Some(root) = &args.selfhost {
+        selfhost::inspect(root, path, args, experimental, &mut report);
     } else if args.audit_only() && (args.fix || args.fix_dry_run || args.write_baseline.is_some()) {
         report.fail(Finding::error(
             "CLI001",

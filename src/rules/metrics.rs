@@ -1,15 +1,16 @@
 //! Count the written control flow once, before lowering for, ensure or ?.
 use super::Context;
+use crate::report::Place;
 use crate::{
     report::{Complexity, Finding, Report},
     rule::Rule::EL407,
 };
-use emela_resolve::hir::Span;
 use emela_syntax::{
     SyntaxKind::*,
     SyntaxNode,
     ast::{AstNode, FnDecl, LocalFn},
 };
+use rowan::TextRange;
 
 #[derive(Clone, Copy, Default)]
 pub(super) struct Score {
@@ -45,38 +46,45 @@ pub(super) fn score(body: &SyntaxNode) -> Score {
 
 pub(super) fn run(ctx: &Context<'_>, report: &mut Report) {
     for (&module, root) in &ctx.trees {
-        for node in root.descendants() {
-            let (name, body) = if let Some(f) = FnDecl::cast(node.clone()) {
-                (f.name(), f.body())
-            } else if let Some(f) = LocalFn::cast(node) {
-                (f.name(), f.body())
-            } else {
-                continue;
-            };
-            let (Some(name), Some(body)) = (name, body) else {
-                continue;
-            };
-            let s = score(body.syntax());
-            let at = Span {
-                module,
-                range: name.text_range(),
-            };
-            if s.decisions >= 10 || s.nesting >= 5 {
-                report.push(EL407, || {
-                    Finding::lint(EL407, ctx.place(at)).message(format!(
-                        "This function has {} decisions and a maximum nesting depth of {}.",
-                        s.decisions, s.nesting
-                    ))
-                });
-            }
-            if let Some(rows) = &mut report.complexity {
-                rows.push(Complexity {
-                    location: ctx.place(at),
-                    name: name.text().to_owned(),
-                    decisions: s.decisions,
-                    max_nesting: s.nesting,
-                });
-            }
+        inspect_tree(root, report, |range| {
+            ctx.place(emela_resolve::hir::Span { module, range })
+        });
+    }
+}
+
+pub(super) fn inspect_tree(
+    root: &SyntaxNode,
+    report: &mut Report,
+    place: impl Fn(TextRange) -> Place,
+) {
+    for node in root.descendants() {
+        let (name, body) = if let Some(f) = FnDecl::cast(node.clone()) {
+            (f.name(), f.body())
+        } else if let Some(f) = LocalFn::cast(node) {
+            (f.name(), f.body())
+        } else {
+            continue;
+        };
+        let (Some(name), Some(body)) = (name, body) else {
+            continue;
+        };
+        let s = score(body.syntax());
+        let at = name.text_range();
+        if s.decisions >= 10 || s.nesting >= 5 {
+            report.push(EL407, || {
+                Finding::lint(EL407, place(at)).message(format!(
+                    "This function has {} decisions and a maximum nesting depth of {}.",
+                    s.decisions, s.nesting
+                ))
+            });
+        }
+        if let Some(rows) = &mut report.complexity {
+            rows.push(Complexity {
+                location: place(at),
+                name: name.text().to_owned(),
+                decisions: s.decisions,
+                max_nesting: s.nesting,
+            });
         }
     }
 }
